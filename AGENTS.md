@@ -288,3 +288,28 @@ Lead with what changed and what ran, then give validation and material limits.
 Link the latest report/artifact with an absolute path. Keep claims traceable to
 source records or generated audits. Clearly distinguish implemented software,
 candidate data preparation and verified research findings.
+
+## Code Review Rules
+
+Review newly introduced defects in the pull-request diff and cite the affected
+code plus a concrete failure case. Prioritize correctness, evidence integrity
+and credential exposure over formatting. Existing documented research gaps are
+not new regressions; an unavailable dataset in a GitHub clone is not itself a
+software bug.
+
+- Flag changes that turn missing evidence into zero impact, set scientific
+  review flags without supporting records, infer activation from published notice
+  validity, or describe descriptive distance differences as causal launch effects.
+- Flag distance calculations that bridge rejected links, silently relax the
+  120-second/750-knot QC, stitch ambiguous physical journeys, or count alternate
+  attempts/overlapping memberships as independent completed launches or flights.
+  Circling geometry and chord proxies must not become approved nuisance corrections.
+- Flag comparisons that silently drop unavailable peers, pool dates instead of
+  preserving equal-date weights, select cohorts by shorter/longer outcomes, or
+  bypass common-control, passage-anchor or endpoint-comparability checks.
+- Flag time logic that merges disjoint component intervals, loses UTC/Pacific
+  date boundaries, or changes `[start,end)` membership. Require a focused regression
+  test for a changed boundary, identity, missingness or population-count rule.
+- Flag new tracked credentials, raw surveillance datasets, destructive source
+  overwrites, or resume logic that reuses outputs after relevant inputs/code change.
+  Preserve provenance and distinguish metadata identities from content hashes.
