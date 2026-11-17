@@ -57,3 +57,28 @@ git diff --cached --stat
 
 Keep observations and analysis outputs in a separate, appropriately authorized
 data store. The repository contains code and documentation, not a data backup.
+
+## Codex pull-request reviews
+
+Codex's native GitHub integration can review pull requests without a Gemini API
+key or a custom Actions reviewer. Account-side activation is separate from the
+repository guidance: in [Codex code review settings](https://chatgpt.com/codex/settings/code-review),
+select `vprosekov2024S/Capstone_Project` and enable automatic code review. Choose
+the desired pull-request/review trigger in those settings. Scope any new GitHub
+connection to this repository when possible.
+
+For an on-demand review on an open pull request, add a conversation comment:
+
+```text
+@codex review
+```
+
+The `Code Review Rules` section of `AGENTS.md` supplies project-specific checks
+for evidence integrity, track QC, comparison selection, time boundaries and
+credentials. These rules guide reviews; they do not grant scientific approval or
+replace tests and human review. Confirm a Codex response on a real pull request
+before assuming the account-side integration works. Access and usage depend on
+the connected account's available Code Review entitlement and limits.
+
+See the [official Codex GitHub review guide](https://learn.chatgpt.com/docs/third-party/github)
+for current settings and troubleshooting.
