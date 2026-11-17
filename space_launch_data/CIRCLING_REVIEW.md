@@ -1,5 +1,14 @@
 # Circling and measurement-scope review — November 11, 2026
 
+November 16 follow-up: `../impact_modeling/progress_review_2026-11-16_final/index.html`
+retains all 39 target records but withholds displayed segment differences for 23
+endpoint-review cases and one unavailable comparison. The SKW6330 -11.9 km value
+below remains a raw scope sensitivity, not an approved comparison. The new audit
+locates five detected intervals wholly outside and two partly overlapping default
+segments; the same detector finds zero qualifying closed-turn candidates in all
+163 measurable default segments. Causes and remaining vectoring remain unresolved.
+The expanded active suite passes 179 tests. Earlier outputs remain intact.
+
 Latest report: `../impact_modeling/circling_review_2026-11-11/index.html`.
 This extends the published-window analysis using existing observations; it does
 not collect new surveillance or establish restriction activation.

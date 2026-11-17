@@ -541,6 +541,16 @@ def main(argv=None):
     mechanism_arguments(sub.add_parser("diagnose-routing",help="Locate route differences and assess published-footprint/context evidence"))
     from circling_analysis import add_arguments as circling_arguments
     circling_arguments(sub.add_parser("circling-review",help="Review circling geometry and fixed-segment distance sensitivity"))
+    from progress_review import add_arguments as progress_arguments
+    progress_arguments(sub.add_parser("progress-review",help="Memo progress report and airport-circling presentation audit"))
+    from coastal_feasibility import add_arguments as coastal_arguments
+    coastal_arguments(sub.add_parser("coastal-feasibility",help="Audit national-route coastal gates without bridging missing oceanic tracks"))
+    from jump_source_review import add_arguments as source_arguments
+    source_arguments(sub.add_parser("source-jump-review",help="Trace rejected speed links through original IFF and processing stages"))
+    from coastal_weather_review import add_arguments as weather_arguments
+    weather_arguments(sub.add_parser("coastal-weather-review",help="Review endpoint surface weather for fixed national coastal journeys"))
+    from plan_route_review import add_arguments as plan_arguments
+    plan_arguments(sub.add_parser("plan-route-review",help="Audit recorded flight-plan route text and UTC receipt chronology"))
     args=p.parse_args(argv)
     try:
         if args.command=="published-analysis":
@@ -554,6 +564,26 @@ def main(argv=None):
         if args.command=="circling-review":
             from circling_analysis import run as review_circling
             review_circling(args)
+            return 0
+        if args.command=="progress-review":
+            from progress_review import run as progress_review
+            progress_review(args)
+            return 0
+        if args.command=="coastal-feasibility":
+            from coastal_feasibility import run as coastal_feasibility
+            coastal_feasibility(args)
+            return 0
+        if args.command=="source-jump-review":
+            from jump_source_review import run as source_jump_review
+            source_jump_review(args)
+            return 0
+        if args.command=="coastal-weather-review":
+            from coastal_weather_review import run as coastal_weather_review
+            coastal_weather_review(args)
+            return 0
+        if args.command=="plan-route-review":
+            from plan_route_review import run as plan_route_review
+            plan_route_review(args)
             return 0
         c=load_config(args.config)
         if args.command=="plan":

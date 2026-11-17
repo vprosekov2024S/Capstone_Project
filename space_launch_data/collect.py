@@ -25,6 +25,10 @@ PACIFIC = "America/Los_Angeles"
 LL = "https://ll.thespacedevs.com/2.3.0/"
 BTS = "https://transtats.bts.gov/PREZIP/"
 IEM = "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py"
+# Explicit IEM identifier exception, verified against the provider's HI_ASOS table:
+# https://mesonet.agron.iastate.edu/sites/networks.php?network=HI_ASOS&station=PHNG
+# Do not infer station IDs by blindly adding/removing an ICAO prefix.
+IEM_STATION_IDS = {"HNL": "PHNL"}
 EIA = "https://api.eia.gov/v2/petroleum/pri/spt/data/"
 EIA_XLS = "https://www.eia.gov/dnav/pet/hist_xls/EER_EPJK_PF4_RGC_DPGd.xls"
 FUEL_SERIES = "EER_EPJK_PF4_RGC_DPG"
@@ -389,10 +393,14 @@ def collect_flights(http, out, start, end, airports, tzmap, local_dir=None):
 
 def collect_weather(http, out, start, end, stations):
     pieces, coverage = [], []
+    provider_ids={station:IEM_STATION_IDS.get(station,station) for station in stations}
+    if len(set(provider_ids.values()))!=len(provider_ids):
+        raise SourceError("Ambiguous airport to IEM station mapping")
+    airport_ids={v:k for k,v in provider_ids.items()}
     # One daily routine series per station; no over-weighting SPECI observations.
     for month, nxt in months(start, end):
         a, b = max(month, start), min(nxt, end + timedelta(days=1))
-        params = {"station": stations, "data": "all", "tz": "Etc/UTC", "format": "onlycomma",
+        params = {"station": list(provider_ids.values()), "data": "all", "tz": "Etc/UTC", "format": "onlycomma",
                   "sts": pd.Timestamp(a, tz=PACIFIC).tz_convert("UTC").isoformat(),
                   "ets": pd.Timestamp(b, tz=PACIFIC).tz_convert("UTC").isoformat(),
                   "missing": "M", "trace": "T", "latlon": "yes", "elev": "yes", "report_type": 3}
@@ -401,6 +409,11 @@ def collect_weather(http, out, start, end, stations):
             frame = pd.read_csv(path, dtype=str, comment="#")
             if not {"station", "valid"}.issubset(frame.columns):
                 raise SourceError("Weather schema missing station/valid")
+            frame["provider_station"]=frame.station
+            if not frame.provider_station.isin(airport_ids).all():
+                raise SourceError("Unexpected IEM station in response; raw data retained")
+            frame["station"]=frame.provider_station.map(airport_ids)
+            frame["requested_airport"]=frame.station
             frame["observed_utc"] = pd.to_datetime(frame.valid, utc=True, errors="coerce")
             frame["pacific_date"] = frame.observed_utc.dt.tz_convert(PACIFIC).dt.strftime("%Y-%m-%d")
             frame = frame[frame.pacific_date.between(start.isoformat(), end.isoformat())]
@@ -425,7 +438,7 @@ def collect_weather(http, out, start, end, stations):
     # Missing weather stays missing; zero means no observations, not clear conditions.
     daily["weather_observation_count"] = daily.weather_observation_count.fillna(0).astype(int)
     write_csv(out / "weather_daily.csv", daily)
-    return {"rows": len(weather), "months": coverage,
+    return {"rows": len(weather), "months": coverage,"station_mapping":provider_ids,
             "station_days_without_observations": int(daily.weather_observation_count.eq(0).sum())}
 
 

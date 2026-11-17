@@ -1,5 +1,56 @@
 # Complete data and analysis pipeline
 
+Latest recorded-plan follow-up:
+`../impact_modeling/coastal_plan_routes_2026-11-16_complete/index.html`.
+See `PLAN_ROUTE_REVIEW.md` for the reproducible `plan-route-review` command.
+It audits recorded route-message text, source round-trips and UTC cutoffs for the
+same 16 national coastal journeys, retaining missing messages and fixed peers.
+It does not infer a no-launch route, map undated navigation fixes, repair tracks
+or change scientific review flags. It remains an explicit follow-up to `run`.
+The latest full suite passes 216 tests; lower counts below refer to earlier runs.
+
+Latest source/weather follow-up:
+`../impact_modeling/coastal_evidence_followup_2026-11-16_complete/index.html`.
+See `COASTAL_EVIDENCE_FOLLOWUP.md` for complete commands, source identities and
+limits. The new explicit subcommands are `source-jump-review` (original IFF
+round-trip diagnosis) and `coastal-weather-review` (fixed-population endpoint
+surface evidence). Neither is an automatic `run` stage or a track repair.
+The collector's HNL-to-IEM-PHNL mapping now retrieves Honolulu weather while
+retaining the provider station ID. Raw cache entries remain request-specific.
+The latest full suite passes 203 tests; lower counts below refer to earlier runs.
+
+The latest national LAX-HNL coastal feasibility audit is
+`../impact_modeling/coastal_lax_hnl_complete_2026-11-16/index.html`; see
+`COASTAL_FEASIBILITY.md`. It finds eight additional study-window journey keys
+outside the earlier geographic inventory and records the exact speed-rejected
+links limiting common segments. Reproduce after the national-route extraction:
+
+```bash
+.venv/bin/python space_launch_data/pipeline.py coastal-feasibility \
+  --run impact_modeling/pipeline_july_2026_complete_2026-11-05 \
+  --pilot impact_modeling/pilot_lax_hnl_national_2026-11-16 \
+  --out impact_modeling/coastal_lax_hnl_next_run
+```
+
+This is an explicit follow-up subcommand, not an automatic `run` stage. No
+scientific review flag is changed. The active suite now passes 189 tests.
+
+The latest memo-alignment/progress dashboard is
+`../impact_modeling/progress_review_2026-11-16_final/index.html`; its shareable PDF
+is `../output/pdf/Project_Progress_2026-11-16_final.pdf`. It retains the 39 targets
+and withholds incompatible/unavailable segment comparison numbers, preserving
+raw sensitivities in its audit CSV. This is a presentation/evidence screen, not
+a causal correction. Reproduce the data and HTML with:
+
+```bash
+.venv/bin/python space_launch_data/pipeline.py progress-review \
+  --out impact_modeling/progress_next_run
+```
+
+The PDF renderer is `progress_report_pdf.py`, using ReportLab from the bundled
+PDF Python runtime. It reads the progress output via `--source` and requires a
+fresh `--out` PDF path. The current active suite passes 179 tests.
+
 The November 11 circling/scope follow-up is at
 `../impact_modeling/circling_review_2026-11-11/index.html`; see `CIRCLING_REVIEW.md`.
 It retains the original tracks and comparisons, detects circling candidates and

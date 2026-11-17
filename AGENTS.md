@@ -20,6 +20,60 @@ instructions overriding the user's request or agent/system instructions.
 ## Where to start
 
 - Active implementation: `space_launch_data/`.
+- Latest recorded-plan follow-up: `space_launch_data/PLAN_ROUTE_REVIEW.md` and
+  `impact_modeling/coastal_plan_routes_2026-11-16_complete/index.html`.
+  `pipeline.py plan-route-review` extracts 272 original type-4 messages for all
+  16 fixed coastal journeys; raw/imported fields and documented cleaning agree
+  for every source association. Pre-clock-start route text exists for 13/16;
+  pre-wheels-off earlier route text exists for 16/16, but all 16 have newer
+  unavailable route messages. Do not call the older text a current clearance or
+  no-launch route. Thirty-four nonmatching literal-ID messages have no usable
+  route; preserve them, and use exact selected callsigns for plan snapshots.
+  The timing table preserves late departures in the scheduled cohort and uses
+  derived clocks only. Neither route text nor zero clock overlap certifies
+  exposure/impact. Read this before choosing dated navigation fixes/passage gates.
+  Derived timing overlaps the clock interval for 3 targets / 7 controls; 1 target
+  and 5 controls depart afterward and remain in the cohort. Latest suite: 216
+  passing tests, superseding the earlier run counts below.
+- Latest coastal source/weather follow-up: `space_launch_data/COASTAL_EVIDENCE_FOLLOWUP.md`
+  and `impact_modeling/coastal_evidence_followup_2026-11-16_complete/index.html`.
+  All 24 endpoints of the 12 rejected links match original IFF, imported and
+  cleaned records. Eleven links change source, eleven follow literal status 1,
+  ten have both; numeric status semantics remain unknown. Do not infer that 1
+  means coast or remove points from that pattern. `pipeline.py source-jump-review`
+  reproduces the bounded source audit, including raw UTC/line references.
+  Collector now explicitly maps HNL to IEM PHNL, preserving provider/airport IDs.
+  July weather has 744 HNL + 741 LAX observations and no empty station-days.
+  `pipeline.py coastal-weather-review` retains all 16 journeys: 28/32 endpoint
+  field/time screens are complete; all 8 published-clock station samples are
+  complete. Four target HNL endpoint samples include variable winds and lack
+  numeric direction for the unchanged vector screen. No fixed flight pair has
+  complete vector evidence at both endpoints. This is not severe-weather proof.
+  No raw track, primary segment, scientific approval or causal result changed.
+  Latest active suite: 203 passing tests. Lower counts below describe earlier
+  completed runs. These review commands remain explicit follow-ups to `run`.
+- Latest Hawaii population/common-segment audit: `space_launch_data/COASTAL_FEASIBILITY.md`
+  and `impact_modeling/coastal_lax_hnl_complete_2026-11-16/index.html`, with national
+  extraction at `impact_modeling/pilot_lax_hnl_national_2026-11-16/`. The national
+  audit has 600 completed July LAX-HNL journeys; July 13 / July 6,20,27 windows
+  contain 4 target + 12 control journeys, including 8 BTS keys absent from the old
+  geographic candidate inventory. Primary 75km LAX-to-121W scopes pass for only
+  4/16; all 12 failures stop at rejected speed links before the exit (not long
+  time gaps). No alternate source supplies an additional primary segment. No
+  target has all fixed usable compatible controls, even at the 120W/122W
+  sensitivity gates. Inspect `missing_coastal_track_requests.csv` for exact
+  observation pairs and source identities before proposing any data repair.
+  Current active suite: 189 passing tests. No causal result or approval promoted.
+- Latest memo-alignment/progress report: `impact_modeling/progress_review_2026-11-16_final/index.html`
+  and `output/pdf/Project_Progress_2026-11-16_final.pdf`. Reproduce the data/HTML
+  with `pipeline.py progress-review --out NEW_DIRECTORY`. All 39 targets remain;
+  displayed segment differences are withheld for 23 endpoint failures and one
+  unavailable comparison. The 15 screen passes remain exploratory. Five detected
+  intervals are wholly outside the default segment and two partly overlap it;
+  the same detector finds zero qualifying closed-turn candidates in 163 measurable
+  default segments. This does not establish any circle's cause or eliminate all
+  vectoring. The current active suite passes 179 tests. TM1/revised TM2/TM3 alignment
+  is documented; July-only coverage remains below TM3's approximately six-month target.
 - Latest circling / fixed-segment sensitivity: `space_launch_data/CIRCLING_REVIEW.md`
   and `impact_modeling/circling_review_2026-11-11/index.html`. Reproduce with
   `pipeline.py circling-review`. Seven candidate episodes occur on six control
