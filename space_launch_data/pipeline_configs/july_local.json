@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "workspace_root": "../..",
+  "month": "2026-07",
+  "airports": [
+    "LAX",
+    "SFO",
+    "SAN",
+    "SEA",
+    "SJC",
+    "SNA",
+    "MRY",
+    "SBP",
+    "BUR",
+    "GEG"
+  ],
+  "existing": {
+    "cleaned": "space_launch_data/cleaned/2026-07",
+    "collection_run": "space_launch_data/data/2026-07-01_2026-07-31_LAX-SAN-SEA-SFO/run_20261013T164101_249408Z",
+    "sherlock_root": "space_launch_data/sherlock_months",
+    "route_export": "space_launch_data/filtered_sherlock_routes/2026-07/routes_100km_d2b8620ee0d5",
+    "measurement": "impact_modeling/measured_tracks_20261103T213711Z",
+    "diagnosis": "impact_modeling/track_diagnosis_2026-11-03"
+  },
+  "restrictions": {
+    "mode": "rebuild_saved_july",
+    "root": "space_launch_data/restrictions/july_2026"
+  },
+  "collection": {
+    "mode": "existing",
+    "sources": [
+      "launches",
+      "flights",
+      "weather"
+    ],
+    "cache_dir": "space_launch_data/data/2026-07-01_2026-07-31_LAX-SAN-SEA-SFO/raw",
+    "http_attempts": 1,
+    "http_timeout_seconds": 20,
+    "sherlock_enabled": false
+  },
+  "cleaning": {
+    "mode": "reuse"
+  },
+  "selection": {
+    "mode": "reuse",
+    "radius_km": 100
+  },
+  "research": {
+    "windows": "space_launch_data/memo_inputs/windows.csv",
+    "comparisons": "space_launch_data/memo_inputs/comparisons.csv",
+    "cohorts": "space_launch_data/memo_inputs/flight_cohorts.csv",
+    "scenarios": "space_launch_data/memo_inputs/forecast_scenarios.csv",
+    "costs": "space_launch_data/memo_inputs/cost_assumptions.csv"
+  },
+  "settings": {
+    "stage_timeout_seconds": 3600,
+    "bootstrap_runs": 2000,
+    "simulation_runs": 10000,
+    "seed": 2026
+  }
+}

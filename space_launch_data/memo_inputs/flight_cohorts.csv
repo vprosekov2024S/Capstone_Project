@@ -1,0 +1,1 @@
+window_id,flight_id,physical_flight_id,origin,destination,aircraft_category,measurement_scope,scope_id,scope_reviewed,cohort_reviewed,timing_aligned,reference_time_utc,source,direct_time_min,direct_time_reviewed

@@ -1,0 +1,9 @@
+icao,iata,source_url
+AAL,AA,https://www.aspm.faa.gov/aspmhelp/index/ASQP___Carrier_Codes_And_Names.html
+ASA,AS,https://www.aspm.faa.gov/aspmhelp/index/ASQP___Carrier_Codes_And_Names.html
+DAL,DL,https://www.aspm.faa.gov/aspmhelp/index/ASQP___Carrier_Codes_And_Names.html
+FFT,F9,https://www.aspm.faa.gov/aspmhelp/index/ASQP___Carrier_Codes_And_Names.html
+JBU,B6,https://www.aspm.faa.gov/aspmhelp/index/ASQP___Carrier_Codes_And_Names.html
+SKW,OO,https://www.aspm.faa.gov/aspmhelp/index/ASQP___Carrier_Codes_And_Names.html
+SWA,WN,https://www.aspm.faa.gov/aspmhelp/index/ASQP___Carrier_Codes_And_Names.html
+UAL,UA,https://www.aspm.faa.gov/aspmhelp/index/ASQP___Carrier_Codes_And_Names.html
