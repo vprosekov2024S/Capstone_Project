@@ -62,7 +62,7 @@ data store. The repository contains code and documentation, not a data backup.
 
 Codex's native GitHub integration can review pull requests without a Gemini API
 key or a custom Actions reviewer. Account-side activation is separate from the
-repository guidance: in [Codex code review settings](https://chatgpt.com/codex/settings/code-review),
+repository guidance: in [Codex code review settings](https://chatgpt.com/settings/code-review),
 select `vprosekov2024S/Capstone_Project` and enable automatic code review. Choose
 the desired pull-request/review trigger in those settings. Scope any new GitHub
 connection to this repository when possible.
