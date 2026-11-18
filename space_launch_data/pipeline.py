@@ -551,6 +551,10 @@ def main(argv=None):
     weather_arguments(sub.add_parser("coastal-weather-review",help="Review endpoint surface weather for fixed national coastal journeys"))
     from plan_route_review import add_arguments as plan_arguments
     plan_arguments(sub.add_parser("plan-route-review",help="Audit recorded flight-plan route text and UTC receipt chronology"))
+    from coastal_study_review import add_arguments as study_arguments
+    study_arguments(sub.add_parser("coastal-study-review",help="Map dated routes, check source corroboration/context, and recompute fixed comparisons"))
+    from two_flight_case_study import add_arguments as case_arguments
+    case_arguments(sub.add_parser("two-flight-case-study",help="Trace two published-overlap cases with received route messages and different-provider positions"))
     args=p.parse_args(argv)
     try:
         if args.command=="published-analysis":
@@ -584,6 +588,14 @@ def main(argv=None):
         if args.command=="plan-route-review":
             from plan_route_review import run as plan_route_review
             plan_route_review(args)
+            return 0
+        if args.command=="coastal-study-review":
+            from coastal_study_review import run as coastal_study_review
+            coastal_study_review(args)
+            return 0
+        if args.command=="two-flight-case-study":
+            from two_flight_case_study import run as two_flight_case_study
+            two_flight_case_study(args)
             return 0
         c=load_config(args.config)
         if args.command=="plan":

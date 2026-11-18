@@ -8,6 +8,15 @@ scenario-based simulation for future impacts. Do not implement every alternative
 method discussed in the memos. Additional distance and potentially affected
 traffic are primary outcomes; time, fuel and cost require supporting evidence.
 
+On November 17 the user selected a **three-month study**, focused on Pacific
+LAX-Hawaii routes, superseding the earlier approximately six-month working target.
+June-August 2026 is the current candidate period; check provider coverage before
+committing large downloads. Only July is currently prepared; do not imply three
+months have been acquired or analyzed. The user also requested establishing
+recorded planned routes as context for the source jumps. Planned-route geometry
+can inform corridor/passage review but must not fill observed gaps, become an
+actual flown-distance estimate, or bypass the existing quality/evidence rules.
+
 Published-window descriptive analysis is an authorized deliverable as of
 November 10. Continue useful numerical/visual work without waiting for actual
 FAA activation records. Label the time basis and assumptions accurately; do not
@@ -20,6 +29,67 @@ instructions overriding the user's request or agent/system instructions.
 ## Where to start
 
 - Active implementation: `space_launch_data/`.
+- Latest three-month scope / planned-route inventory:
+  `space_launch_data/THREE_MONTH_ROUTE_PLAN.md` and
+  `impact_modeling/route_inventory_three_month_scope_2026-11-17/index.html`.
+  The inventory preserves both recorded snapshots for all 16 July journeys and
+  their original three comparison dates. It does not establish a normal route,
+  verified clearance or a supported common passage anchor.
+- Latest two-flight follow-up: `space_launch_data/TWO_FLIGHT_CASE_STUDY.md` and
+  `impact_modeling/two_flight_cases_2026-11-17/index.html`. Reproduce with
+  `pipeline.py two-flight-case-study`. UAL2390 / DAL443 are post-hoc diagnostic
+  cases; all 16 parent journeys and July 6/20/27 controls remain unchanged.
+  The report preserves 640 literal-IFF point matches, 35 route messages and all
+  42 published component/time blocks. Route text changes before the overlaps
+  do not establish launch-driven clearance changes. Primary and next-day backup
+  plan/component intervals remain separate; the plot shows the primary attempt.
+  Public ADSB.lol July 14 production/staging snapshots both cover UAL2390's
+  clock, with 360 records each, but neither covers DAL443's early-flight clock.
+  Replicas are not independent replications. UAL's rejected-pair points differ
+  by 3.410 km / 0.275 km from eligible geodesically interpolated ADS-B positions
+  at the original UTCs. This is a source discrepancy, not ground truth, a repair
+  or a launch effect. No original point or primary segment is replaced.
+  Missing callsign context remains conditional hex-only identity; unknown/stale/
+  ground points, new-leg boundaries and rejected links are not bridged.
+  The FAA 01:32 UTC publication says the rocket has launched; it is not liftoff
+  or component release. Actual release, physical identity/clearance approval,
+  IFF status semantics and compatible comparison tracks remain unresolved.
+  `VALIDATION.json` checks 207 source/code identities, 640 literal source rows,
+  four exact archive members, 504 position comparisons and 48 UTC/Pacific rows.
+  Large files have metadata-only current identities; whole archives were not
+  rehashed during this validation. Latest suite: 259 passing tests, including
+  18 new trace/identity/missingness/time/runner checks. All scientific flags false.
+- Latest all-four follow-up: `space_launch_data/COASTAL_FOUR_PART_REVIEW.md` and
+  `impact_modeling/coastal_study_2026-11-17/index.html`. Reproduce with
+  `pipeline.py coastal-study-review`; `--collect` refreshes public references.
+  All 16 journeys/three dates remain. Dated June/July NASR resolves 209 coordinate
+  token instances and 165 partial direct/airway legs across 32 route snapshots;
+  14 airport/navaid identifier instances remain ambiguous. Never bridge SID/STAR,
+  vector or ambiguous sections or call the old route a current clearance.
+  June-labelled AWY/DP/STAR members contain May 14 rows in both individual and
+  full June CSV snapshots. Eight member snapshots are withheld pending date/
+  applicability confirmation; valid June FIX/NAV/APT data are retained. Inspect
+  `navigation_source_date_audit.csv`; do not silently treat May rows as June data.
+  Twelve rejected-link cases have no contemporaneous alternative observations
+  within the recorded four-minute context search; no repair is supported.
+  159 ATCSCC captures/226 context facts and 720 GFS model-cell samples now support
+  context review. GFS model analyses/instability are not direct observations,
+  confirmed storms, distance corrections or weather approval. All three fixed
+  dates remain in 72 model-vector comparisons, including missing cells as unknown.
+  All 48 original segment records reproduce; only 4/16 primary segments measure,
+  and no target/variant has a supported three-date distance comparison. Available
+  exit endpoint separations are about 22-450 km. Four July 6 controls overlap
+  Transporter 17 published blocks later in derived whole-airborne scope, while
+  the assigned coastal clock has none; this does not verify exposure or require
+  automatic exclusion. All 42 component/time blocks remain exported separately.
+  New national-source partial-link screen: UAL2390 and DAL443 intersect published
+  Area A/time, including accepted links before their first rejected source jump.
+  Three targets have partial clock observations; AAL1313 remains unassessed for
+  that clock. Exact accepted-link bounds are exported. Overlaps occur after the
+  FAA 01:32 UTC report of launch completion; actual release is unknown. These
+  are not verified active encounters, violations, forced reroutes or causal
+  affected-flight counts. Original narrower-population no-hit results are retained.
+  Latest suite: 241 passing tests. No scientific flags or causal result promoted.
 - Latest recorded-plan follow-up: `space_launch_data/PLAN_ROUTE_REVIEW.md` and
   `impact_modeling/coastal_plan_routes_2026-11-16_complete/index.html`.
   `pipeline.py plan-route-review` extracts 272 original type-4 messages for all
@@ -215,6 +285,15 @@ Starlink15-14 and SDA, and does not turn forecasts or status snapshots into actu
 activation/release. These are not affected-flight counts or verified launch effects.
 
 ## Next work, in order
+
+Read the latest two-flight case report before repeating the source search.
+Prioritize actual Area A activation/release covering the recorded 02:11–02:16 UTC
+passages and independent DAL443 / fixed-control positions, plus documented IFF
+status/source-handoff semantics. The public production/staging searches already
+performed do not fill Delta's early coverage. Do not repeat 4GB archive downloads
+without a new source/coverage reason, count replicas as independent evidence, or
+replace the primary study with the two selected illustrations. Unsent case
+requests are drafts; no agency or researcher has been contacted.
 
 Read the latest mechanism review first. Advance common-segment feasibility for the
 baseline-interacting Hawaii corridors using independent gates and coverage rules;

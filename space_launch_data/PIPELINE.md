@@ -1,5 +1,38 @@
 # Complete data and analysis pipeline
 
+Latest two-flight case study:
+`../impact_modeling/two_flight_cases_2026-11-17/index.html`.
+See `TWO_FLIGHT_CASE_STUDY.md` for source acquisition, source-position comparisons,
+literal route chronology and the unknown component-release evidence.
+
+```bash
+MPLCONFIGDIR=/tmp/capstone_matplotlib .venv/bin/python space_launch_data/pipeline.py two-flight-case-study \
+  --out impact_modeling/two_flight_cases_next_run
+```
+
+This explicit follow-up reuses captured sources, preserves the original 16-flight
+cohort/three dates and never repairs tracks or approves scientific flags.
+The two illustrated flights were selected after published-area overlaps; this is
+not an effect-estimation population. Public ADS-B collection is a separate bounded
+command, documented in the case-study note. Current full suite: 259 passing tests;
+lower counts describe earlier completed runs.
+
+Latest four-part follow-up:
+`../impact_modeling/coastal_study_2026-11-17/index.html`.
+`COASTAL_FOUR_PART_REVIEW.md` documents the dated route maps, rejected-link
+corroboration search, weather/ATCSCC context and fixed-control distance checks.
+
+```bash
+MPLCONFIGDIR=/tmp/capstone_matplotlib .venv/bin/python space_launch_data/pipeline.py coastal-study-review \
+  --out impact_modeling/coastal_four_part_next_run
+```
+
+Add `--collect` to fetch fresh public reference snapshots into that new output.
+This reuses the prepared national cohort; it does not retrieve new authenticated
+surveillance or promote evidence flags. The updated requirements include ecCodes
+for bounded GRIB decoding. This remains an explicit follow-up to `run`.
+Latest active suite: 241 passing tests; lower counts below describe earlier runs.
+
 Latest recorded-plan follow-up:
 `../impact_modeling/coastal_plan_routes_2026-11-16_complete/index.html`.
 See `PLAN_ROUTE_REVIEW.md` for the reproducible `plan-route-review` command.
