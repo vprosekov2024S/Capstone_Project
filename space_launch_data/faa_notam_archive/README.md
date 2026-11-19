@@ -1,31 +1,64 @@
-# FAA NOTAM archive catalog (ZLA)
+# FAA NOTAM archive catalog (ZLA, July 2026)
 
-Original FAA NOTAM records, to check the archived CARF copies used by
-`restriction_catalog.py`. Contributed by Adrika Zafor.
+Original FAA NOTAM records for the eight July 2026 Vandenberg launches, to check
+the archived CARF copies used by `restriction_catalog.py`. Contributed by
+Adrika Zafor.
 
 ## Source and method
 - FAA NOTAM Search, https://notams.aim.faa.gov/notamSearch/nsapp.html#/
-  (Archive Search, location ZLA, one UTC date). Retrieved 2026-11-19 ~18:48 UTC.
-- The archive lists NOTAMs active on the selected date. The date `2026-07-14`
-  returned 156 NOTAMs; only launch-related ones are catalogued.
-- Per-notice fields (issue, start, **cancel**, end, text) come from each
-  notice's details page.
+  (Archive Search, location ZLA, one UTC date). Retrieved 2026-11-19.
+- The archive lists NOTAMs that were active on the selected date. Each launch's
+  NET date (Launch Library 2, location 11) was searched, and the launch-related
+  notices (`DCC SX ... STNR ALT RESERVATION`) were opened one by one to read
+  issue, start, **cancel**, end and the full text.
+- For every search the number of rows read matched the FAA's own "N NOTAM(s)
+  found" total (149, 131, 123, 156, 179, 136, 128), so no rows were dropped.
+  The 7/16 SDA notice was found in the 7/14 search.
 
-## `notams_2026-07-14_ZLA.csv`
-Five launch-related notices from the 7/14 search: Starlink G15-14 26-42
-(Areas A/B, primary 7/14 and next-day backup 7/15) and SDA-T1TL-E 26-43.
-All are status Cancelled.
+## `notams_2026-07_ZLA.csv` (27 notices)
+| Launch (LL2 NET, UTC) | Search date | Notices |
+|---|---|---|
+| Starlink 17-46 (7/2 02:58) | 7/2 | 06/482, 06/498 |
+| Transporter 17 (7/7 07:12) | 7/7 | 07/042, 07/053 |
+| Starlink 17-48 (7/11 03:01) | 7/11 | 07/101, 07/115 |
+| Starlink 15-14 (7/14 01:28) | 7/14 | 07/172-175 |
+| SDA T1TL-E (7/16 20:32) | 7/14 | 07/181 |
+| Starlink 17-39 (7/21 14:49) | 7/21 | 07/258, 259, 261, 262, 291, 292, 295, 296 |
+| Starlink 17-51 (7/25 15:51) | 7/25 | 07/350, 351, 366, 367 |
+| Starlink 17-52 (8/1 03:08) | 8/1 | 07/414, 416, 432, 433 |
 
-## What this does and does not show
-- `cancel_utc` is the time the FAA cancelled the NOTAM. It is **not** a verified
-  actual release or reopening time, and is not liftoff.
-- The primary Starlink notices (07/172, 07/173) were cancelled 01:35 / 01:33 UTC,
-  about 1 h earlier than their published ends (02:39 / 02:38).
-- The next-day backup notices (07/174, 07/175) were cancelled at 01:35 / 01:36 UTC
-  on 7/14, before their 7/15 start, consistent with the primary attempt flying.
-  This is an inference to confirm, not a recorded fact.
-- Not catalogued: three "UNMANNED ROCKET" NOTAMs (07/040, 07/042, 07/053) near
-  Edwards (EDW339022; 352102N1174826W). They are not Vandenberg launches by
-  location; the list view shows them cancelled but they were not opened.
-- Other July dates are not yet retrieved. Polygons have not yet been compared
-  with `restrictions/july_2026/`, which is not in the repo.
+Columns: `attempt_role` is `primary` or `next-day backup`; `status` is the FAA's
+(Cancelled or Expired); `cancel_utc` is blank when the notice was never
+cancelled (it expired at its published end). `cancel_minus_ll2_net_min` is the
+cancel time minus the LL2 NET, filled for primary notices only.
+
+## What the records show (descriptive; see limits)
+- **Primary notices cancelled early:** Starlink 15-14, SDA, 17-39 and 17-51 were
+  cancelled 4.7-11.4 minutes after the LL2 NET, roughly 1-3 h before the
+  published end. Starlink 17-46 was cancelled 81.7 minutes after NET.
+- **Primary notices never cancelled:** Transporter 17 (07/042), Starlink 17-48
+  (07/101) and 17-52 (07/414, 07/416) show status Expired, so the archive gives
+  no earlier reopening time for them.
+- **Next-day backups were cancelled** on the launch day for every launch (e.g.
+  07/174, 07/175 at 01:35/01:36 UTC on 7/14), consistent with the primary attempt
+  flying. This is an inference to confirm, not a recorded fact.
+- **Duplicates:** Starlink 17-39 has pairs with identical text and times (Area A
+  07/258 and 07/259; Area B 07/261 and 07/262) under different numbers.
+  07/350's text repeats "ZLA AIRSPACE" and its time stamp; kept verbatim.
+- Cancel times differ by up to a few minutes between Area A and Area B of the
+  same launch.
+- **Notice numbers are not unique.** "07/042" and "07/053" are each both a
+  Transporter 17 CARF notice and a separate ZLA "UNMANNED ROCKET" notice near
+  Edwards. Identify a notice by number plus start date.
+
+## Limits
+- `cancel_utc` is when the FAA cancelled the NOTAM. It is **not** a verified
+  release, reopening or liftoff time. LL2 `NET` is also not verified liftoff, so
+  the minutes column is only a rough lag.
+- ZLA only. Transporter 17 has a distant North Pacific component (see Victor's
+  notes) that is likely under another facility; not searched.
+- "Unmanned rocket" NOTAMs near Edwards (EDW339022, 352102N1174826W) also appear
+  in these searches. They are not Vandenberg launches and are not catalogued.
+- Polygons have not yet been compared with Victor's `restrictions/july_2026/`
+  (not in the repo). Texts were captured with a browser script; spot-check
+  against the FAA page before relying on a record.
