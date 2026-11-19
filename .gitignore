@@ -47,3 +47,9 @@
 __pycache__/
 *.py[cod]
 .venv/
+
+# Original FAA NOTAM archive records (small, hand-reviewed catalog; not bulk data).
+!/space_launch_data/faa_notam_archive/
+/space_launch_data/faa_notam_archive/*
+!/space_launch_data/faa_notam_archive/*.csv
+!/space_launch_data/faa_notam_archive/README.md
