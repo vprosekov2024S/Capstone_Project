@@ -104,7 +104,7 @@ NumPy explicitly. Research runs require populated, reviewed inputs.
 ```bash
 .venv/bin/python space_launch_data/memo_pipeline.py --help
 
-# Already created: space_launch_data/memo_inputs/*.csv (all empty).
+# Already created: space_launch_data/memo_inputs/*.csv.
 # Use a different directory if making another set; files are never overwritten.
 .venv/bin/python space_launch_data/memo_pipeline.py init --out space_launch_data/new_memo_inputs
 
@@ -275,6 +275,44 @@ Each modeled `year` needs `scenario` values `low`, `expected` and `high`.
 Add additional years for a longer projection horizon. National space launch
 totals cannot be entered as Vandenberg forecasts without an explicit documented
 team allocation assumption.
+
+#### 2027 Falcon launch and traffic assumptions
+
+The Department of the Air Force's October 2025 Final EIS gives an illustrative
+Vandenberg Falcon cadence of 82 launches in 2026 and 100 in 2027. The low case
+holds the 2026 planning level at 82 in 2027 to represent a delayed ramp. The
+expected case uses the team midpoint, (82 + 100) / 2 = 91. The high case uses
+the published 2027 planning estimate of 100. These are conditional cases. The
+counts cover Falcon 9 and Falcon Heavy at Vandenberg. The EIS's 2027 example
+includes 95 Falcon 9 and five Falcon Heavy launches. [Final EIS, Table 2.1-1,
+printed p. 2-5](https://www.vsfbfalconlauncheis.com/Portals/falconprogrameis/PublicDocuments/FEIS%20Documents/VSFBFalcon100LaunchFinalEIS20251014.pdf#page=33)
+
+All three cases apply `1.018 = 1 + 0.018` once to scale from the project's 2026
+historical commercial-flight population to 2027. Keeping traffic fixed across
+the three cases isolates the assumed launch-count change. The FAA's 1.8% is a
+long-run annual growth rate for operations at large hubs, where most activity
+is commercial. Applying it to the study's LAX–Hawaii traffic is a team assumption
+using a proxy for route growth. [FAA Aerospace Forecast FY 2026–2046, FAA
+Operations, printed p. 41](https://www.faa.gov/data_research/aviation/aerospace_forecasts/FY_2026-2046_Full_Forecast_Document_Tables.pdf#page=44)
+
+For a separate traffic sensitivity test, hold launch count and the historical
+sample fixed and vary the multiplier:
+
+| Multiplier | Basis |
+| --- | --- |
+| 1.016 | FAA long-run commercial operations growth at FAA and contract towers, about 1.6%. |
+| 1.018 | Central case using FAA large-hub operations growth, about 1.8%. |
+| 1.021 | Upper team sensitivity, informed by FAA Table 33's 2.1% air-carrier TRACON operations growth for FY 2026–2036. |
+
+[FAA Aerospace Forecast, printed pp. 41 and 125](https://www.faa.gov/data_research/aviation/aerospace_forecasts/FY_2026-2046_Full_Forecast_Document_Tables.pdf)
+
+Before running the projection, verify vehicle type by historical event and
+check that the approved event sample represents the Falcon 9/Heavy mix and
+corridor exposure implied by the annual counts. The simulator draws one eligible
+event per assumed launch and does not filter by vehicle or model a separate
+exposure probability. If the eligible sample covers only a subset of launches
+or restriction types, resolve that mismatch before scaling to the site-wide
+Falcon cadence.
 
 ### cost_assumptions.csv (optional)
 
