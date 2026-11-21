@@ -62,3 +62,16 @@ cancel time minus the LL2 NET, filled for primary notices only.
 - Polygons have not yet been compared with Victor's `restrictions/july_2026/`
   (not in the repo). Texts were captured with a browser script; spot-check
   against the FAA page before relying on a record.
+
+## Release-time estimate comparison (added 2026-11-21)
+- `ll2_launch_timelines_2026-07.csv`: Launch Library 2 NET, landing type and site, and MECO, fairing
+  separation and booster-landing offsets for the eight July launches (all Falcon 9, all droneship landings).
+- `compare_release_estimates.py` writes `release_estimate_comparison.csv`: for each cancelled primary
+  notice, cancel time minus NET and minus booster landing, compared with the sponsor's rough estimate
+  (first hazard area about 3-10 min after liftoff, second about 10-20 min).
+- Result (preliminary): Area A notices were cancelled 4.7 to 9.4 min after NET and Area B notices 6.7 to
+  11.4 min; booster landing was 8.3 to 8.6 min after NET. Both areas' cancel times are near the landing time.
+  Starlink 17-46 (82 min) and the three never-cancelled launches are outliers or have no estimate.
+- Limits: cancel time is not release time, NET is not verified liftoff, ZLA only, and the timeline values
+  were transcribed from the API output.
+- `LIVE_LAUNCH_WATCH.md`: checklist for recording real timing during an upcoming launch.

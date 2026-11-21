@@ -55,3 +55,4 @@ __pycache__/
 !/space_launch_data/faa_notam_archive/README.md
 !/space_launch_data/faa_notam_archive/*.py
 !/space_launch_data/faa_notam_archive/*.png
+!/space_launch_data/faa_notam_archive/*.md
