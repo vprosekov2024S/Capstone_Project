@@ -50,6 +50,7 @@ and routes for review.
   approach. The active `memo_pipeline.py` implements TM3's selected launch-period
   analysis and scenario simulation.
 
-Input templates in `space_launch_data/memo_inputs/` are deliberately empty.
-Verified FAA timing, reviewed flight/comparison cohorts, and sourced future
-scenario assumptions are needed before research estimates can be produced.
+The historical review templates in `space_launch_data/memo_inputs/` are empty.
+The same folder contains documented conditional 2027 Falcon scenarios.
+Research estimates still require verified FAA timing and reviewed flight,
+comparison, and historical event inputs.
