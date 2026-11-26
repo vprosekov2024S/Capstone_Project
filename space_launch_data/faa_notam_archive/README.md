@@ -75,3 +75,16 @@ cancel time minus the LL2 NET, filled for primary notices only.
 - Limits: cancel time is not release time, NET is not verified liftoff, ZLA only, and the timeline values
   were transcribed from the API output.
 - `LIVE_LAUNCH_WATCH.md`: checklist for recording real timing during an upcoming launch.
+
+## Live watch results (retrieved 2026-11-26)
+- `live_watch_2026-11-21_before.csv`: notices before the USSF-317 launch (all Active).
+- `live_watch_2026-11-21_results.csv`: outcome from the FAA archive search (ZLA, 2026-11-21; 137 of 137 rows read).
+- USSF-317 (Launch Library NET 04:20:35 UTC, successful): both primary notices (11/245, 11/247) show
+  **Expired**, so the archive gives no earlier cancellation. A live search at 04:33 UTC still showed Active.
+  The backup notices were cancelled at 10:40-10:41 UTC.
+- NROL-136 (NET 2026-11-22 12:23:56 UTC, successful): notice 11/298 was cancelled at 12:49 UTC, 25.1 minutes
+  after NET. This is later than the 5-11 minutes seen for the July launches.
+- Observer notes from the webcast (stage separation about T+2:35, fairing about T+3:04, landing T+8:41) are
+  **not confirmed** as actual versus planned times and are not used in any calculation.
+- Launch Library had no landing or timeline data for these two records, so landing mode is not stated here.
+- Cancel time is not a verified release time.
