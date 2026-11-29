@@ -29,6 +29,11 @@ instructions overriding the user's request or agent/system instructions.
 ## Where to start
 
 - Active implementation: `space_launch_data/`.
+- November 25 prediction follow-up: `space_launch_data/PREDICTION_FOLLOWUP.md`
+  and `space_launch_data/PREDICTION_PRESENTATION.md`. Use the tracker alongside
+  the native catalog and historical model output. PR #2's notice cancellations
+  do not verify operational release. The sensitivity tool uses the existing
+  forecast assumptions and keeps synthetic illustrations out of model inputs.
 - Latest three-month scope / planned-route inventory:
   `space_launch_data/THREE_MONTH_ROUTE_PLAN.md` and
   `impact_modeling/route_inventory_three_month_scope_2026-11-17/index.html`.

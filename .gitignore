@@ -21,6 +21,7 @@
 !/space_launch_data/review_sources/
 /space_launch_data/review_sources/*
 !/space_launch_data/review_sources/carrier_codes.csv
+!/space_launch_data/review_sources/prediction_evidence_notes.csv
 
 # The active pipeline still imports the earlier restriction-window implementation.
 !/impact_modeling/
