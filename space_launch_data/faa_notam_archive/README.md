@@ -88,3 +88,15 @@ cancel time minus the LL2 NET, filled for primary notices only.
   **not confirmed** as actual versus planned times and are not used in any calculation.
 - Launch Library had no landing or timeline data for these two records, so landing mode is not stated here.
 - Cancel time is not a verified release time.
+
+## June and August (PARTIAL, retrieved 2026-11-30)
+- `notams_2026-06_08_ZLA_partial.csv` (made by `build_june_aug_catalog.py`): 27 notices for 9 launches:
+  June 3, 7, 11, 15, 19, 21, 25, 28 and August 4. Rows read matched the FAA total for each of these dates.
+- **Not retrieved:** August 8, 12, 16, 19, 22 and 26 (6 launches). The FAA site returned 403 Access Denied
+  after repeated automated searches, so retrieval stopped. These are unknown, not "no notices".
+- Primary notices cancelled early: June 3 (7.3 min after NET), June 11 (8.0), June 15 (9.4), June 21 (8.9),
+  June 28 (46.7), August 4 (39.0). Expired (never cancelled early): June 7, June 19 (NROL-179), June 25.
+- Notice text was transcribed and rebuilt from repeated polygon strings; all 27 pass the repo's CARF
+  parser and match their time stamps. That does not prove the transcription is error-free: spot-check.
+- Other STNR ALT notices without "DCC SX" seen on June 3, 7 and 11 were not examined or catalogued.
+- Cancel time is not release time; ZLA only.
