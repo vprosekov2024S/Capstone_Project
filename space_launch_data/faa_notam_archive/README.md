@@ -34,7 +34,7 @@ cancel time minus the LL2 NET, filled for primary notices only.
 
 ## What the records show (descriptive; see limits)
 - **Primary notices cancelled early:** Starlink 15-14, SDA, 17-39 and 17-51 were
-  cancelled 4.7-11.4 minutes after the LL2 NET, roughly 1-3 h before the
+  cancelled 4.7-11.4 minutes after the LL2 NET, about 0.5-3 h before the
   published end. Starlink 17-46 was cancelled 81.7 minutes after NET.
 - **Primary notices never cancelled:** Transporter 17 (07/042), Starlink 17-48
   (07/101) and 17-52 (07/414, 07/416) show status Expired, so the archive gives
