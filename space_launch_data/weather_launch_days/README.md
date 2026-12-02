@@ -33,3 +33,16 @@ Contributed by Adrika Zafor. Descriptive only: it says nothing about whether any
 - Comparison days are simple same-weekday days, not the team's matched controls.
 - Launch times are scheduled (NET), not verified liftoff.
 - Only LAX and HNL; other airports and the flight cohorts for June and August are not covered.
+
+## July 13 versus the fixed control Mondays (July 6, 20, 27)
+`weather_july_controls.py` compares the July 13 (Starlink 15-14) day and evening with the three fixed control
+days at LAX and HNL (outputs: `july_controls_weather.csv`, `july_controls_weather_by_date.csv`). Evening windows are
+approximations: LAX 17:00-21:00 PDT and HNL 20:00-01:00 PDT (about 17:00-22:00 HST); exact flight times are not used.
+Limits follow the team's screen (10 kt, 3 mi, below-1,000-ft ceiling presence) but use window extremes, not flight endpoints.
+- **Wind and visibility:** within the limits at both airports, daily and evening (largest difference: LAX evening maximum
+  wind 16 kt on July 13 versus a 12 kt control mean, +4 kt).
+- **Ceiling at LAX:** July 13 had broken cloud at 900 ft at 19:53 and 20:53 PDT. The three control evenings had few,
+  scattered or clear skies (daily: one control, July 20, also had a ceiling below 1,000 ft earlier in the day). This is the only
+  flag, so the LAX ceiling screen does not match on July 13.
+- **HNL:** no flags. **Thunderstorms:** none on any of the four dates.
+- Limits: routine hourly reports at one airport each; not en-route weather; descriptive only.
