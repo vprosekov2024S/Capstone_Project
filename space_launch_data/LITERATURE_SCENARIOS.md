@@ -1,39 +1,38 @@
-# Literature-Based 2027 Impact Estimation Scenarios
+# Literature-Based 1-, 3-, and 5-Year Impact Estimation Scenarios
 
-Latest output: `../impact_modeling/literature_scenarios_2026-12-01/`
-(`report_summary.md`, `scenario_matrix.csv`, `literature_scenarios.png`, `summary.json`).
+Latest verified output: `../impact_modeling/literature_scenarios_verified_2026-12-01/`
+(`report_summary.md`, `horizon_summary_1_3_5yr.csv`, `scenario_matrix.csv`,
+`annual_in_1_3_5yr_estimates.png`, `cumulative_1_3_5yr_estimates.png`,
+`past_launch_accuracy.png`, `summary.json`).
 
 ## Purpose
 
-Because our observed June–August 2026 tracks do not yet have authenticated FAA
-activation/release times or enough verified causal events to populate the
-empirical resampling model (`scenario_prediction.py`), this stage produces
-**clearly labeled external literature-based bounding estimates** for 2027.
+Because observed June–August 2026 tracks do not yet have authenticated FAA
+activation/release times or verified causal impact events for empirical
+resampling (`scenario_prediction.py`), this stage produces **clearly labeled
+external literature-based + team-assumption bounding estimates** for **1 year
+(2027)**, **3 years (2027–2029)**, and **5 years (2027–2031)** — reporting both
+single-year annual snapshots (*in* 2027, 2029, 2031) and cumulative totals.
 
-All observed-track scientific approval flags remain `false`. Outputs are
-explicitly tagged `estimate_basis = "external_literature_estimate"` so the final
-report can cleanly state: *"Based on [Source], we estimate..."* without conflating
-literature benchmarks with observed Vandenberg causal effects.
+All observed-track scientific approval flags remain `false`. Outputs are tagged
+`estimate_basis = "external_literature_estimate"`.
 
 ## Inputs (Editable CSVs)
 
 - **Per-launch Low / Medium / High impact blocks:**
   `memo_inputs/literature_impact_blocks.csv`
-  - **Low:** `4` flights/launch, `21.20 NM` (`39.26 km`), `2.11 min`, `104.4 lbs` fuel
-    (lower bound of Kuba 2024; compact oceanic corridor / Colvin & Alonso 2015 / FAA SDI 2025).
-  - **Medium:** `14` flights/launch, `33.84 NM` (`62.67 km`), `4.12 min`, `173.5 lbs` fuel
-    (Kuba 2024 midpoint; moderate multi-corridor exposure).
-  - **High:** `36` flights/launch, `46.48 NM` (`86.08 km`), `6.12 min`, `242.7 lbs` fuel
-    (FAA 2023 typical pre-optimization launch benchmark + Kuba 2024 upper bound; Tinoco et al. 2020 notes 4-hr dense static closures can reach ~114 flights).
-- **2027 Vandenberg launch cadence & traffic growth:**
-  `memo_inputs/vandenberg_2027_scenarios.csv`
-  - **Low / Expected / High launches:** `82` / `91` / `100` (Vandenberg Falcon Final EIS, Oct 2025).
-  - **Traffic multiplier:** `1.018` (FAA Aerospace Forecast FY 2026–2046, +1.8% annual growth).
+  - **Low:** `4` flights/launch (`team_assumption`), `21.20 NM` (`39.26 km`), `2.11 min`, `104.4 lbs` fuel.
+  - **Medium:** `14` flights/launch (`team_assumption`), `33.84 NM` (`62.67 km`), `4.12 min`, `173.5 lbs` fuel.
+  - **High:** `36` flights/launch (`published_upper_bound`, FAA 2023 *"up to 36 flights"*), `46.48 NM` (`86.08 km`), `6.12 min`, `242.7 lbs` fuel.
+  - *Note:* Verify exact table/page citations directly inside the Kuba (2024) PDF and FAA (2023) release before final Overleaf submission.
+- **2027–2031 Vandenberg launch cadence & traffic growth:**
+  `memo_inputs/vandenberg_multiyear_scenarios.csv`
+  - **Low:** `82/yr` flat (2026 EIS planning baseline).
+  - **Expected:** `91` in 2027 → `100/yr` EIS cap in 2028–2031.
+  - **High:** `100` in 2027 → `+10/yr` post-EIS expansion (`team_assumption`) to `140` by 2031.
+  - **Traffic multiplier:** `+1.8%/yr` compounded (`1.018^t`, FAA Aerospace Forecast FY 2026–2046).
 
 ## Reproduce or Update
-
-If the team selects a different external source or adjusts a Low/Medium/High
-block, edit `memo_inputs/literature_impact_blocks.csv` and run:
 
 ```bash
 MPLCONFIGDIR=/tmp/capstone_matplotlib .venv/bin/python space_launch_data/pipeline.py literature-scenarios \

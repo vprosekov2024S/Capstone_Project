@@ -23,7 +23,10 @@ Raw data, caches, credentials and dated research outputs stay local.
 
 | Work | Guide |
 | --- | --- |
-| 2027 Low/Medium/High literature-based impact estimates | [Literature scenarios](space_launch_data/LITERATURE_SCENARIOS.md) |
+| 1-, 3-, and 5-year literature-based scenario estimates & past-launch audit | [Literature scenarios](space_launch_data/LITERATURE_SCENARIOS.md) |
+| 64-case 121°W gate-crossing & mission-clustered placebo test | `impact_modeling/pacific_gate_placebo_final_2026-12-01/` (`pipeline.py pacific-gate-placebo`) |
+| Verified multi-corridor Vandenberg 100 km presence & placebo check | `impact_modeling/other_routes_impact_verified_2026-12-01/` (`multi_corridor_vandenberg_review.py`) |
+| 9 verified general-audience story figures for report & slides | `impact_modeling/simple_story_figures_verified_2026-12-01/` (`generate_simple_story_figures.py`) |
 | Native-date model weather and captured FAA traffic context | [Weather/traffic review](space_launch_data/WEATHER_TRAFFIC_REVIEW.md) |
 | Fourteen dated case-study maps and native-date timelines | [Case studies](space_launch_data/CASE_STUDIES.md) |
 | Original endpoint failures and recorded route context | [Endpoint review](space_launch_data/ENDPOINT_REVIEW.md) |

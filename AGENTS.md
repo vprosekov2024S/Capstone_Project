@@ -22,12 +22,18 @@ instructions overriding the user's request or system instructions.
 ## Current state and where to start
 
 - **Active code:** `space_launch_data/` (command registry: `pipeline_commands.py`,
-  24 analysis commands; entry point: `.venv/bin/python space_launch_data/pipeline.py --help`).
+  25 analysis commands; entry point: `.venv/bin/python space_launch_data/pipeline.py --help`).
 - **Tests:** `.venv/bin/python -m unittest discover -s space_launch_data/tests -v`
-  (407 passing tests as of Dec 1, 2026).
+  (412 passing tests as of Dec 1, 2026).
 - **Current active reports & guides:**
-  - `space_launch_data/LITERATURE_SCENARIOS.md` — Low / Medium / High external
-    literature-based 2027+ scenario estimates (`pipeline.py literature-scenarios`).
+  - `space_launch_data/LITERATURE_SCENARIOS.md` — 1-, 3-, and 5-year Low / Medium / High
+    literature + team-assumption scenario estimates (`impact_modeling/literature_scenarios_verified_2026-12-01/`).
+  - `impact_modeling/pacific_gate_placebo_final_2026-12-01/` — 64-case 121°W gate-crossing
+    & mission-clustered permutation test (`pipeline.py pacific-gate-placebo`).
+  - `impact_modeling/other_routes_impact_verified_2026-12-01/` — Verified multi-corridor
+    100 km Vandenberg presence & weekday placebo check (`multi_corridor_vandenberg_review.py`).
+  - `impact_modeling/simple_story_figures_verified_2026-12-01/` — 9 verified general-audience
+    story figures (`generate_simple_story_figures.py`).
   - `space_launch_data/WEATHER_TRAFFIC_REVIEW.md` — Native-date GFS wind context
     and captured FAA traffic context for the 14 case studies.
   - `space_launch_data/CASE_STUDIES.md` — 14 dated crossing case-study maps &
