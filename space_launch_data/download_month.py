@@ -73,8 +73,13 @@ def save_state(path, state):
     partial.replace(path)
 
 
-def completed(item, require_csv=None):
+def completed(item, require_csv=None, selection_signature=None):
     if item.get('status') not in ('complete','complete_with_quarantine'):
+        return False
+    previous_selection = item.get('import_selection_signature')
+    # An all-national import is a reusable superset. A narrowed import must not
+    # satisfy a different population or a request for all national positions.
+    if previous_selection is not None and previous_selection != selection_signature:
         return False
     report = Path(item.get('import_report', ''))
     if not report.is_file():
@@ -122,6 +127,7 @@ def convert_job(archive, destination, product, stamp, parse_args):
     parsed = sherlock.parse(parse_args)
     report=json.loads((parsed/'import_report.json').read_text())
     return dict(status=report['status'], quarantined_rows=report.get('quarantined_rows',0), import_report=str(parsed/'import_report.json'),
+                import_selection_signature=getattr(parse_args,'selection_signature',None),
                 source_files=[str(p) for p in sources],
                 outputs=[{'path':str(p), 'bytes':p.stat().st_size}
                          for p in sorted(parsed.rglob('*')) if p.suffix in ('.csv','.parquet','.jsonl')])
@@ -140,6 +146,14 @@ def cached_archive(folder, remote):
     return None
 
 
+def candidate_signature(population, carrier_codes):
+    if not population:
+        return None
+    import hashlib
+    paths = [Path(population), Path(carrier_codes), Path(__file__).parent/'filter_pacific_routes.py']
+    return hashlib.sha256(b''.join(hashlib.sha256(p.read_bytes()).digest() for p in paths)).hexdigest()
+
+
 def run(args):
     first = date.fromisoformat(args.month + '-01')
     import pyarrow  # Fail before downloading if dependencies are missing.
@@ -156,6 +170,9 @@ def run(args):
     days = args.days or list(range(1, calendar.monthrange(first.year, first.month)[1] + 1))
     jobs = [(day, product) for day in days for product in args.products]
     csv_days = set(getattr(args, 'csv_days', [1]))
+    candidate_population = getattr(args, 'candidate_population', None)
+    candidate_codes = getattr(args, 'candidate_carrier_codes', None) or Path(__file__).parent/'review_sources/carrier_codes.csv'
+    selection_signature = candidate_signature(candidate_population, candidate_codes)
     retry_keys={key for key,item in state['jobs'].items() if item.get('status','').startswith('gap_')} if getattr(args,'retry_gaps',False) else set()
     state.update(csv_days=sorted(csv_days), workers=workers, arrow_threads_per_worker=arrow_threads,
                  requested_jobs=[f'{day:02d}/{product}' for day, product in jobs], status='running')
@@ -164,7 +181,7 @@ def run(args):
     # Cached unfinished IFF files must not start if the supplied session is rejected.
     for day, product in jobs:
         key=f'{day:02d}/{product}'
-        if completed(state['jobs'].get(key,{}),require_csv=day in csv_days):
+        if completed(state['jobs'].get(key,{}),require_csv=day in csv_days,selection_signature=selection_signature):
             continue
         stamp=first.replace(day=day).strftime('%Y%m%d')
         folder=root/'raw'/stamp/product
@@ -234,7 +251,7 @@ def run(args):
             key = f'{day:02d}/{product}'
             previous = state['jobs'].get(key, {})
             also_csv = day in csv_days
-            if completed(previous, require_csv=also_csv):
+            if completed(previous, require_csv=also_csv, selection_signature=selection_signature):
                 print(f'[{index}/{len(jobs)}] {stamp} {product}: already complete', flush=True)
                 continue
             print(f'[{index}/{len(jobs)}] {stamp} {product}: preparing (Parquet'+(' + CSV)' if also_csv else ' only)'), flush=True)
@@ -260,7 +277,8 @@ def run(args):
                 parse_args = argparse.Namespace(inputs=[], out=root/'processed'/stamp/product,
                     airports=[], all_flights=True, categories=['1','4'], month=args.month,
                     format='geoparquet', also_csv=also_csv, batch_rows=args.batch_rows,
-                    threads=arrow_threads, altitude_unit='hundreds-ft')
+                    threads=arrow_threads, altitude_unit='hundreds-ft', candidate_population=candidate_population,
+                    candidate_carrier_codes=candidate_codes, selection_signature=selection_signature)
                 item['status'] = 'processing'
                 save_state(state_path, state)
                 job_args = (archive, folder/'extracted', product, stamp, parse_args)
@@ -327,6 +345,8 @@ def main():
     p.add_argument('--batch-rows', type=int, default=100000)
     p.add_argument('--workers', type=int, default=4, help='Parallel local file conversions; start with 4 on 32 GB RAM')
     p.add_argument('--arrow-threads', type=int, default=2, help='Arrow thread capacity per worker; avoids each worker requesting every CPU')
+    p.add_argument('--candidate-population',type=Path,help='Optional BTS population for conservative LAX/Hawaii point prefilter; all national headers/raw files remain')
+    p.add_argument('--candidate-carrier-codes',type=Path,help='Carrier mapping for the optional candidate prefilter')
     args = p.parse_args()
     try:
         first = date.fromisoformat(args.month + '-01')

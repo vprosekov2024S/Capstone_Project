@@ -71,6 +71,15 @@ class WeatherIdentifierTests(unittest.TestCase):
         r,params,w,d=self.run_weather('LAX',['LAX'])
         self.assertEqual(params['station'],['LAX']);self.assertEqual(w.provider_station.tolist(),['LAX'])
 
+    def test_other_hawaii_airports_use_verified_provider_identifiers(self):
+        for airport,provider in [('OGG','PHOG'),('KOA','PHKO'),('LIH','PHLI'),('ITO','PHTO')]:
+            with self.subTest(airport=airport):
+                r,params,w,d=self.run_weather(provider,[airport])
+                self.assertEqual(params['station'],[provider])
+                self.assertEqual(w.station.tolist(),[airport])
+                self.assertEqual(w.provider_station.tolist(),[provider])
+                self.assertEqual(r['station_days_without_observations'],0)
+
     def test_unrequested_station_is_not_accepted_as_endpoint_evidence(self):
         with self.assertRaises(collect.SourceError):self.run_weather('PHKO',['HNL'])
 

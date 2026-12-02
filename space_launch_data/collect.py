@@ -25,10 +25,10 @@ PACIFIC = "America/Los_Angeles"
 LL = "https://ll.thespacedevs.com/2.3.0/"
 BTS = "https://transtats.bts.gov/PREZIP/"
 IEM = "https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py"
-# Explicit IEM identifier exception, verified against the provider's HI_ASOS table:
-# https://mesonet.agron.iastate.edu/sites/networks.php?network=HI_ASOS&station=PHNG
+# Explicit identifiers verified against the provider's HI_ASOS station inventory:
+# https://mesonet.agron.iastate.edu/geojson/network/HI_ASOS.geojson
 # Do not infer station IDs by blindly adding/removing an ICAO prefix.
-IEM_STATION_IDS = {"HNL": "PHNL"}
+IEM_STATION_IDS = {"HNL": "PHNL", "OGG": "PHOG", "KOA": "PHKO", "LIH": "PHLI", "ITO": "PHTO"}
 EIA = "https://api.eia.gov/v2/petroleum/pri/spt/data/"
 EIA_XLS = "https://www.eia.gov/dnav/pet/hist_xls/EER_EPJK_PF4_RGC_DPGd.xls"
 FUEL_SERIES = "EER_EPJK_PF4_RGC_DPG"

@@ -1,0 +1,4 @@
+scenario,year,annual_launch_count,traffic_multiplier,launch_count_basis,source_or_assumption,traffic_basis,traffic_source_or_assumption
+low,2027,82,1.018,published_vandenberg,Department of the Air Force Vandenberg Falcon Launch Program Final EIS (Oct 2025 Table 2.1-1: 2026 baseline of 82 launches),published_forecast,FAA Aerospace Forecasts FY 2026-2046 (+1.8% annual large-hub commercial operations growth)
+expected,2027,91,1.018,published_vandenberg,Midpoint between 2026 baseline (82) and 2027 authorized cap (100) in Vandenberg Falcon Final EIS (Oct 2025),published_forecast,FAA Aerospace Forecasts FY 2026-2046 (+1.8% annual large-hub commercial operations growth)
+high,2027,100,1.018,published_vandenberg,Department of the Air Force Vandenberg Falcon Launch Program Final EIS (Oct 2025 Table 2.1-1: 2027 authorized cap of 100 launches),published_forecast,FAA Aerospace Forecasts FY 2026-2046 (+1.8% annual large-hub commercial operations growth)

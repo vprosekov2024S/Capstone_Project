@@ -535,67 +535,11 @@ def main(argv=None):
         if command=="run":
             a.add_argument("--out",type=Path,required=True);a.add_argument("--resume",action="store_true")
             a.add_argument("--retry-incomplete",action="store_true");a.add_argument("--require-impact",action="store_true")
-    from published_window_analysis import add_arguments
-    add_arguments(sub.add_parser("published-analysis",help="Observed published-window routing comparisons; no causal attribution"))
-    from launch_mechanisms import add_arguments as mechanism_arguments
-    mechanism_arguments(sub.add_parser("diagnose-routing",help="Locate route differences and assess published-footprint/context evidence"))
-    from circling_analysis import add_arguments as circling_arguments
-    circling_arguments(sub.add_parser("circling-review",help="Review circling geometry and fixed-segment distance sensitivity"))
-    from progress_review import add_arguments as progress_arguments
-    progress_arguments(sub.add_parser("progress-review",help="Memo progress report and airport-circling presentation audit"))
-    from coastal_feasibility import add_arguments as coastal_arguments
-    coastal_arguments(sub.add_parser("coastal-feasibility",help="Audit national-route coastal gates without bridging missing oceanic tracks"))
-    from jump_source_review import add_arguments as source_arguments
-    source_arguments(sub.add_parser("source-jump-review",help="Trace rejected speed links through original IFF and processing stages"))
-    from coastal_weather_review import add_arguments as weather_arguments
-    weather_arguments(sub.add_parser("coastal-weather-review",help="Review endpoint surface weather for fixed national coastal journeys"))
-    from plan_route_review import add_arguments as plan_arguments
-    plan_arguments(sub.add_parser("plan-route-review",help="Audit recorded flight-plan route text and UTC receipt chronology"))
-    from coastal_study_review import add_arguments as study_arguments
-    study_arguments(sub.add_parser("coastal-study-review",help="Map dated routes, check source corroboration/context, and recompute fixed comparisons"))
-    from two_flight_case_study import add_arguments as case_arguments
-    case_arguments(sub.add_parser("two-flight-case-study",help="Trace two published-overlap cases with received route messages and different-provider positions"))
+    from pipeline_commands import dispatch, register_commands
+    register_commands(sub, argv)
     args=p.parse_args(argv)
     try:
-        if args.command=="published-analysis":
-            from published_window_analysis import run as published_analysis
-            published_analysis(args)
-            return 0
-        if args.command=="diagnose-routing":
-            from launch_mechanisms import run as diagnose_routing
-            diagnose_routing(args)
-            return 0
-        if args.command=="circling-review":
-            from circling_analysis import run as review_circling
-            review_circling(args)
-            return 0
-        if args.command=="progress-review":
-            from progress_review import run as progress_review
-            progress_review(args)
-            return 0
-        if args.command=="coastal-feasibility":
-            from coastal_feasibility import run as coastal_feasibility
-            coastal_feasibility(args)
-            return 0
-        if args.command=="source-jump-review":
-            from jump_source_review import run as source_jump_review
-            source_jump_review(args)
-            return 0
-        if args.command=="coastal-weather-review":
-            from coastal_weather_review import run as coastal_weather_review
-            coastal_weather_review(args)
-            return 0
-        if args.command=="plan-route-review":
-            from plan_route_review import run as plan_route_review
-            plan_route_review(args)
-            return 0
-        if args.command=="coastal-study-review":
-            from coastal_study_review import run as coastal_study_review
-            coastal_study_review(args)
-            return 0
-        if args.command=="two-flight-case-study":
-            from two_flight_case_study import run as two_flight_case_study
-            two_flight_case_study(args)
+        if dispatch(args):
             return 0
         c=load_config(args.config)
         if args.command=="plan":

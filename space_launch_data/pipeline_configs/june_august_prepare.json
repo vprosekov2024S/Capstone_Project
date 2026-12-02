@@ -1,0 +1,14 @@
+{
+  "workspace_root": "../..",
+  "sherlock_root": "space_launch_data/sherlock_months",
+  "months": {
+    "2026-06": {
+      "public_run": "impact_modeling/june_pacific_collection_2026-11-30/2026-06-01_2026-06-30_HNL-ITO-KOA-LAX-LIH-OGG/run_20261130T181904_856761Z",
+      "sample_days": [8, 15, 22, 29]
+    },
+    "2026-08": {
+      "public_run": "impact_modeling/august_expansion_collection_2026-11-30/2026-08-01_2026-08-31_HNL-ITO-KOA-LAX-LIH-OGG/run_20261130T181909_160268Z",
+      "sample_days": [1, 8, 15, 22]
+    }
+  }
+}

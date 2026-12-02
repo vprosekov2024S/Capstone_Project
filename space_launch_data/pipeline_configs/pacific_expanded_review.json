@@ -1,0 +1,5 @@
+{
+  "preparation_run": "impact_modeling/two_month_authenticated_full_2026-11-30",
+  "launch_collection": "impact_modeling/expansion_source_collection_2026-11-30/2026-06-01_2026-09-30_HNL-LAX/run_20261130T174249_664880Z",
+  "months": ["2026-06", "2026-08"]
+}

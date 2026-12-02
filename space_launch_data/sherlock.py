@@ -239,8 +239,29 @@ def read_iff_headers(path, namespace, airports, all_flights):
 
 def parse_iff(path, namespace, args, target):
     headers = read_iff_headers(path,namespace,args.airport_codes,args.all_flights)
-    print(f'{path.name}: writing tracks and plans for {len(headers):,} selected flights',flush=True)
-    report = {'source_file':path.name,'fileset':namespace,'selected_flights':len(headers),
+    selected_ids = set(headers)
+    population = getattr(args, 'candidate_population', None)
+    selection_evidence = None
+    if population:
+        if not args.all_flights:
+            raise SherlockError('Candidate prefilter requires all national headers; do not combine with an airport header filter')
+        import pandas as pd
+        from filter_pacific_routes import route_mask, select_headers
+        from memo_common import identity as source_identity
+        codes = getattr(args, 'candidate_carrier_codes', None) or Path(__file__).parent/'review_sources/carrier_codes.csv'
+        bts = pd.read_parquet(population)
+        bts = bts[route_mask(bts.Origin, bts.Dest)]
+        if bts.empty:
+            raise SherlockError('No candidate population; missing population is not zero traffic')
+        chosen = select_headers(pd.DataFrame(headers.values(), columns=HEADER_COLS), bts, pd.read_csv(codes))
+        selected_ids = set(chosen.flight_id)
+        selection_evidence = dict(population=source_identity(population), carrier_codes=source_identity(codes),
+                                  selector=source_identity(Path(__file__).parent/'filter_pacific_routes.py'),
+                                  national_headers_retained=True, spatial_screen_applied=False,
+                                  physical_identity_reviewed=False, trajectory_gap_repair_applied=False)
+    print(f'{path.name}: retaining {len(headers):,} headers; writing candidate tracks/plans for {len(selected_ids):,} source scopes',flush=True)
+    report = {'source_file':path.name,'fileset':namespace,'selected_flights':len(selected_ids),
+              'retained_header_records':len(headers),'point_selection':selection_evidence,
               'track_points':0,'flight_plans':0,'excluded_categories':0,'invalid_track_rows':0,
               'other_record_types':{},'unselected_records':0}
     with open_text(path) as f, TableWriter(target,'flight_headers',HEADER_COLS,args) as hw, TableWriter(target,'track_points',TRACK_COLS,args,spatial=True) as tw, TableWriter(target,'flight_plans',PLAN_COLS,args) as pw:
@@ -257,7 +278,7 @@ def parse_iff(path, namespace, args, target):
                 report['other_record_types'][rtype] = report['other_record_types'].get(rtype,0)+1
                 continue
             identity = row_key(row,namespace)
-            if identity not in headers:
+            if identity not in selected_ids:
                 report['unselected_records']+=1
                 continue
             if row_field(row,8) not in args.categories:

@@ -1,14 +1,69 @@
-# Space Launch Impacts (West Coast)
+# Space Launch Impacts — West Coast
 
-For a GitHub clone, start with [setup and local-data requirements](GITHUB.md).
-The repository contains code, tests, documentation and input templates; datasets,
-cached downloads and dated report/figure outputs remain in the original workspace.
+The active study examines Vandenberg launches and commercial aviation using
+June–August 2026 data, with a focus on Pacific LAX–Hawaii routes. Additional
+observed distance and potentially interacting traffic are the primary outcomes.
+Published-window comparisons are descriptive; verified activation effects and
+future scenarios require reviewed evidence that is still incomplete.
 
-The active project code and data are in `space_launch_data/`.
+## Start here
 
-The [complete pipeline](space_launch_data/PIPELINE.md) collects public data,
-cleans tables, prepares tracks/cohorts, reviews comparisons, and runs historical
-modeling, sensitivity and prediction when reviewed inputs qualify. Start it with:
+Run commands from the repository root using the project environment:
+
+```bash
+.venv/bin/python space_launch_data/pipeline.py --help
+.venv/bin/python -m unittest discover -s space_launch_data/tests -v
+```
+
+For installation and the local datasets required by a GitHub clone, see
+[GITHUB.md](GITHUB.md). Code, tests, configuration and review templates are tracked.
+Raw data, caches, credentials and dated research outputs stay local.
+
+## Current analysis
+
+| Work | Guide |
+| --- | --- |
+| 2027 Low/Medium/High literature-based impact estimates | [Literature scenarios](space_launch_data/LITERATURE_SCENARIOS.md) |
+| Native-date model weather and captured FAA traffic context | [Weather/traffic review](space_launch_data/WEATHER_TRAFFIC_REVIEW.md) |
+| Fourteen dated case-study maps and native-date timelines | [Case studies](space_launch_data/CASE_STUDIES.md) |
+| Original endpoint failures and recorded route context | [Endpoint review](space_launch_data/ENDPOINT_REVIEW.md) |
+| All 223 primary target/window records and original controls | [Cohort evidence audit](space_launch_data/COHORT_EVIDENCE_AUDIT.md) |
+| Collection, cleaning, preparation and analysis commands | [Pipeline guide](space_launch_data/PIPELINE.md) |
+| Selected memo methods and model-input contracts | [Memo implementation](space_launch_data/MEMO_IMPLEMENTATION.md) |
+
+Older interim review notes and one-off presentation scripts are archived under
+`space_launch_data/docs_archive/` and `space_launch_data/archive/`.
+Technical Memos 1–4 are stored locally in `docs/technical_memos/`.
+
+The case-study viewer is at
+[`impact_modeling/pacific_case_studies_2026-12-01/final/index.html`](impact_modeling/pacific_case_studies_2026-12-01/final/index.html)
+in the original workspace. These are 14 candidate journeys crossing recovered
+published polygons, not 14 verified affected flights. The full 223-record primary
+population and earlier July analysis remain intact.
+
+## Code layout
+
+| Location | Purpose |
+| --- | --- |
+| `space_launch_data/pipeline.py` | Unified configuration, collection/preparation stages and resume checks |
+| `space_launch_data/pipeline_commands.py` | Single registry for analysis subcommands and their entry points |
+| `space_launch_data/collect.py`, `download_month.py`, `sherlock.py`, `clean_data.py` | Acquisition, import and cleaning |
+| `space_launch_data/memo_tracks.py` and preparation/filter modules | Observed-track QC, source identities and candidate cohorts |
+| `space_launch_data/pacific_*.py` | Explicit Pacific matching, evidence reviews and reports |
+| `space_launch_data/memo_pipeline.py` | Evidence-gated launch-period models and scenario simulation |
+| `space_launch_data/tests/` | Scientific-integrity and software regression tests |
+| `impact_modeling/space_launch_data/` | Earlier implementation; still supplies the restriction-window helper |
+| `impact_modeling/`, `output/` | Local dated artifacts, source snapshots and figures |
+
+Use `pipeline.py` as the command entry point; individual modules remain runnable
+for focused work. Adding an analysis command requires one registry entry and the
+module's `add_arguments()` plus its handler. Global help does not load unrelated
+analysis modules. The unified runner still includes every active Python file in
+its resume signature, including the registry.
+
+## Collection and verified modeling
+
+The collection-enabled integrated runner remains available:
 
 ```bash
 .venv/bin/python space_launch_data/pipeline.py run \
@@ -16,40 +71,15 @@ modeling, sensitivity and prediction when reviewed inputs qualify. Start it with
   --out impact_modeling/pipeline_next_run
 ```
 
-The [latest unified report](impact_modeling/pipeline_july_2026_complete_2026-11-05/index.html)
-contains the completed collection-enabled run, stage logs, data coverage and
-research-readiness checks. Add `--resume` to continue an existing unchanged run.
+See [PIPELINE.md](space_launch_data/PIPELINE.md) before choosing collection versus
+existing-data configurations or resuming a run. Source snapshots and previous
+outputs are preserved; a changed code/input identity invalidates reuse.
 
-The [July restriction catalog](space_launch_data/restrictions/july_2026/README.md)
-and [boundary maps with time blocks](output/figures/july_2026_restrictions_updated/index.html)
-show recovered published CARF polygons for all eight July launch days; actual
-activation and complete restriction history remain unverified.
+`memo_inputs/` contains empty review templates. Scientific flags are populated
+only from supporting evidence. Missing data is unknown; published notice validity
+is separate from actual activation/release. Track QC remains 120 seconds / 750
+knots, and absent oceanic observations are not bridged.
 
-The November 5 [flight and comparison preparation report](impact_modeling/cohort_preparation_2026-11-05/review.html)
-contains 4,935 candidate airborne scopes, populated draft cohorts and comparison
-support checks. [Reproduction and remaining evidence](space_launch_data/COHORT_PREPARATION.md)
-explain the timing, weather, identity and partial-source limitations.
-
-The subsequent [comparison evidence audit](impact_modeling/comparison_review_2026-11-05/review.html)
-checks weather, traffic retention, common controls and captured FAA disruption
-evidence. [Methods and next evidence requests](space_launch_data/COMPARISON_REVIEW.md)
-explain why none of the current groups yet has three fully supported comparisons.
-
-[AGENTS.md](AGENTS.md) gives other agents the current state, commands and next tasks.
-
-The completed [track-quality diagnosis](impact_modeling/track_diagnosis_2026-11-03/FINDINGS.md)
-explains the failures, shows example trajectories and provides candidate scopes
-and routes for review.
-
-- Start with [the technical memo implementation guide](space_launch_data/MEMO_IMPLEMENTATION.md)
-  for TM2/TM3 requirements, available commands, input schemas and remaining research work.
-- Run `.venv/bin/python space_launch_data/memo_pipeline.py --help` from this folder.
-- Open [the real-data readiness report](impact_modeling/memo_readiness_2026-11-03/readiness.html)
-  for the November 3 inventory. This is an inventory, not an impact estimate.
-- The `impact_modeling/` starter contains an earlier individual-flight comparison
-  approach. The active `memo_pipeline.py` implements TM3's selected launch-period
-  analysis and scenario simulation.
-
-Input templates in `space_launch_data/memo_inputs/` are deliberately empty.
-Verified FAA timing, reviewed flight/comparison cohorts, and sourced future
-scenario assumptions are needed before research estimates can be produced.
+[AGENTS.md](AGENTS.md) records the current research state and evidence rules.
+[The July catalog](space_launch_data/restrictions/july_2026/README.md) preserves the
+original published component/time blocks and their provenance.

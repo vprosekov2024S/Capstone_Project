@@ -1,4 +1,26 @@
-# Vandenberg space-launch data collector
+# Active aviation study and data tools
+
+Use `pipeline.py` as the entry point from the project root:
+
+```bash
+.venv/bin/python space_launch_data/pipeline.py --help
+.venv/bin/python -m unittest discover -s space_launch_data/tests -v
+```
+
+See the [repository guide](../README.md) for the code layout and current study.
+The latest analysis guides are [LITERATURE_SCENARIOS.md](LITERATURE_SCENARIOS.md),
+[WEATHER_TRAFFIC_REVIEW.md](WEATHER_TRAFFIC_REVIEW.md),
+[CASE_STUDIES.md](CASE_STUDIES.md),
+[ENDPOINT_REVIEW.md](ENDPOINT_REVIEW.md) and
+[COHORT_EVIDENCE_AUDIT.md](COHORT_EVIDENCE_AUDIT.md).
+[PIPELINE.md](PIPELINE.md) lists explicit commands and input/output requirements.
+`pipeline_commands.py` is the single analysis-command registry; individual
+modules retain their command-line interfaces.
+
+The active study period is June–August 2026. The collection examples below
+include earlier setup examples and do not change that selected study period.
+
+## Collection and setup reference
 
 **Complete pipeline:** run `pipeline.py run --config pipeline_configs/july_collect.json --out ../impact_modeling/pipeline_next_run`
 from this directory, or follow the project-root command in `PIPELINE.md`.
@@ -13,11 +35,11 @@ Empty research-input templates are in `memo_inputs/`; the local data-readiness
 inventory is in `../impact_modeling/memo_readiness_2026-11-03/`. Historical effect
 estimation still requires verified restrictions and reviewed comparison cohorts.
 
-**July bulk download with both Parquet and CSV:** see `JULY_DOWNLOAD.md`. In your active `.venv`, run `python download_month.py --month 2026-07`.
+**July bulk download with both Parquet and CSV:** see `docs_archive/JULY_DOWNLOAD.md`. In your active `.venv`, run `python download_month.py --month 2026-07`.
 
-**Linux/KDE setup and one-month testing:** follow `START_HERE_LINUX.md`. Core tables now default to Parquet; CSV paths below describe the optional `--format csv` output and intermediate processing layout.
+**Linux/KDE setup and one-month testing:** follow `docs_archive/START_HERE_LINUX.md`. Core tables now default to Parquet; CSV paths below describe the optional `--format csv` output and intermediate processing layout.
 
-**Sherlock update:** See `SHERLOCK.md` and `sherlock.py` for an RD/IFF/EV file importer and the documented, experimental API adapter. The current portal download route is configured and supports a session cookie entered privately in your terminal. Authenticated downloading remains unverified; the older search endpoint returned 404, so automatic file discovery still needs its current route.
+**Sherlock update:** See `docs_archive/SHERLOCK.md` and `sherlock.py` for an RD/IFF/EV file importer and the documented, experimental API adapter. The current portal download route is configured and supports a session cookie entered privately in your terminal. Authenticated downloading remains unverified; the older search endpoint returned 404, so automatic file discovery still needs its current route.
 
 Collect launch records, flight times, weather, fuel prices, and optional aircraft make/model data for the CNA West Coast project. Default airports: **LAX, SFO, SEA, SAN**. No OpenSky account is required.
 

@@ -1,5 +1,157 @@
 # Complete data and analysis pipeline
 
+## Native-date weather and traffic comparison
+
+Latest: `../impact_modeling/pacific_weather_traffic_2026-12-01/review/index.html`;
+method/reproduction: `WEATHER_TRAFFIC_REVIEW.md`.
+`pipeline.py pacific-weather-traffic` reuses the original case-study membership,
+cached model payloads, weather polygons and FAA captures. It samples accepted
+observed anchors and the original fixed grid, preserves all fixed dates/missing
+peers, and separates actual passage context from assigned-slot context. Optional
+`--collect-missing` requests only missing public GFS byte ranges. Six of14 cases
+have complete model contrasts; none is scientifically approved. All403 tests pass.
+
+## Dated case-study maps and timelines
+
+Latest: `../impact_modeling/pacific_case_studies_2026-12-01/final/index.html`;
+reproduction: `CASE_STUDIES.md`. `pipeline.py pacific-case-studies` uses the full
+distinct published-crossing request inventory, original case/control ledgers and
+accepted coastal clips to produce14 dated case pages. It retains missing fixed
+peer dates, every independent target component clock, remote footprint pieces and
+native control dates. These are descriptive source illustrations, not active
+encounter or affected-flight claims. Original results and the parent223 population
+remain unchanged. Current suite:386 passing tests; all28 figures visually checked.
+
+Analysis command registration/dispatch is centralized in `pipeline_commands.py`.
+Global help does not import unrelated analyses. `plan`/`run`, evidence gates,
+resume identity checks and the21 established analysis handlers are preserved.
+See `CODEBASE.md` for entry points, module groups and cleanup validation.
+
+## Endpoint and recorded-route review
+
+Latest: `../impact_modeling/pacific_endpoint_review_2026-12-01/final/index.html`;
+method/reproduction: `ENDPOINT_REVIEW.md`. `pipeline.py pacific-endpoint-review`
+diagnoses all59 original endpoint failures, reads exact selected-source cleaned
+plan tables with strict pre-cutoff snapshots, and tests prior-declared120W–121W
+common-section feasibility across all223 primary records. All59 still fail the
+offshore endpoint screen; no additional comparison is approved. No complete case
+has captured usable pre-off route text. Source/plan missingness, fixed dates and
+original results remain intact. The report includes unsent FAA/NASA/route-history
+requests. No raw scans, network calls, gate tuning or scientific promotion occur.
+Current full suite:372 passing tests.
+
+## Full primary-cohort evidence audit
+
+Latest: `../impact_modeling/pacific_cohort_evidence_2026-12-01/final/index.html`;
+method and command: `COHORT_EVIDENCE_AUDIT.md`. The new explicit
+`pipeline.py pacific-cohort-evidence` stage retains all 223 primary target records,
+669 original control-date slots and 880 window memberships. It reproduces original
+statuses/numerical results, audits selected observed clips and existing weather/
+published-component availability, and writes an evidence request for every target.
+Fourteen distinct candidate journeys have accepted links crossing recovered
+published polygons/validity; they are not verified active encounters or affected
+flights. No downloads, raw surveillance scans, track corrections, control
+replacements or scientific approvals occur. Current full suite: 358 passing tests.
+
+## Precise published-polygon timing follow-up
+
+Latest: `../impact_modeling/pacific_evidence_followup_2026-12-01/review/index.html`.
+`pipeline.py pacific-evidence-followup` reuses the fixed five-case membership,
+accepted coastal clips, parsed published component blocks and existing FAA
+captures. It creates source-link passage brackets, deduplicated unsent FAA
+requests, a literal source-format header audit and an unsent NASA clarification.
+Optional `--leads` preserves reviewed search excerpts and conditional calendar
+conversion separately from operational timing records. It performs no downloads
+or scientific promotion. Exact reproduction is in `FIVE_CASE_VALIDATION.md`.
+Current suite: 345 tests passing. Activation/release, calibrated accuracy and
+missing coastal component records remain unresolved.
+
+## Five-case evidence validation
+
+Latest: `../impact_modeling/pacific_five_case_validation_2026-11-30/final/index.html`;
+method/reproduction: `FIVE_CASE_VALIDATION.md`. New explicit stages:
+`prepare-pacific-case-validation`, `recover-pacific-archived-notices` and
+`validate-pacific-cases`. `pacific_case_sources.py` captures bounded GFS and archived
+weather products; `pacific_raw_accuracy.py` audits exact raw gate observations.
+These reuse the completed matching/measurement outputs and preserve all controls.
+They do not rerun an empty impact model or promote scientific review fields.
+
+The five-case review reproduces original distances, identifies two DL427 control
+memberships overlapping other published launch plans, and recovers 28 archived
+source transcriptions / 52 component-time blocks for three missions. Source
+authentication, complete footprints/history, actual activation/release, calibrated
+position accuracy and complete weather/traffic comparability remain unresolved.
+Four published-block hit memberships are two candidate journeys reused across
+cases, not four affected flights. All five comparisons remain unvalidated.
+The current suite passes 333 tests; three figures were visually inspected.
+
+## Expanded flight and comparison review
+
+Latest four-part report:
+`../impact_modeling/pacific_lax_clock_review_2026-11-30/index.html`.
+See `EXPANDED_PACIFIC_REVIEW.md` for reproduction and limitations.
+`pacific_review_sources.py` captures public FAA planning/context records;
+`pipeline.py expanded-pacific-review` matches new-month candidates, measures both
+coastal directions and preserves the original departure-clock comparisons;
+`pipeline.py pacific-lax-clock-review` adds a separately declared scheduled LAX
+endpoint-clock sensitivity, revisions, surface weather, population retention,
+traffic-program context and circling follow-ups. These stages reuse completed
+local preparation; do not download the national archives again.
+
+There are 4,210 candidate identity-supported journeys / 3,111 measurable primary
+coastal candidates among 4,328 reporting rows. Fourteen missions have published
+FAA planning clocks; no new component geometries or actual activation/release
+records were recovered. Five of 223 primary target/window records pass distance
+screens, and one passes the exploratory surface-pattern screen. All scientific
+approvals remain false. The current suite passes 310 tests.
+
+## June and August preparation
+
+`prepare-pacific-months` acquires/imports, cleans and filters the two additional
+months using `pipeline_configs/june_august_prepare.json`. The latest completed
+run is `../impact_modeling/two_month_authenticated_full_2026-11-30/index.html`:
+June has 29/30 requested IFF source days and August has 31/31. June 1 returned an
+empty archive and remains unknown. Both months were cleaned and filtered:
+3,648,594 / 3,739,630 candidate track points and 2,286 / 2,042 public reporting
+rows. The process exited 0 with `completed_with_research_gaps`. The earlier
+`two_month_pipeline_2026-11-30` report is a pre-authentication snapshot, superseded
+for acquisition status. See `THREE_MONTH_ROUTE_PLAN.md` for commands, source paths,
+counts, partial-weather supersession and boundary-tail limitations.
+
+The `filter-pacific-routes` follow-up exports all candidate source observations,
+including later blocks, using national endpoint/callsign candidates rather than
+a geographic screen. This is conservative data preparation, not a physical-flight
+association or scientific approval. It neither bridges rejected links nor relaxes
+the unchanged 120-second/750-knot measurement QC. Missing sources are explicit.
+All 60 available daily imports passed size/schema/selection-signature and sampled
+raw-point checks (960 points); that preparation-stage suite passed 285 tests. The
+completed run includes `VALIDATION.json`, `import_checks/` and `test_results.log`.
+Large raw source identities remain metadata-based, not full-content hashes.
+All national raw archives and headers remain; the optional importer prefilter
+writes position/plan rows for conservative Pacific candidates only, so these
+point tables must not be called unfiltered national data. Downloads were
+sequential, with four local import workers. Credentials were transient and the
+job exited without saving them. No scientific review fields were promoted.
+
+Earlier November 30 readiness: June was selected next (8 completed catalog Pacific
+launch days, versus August 7). Its public collection preceded an authenticated
+sample and the completed full run above. The readiness report remains a source/
+calendar snapshot: `../impact_modeling/timeframe_expansion_2026-11-30_ready/index.html`.
+
+```bash
+.venv/bin/python space_launch_data/pipeline.py expansion-readiness \
+  --launch-run CAPTURED_LAUNCH_COLLECTION_RUN \
+  --collection-run JUNE_FLIGHT_WEATHER_COLLECTION_RUN \
+  --track-report space_launch_data/sherlock_expansion_sample_2026-11-30/2026-06/month_report.json \
+  --month 2026-06 --out NEW_READINESS_DIRECTORY
+```
+
+Use the two exact collection-run paths recorded in the report's `provenance.json`;
+the capitalized values above are placeholders. This explicit follow-up audits
+captured sources. It does not download or approve tracks, restriction times or
+distance effects. Counts deduplicate catalog identities and use Pacific dates;
+an incomplete calendar remains unknown. That earlier snapshot passed 268 tests.
+
 Latest two-flight case study:
 `../impact_modeling/two_flight_cases_2026-11-17/index.html`.
 See `TWO_FLIGHT_CASE_STUDY.md` for source acquisition, source-position comparisons,
@@ -40,7 +192,7 @@ It audits recorded route-message text, source round-trips and UTC cutoffs for th
 same 16 national coastal journeys, retaining missing messages and fixed peers.
 It does not infer a no-launch route, map undated navigation fixes, repair tracks
 or change scientific review flags. It remains an explicit follow-up to `run`.
-The latest full suite passes 216 tests; lower counts below refer to earlier runs.
+That recorded-plan stage passed 216 tests; the current count is at the top.
 
 Latest source/weather follow-up:
 `../impact_modeling/coastal_evidence_followup_2026-11-16_complete/index.html`.
@@ -50,7 +202,7 @@ round-trip diagnosis) and `coastal-weather-review` (fixed-population endpoint
 surface evidence). Neither is an automatic `run` stage or a track repair.
 The collector's HNL-to-IEM-PHNL mapping now retrieves Honolulu weather while
 retaining the provider station ID. Raw cache entries remain request-specific.
-The latest full suite passes 203 tests; lower counts below refer to earlier runs.
+That coastal-weather stage passed 203 tests; the current count is at the top.
 
 The latest national LAX-HNL coastal feasibility audit is
 `../impact_modeling/coastal_lax_hnl_complete_2026-11-16/index.html`; see

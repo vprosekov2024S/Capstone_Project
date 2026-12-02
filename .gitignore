@@ -8,6 +8,12 @@
 /space_launch_data/*
 !/space_launch_data/*.py
 !/space_launch_data/*.md
+!/space_launch_data/archive/
+/space_launch_data/archive/*
+!/space_launch_data/archive/*.py
+!/space_launch_data/docs_archive/
+/space_launch_data/docs_archive/*
+!/space_launch_data/docs_archive/*.md
 !/space_launch_data/requirements.txt
 !/space_launch_data/tests/
 /space_launch_data/tests/*
