@@ -1,0 +1,47 @@
+launch,pacific_date,station,comparison_days,wind_max,wind_max_comp,gust_max,vis_min,vis_min_comp,ceiling_lt_1000,ceiling_share_comp,thunder,wind_diff,vis_diff,flag_wind,flag_vis,flag_ceiling,any_flag
+Starlink 17-47,2026-06-03,LAX,2,12.0,12.5,19.0,8.0,9.5,True,0.5,False,-0.5,-1.5,False,False,False,False
+Starlink 17-47,2026-06-03,HNL,2,20.0,16.5,26.0,10.0,10.0,False,0.0,False,3.5,0.0,False,False,False,False
+Starlink 17-43,2026-06-06,LAX,3,12.0,14.7,18.0,10.0,7.0,False,0.33,False,-2.7,3.0,False,False,False,False
+Starlink 17-43,2026-06-06,HNL,3,19.0,16.0,28.0,10.0,10.0,False,0.0,False,3.0,0.0,False,False,False,False
+Starlink 17-44,2026-06-11,LAX,4,11.0,14.8,,8.0,8.5,True,0.25,False,-3.8,-0.5,False,False,True,True
+Starlink 17-44,2026-06-11,HNL,4,15.0,15.8,23.0,10.0,10.0,False,0.0,False,-0.8,0.0,False,False,False,False
+Starlink 17-54,2026-06-15,LAX,5,17.0,13.6,21.0,8.0,9.2,True,0.0,False,3.4,-1.2,False,False,True,True
+Starlink 17-54,2026-06-15,HNL,5,13.0,15.4,20.0,10.0,10.0,False,0.0,False,-2.4,0.0,False,False,False,False
+NROL-179,2026-06-19,LAX,4,17.0,13.8,17.0,9.0,7.0,False,0.75,False,3.2,2.0,False,False,True,True
+NROL-179,2026-06-19,HNL,4,14.0,16.8,22.0,10.0,10.0,False,0.0,False,-2.8,0.0,False,False,False,False
+Starlink 17-28,2026-06-21,LAX,4,14.0,14.5,26.0,9.0,9.8,False,0.25,False,-0.5,-0.8,False,False,False,False
+Starlink 17-28,2026-06-21,HNL,4,12.0,18.0,21.0,10.0,9.0,False,0.0,False,-6.0,1.0,False,False,False,False
+Starlink 17-45,2026-06-24,LAX,4,14.0,13.0,20.0,5.0,9.2,True,0.25,False,1.0,-4.2,False,True,True,True
+Starlink 17-45,2026-06-24,HNL,4,19.0,16.2,25.0,10.0,10.0,False,0.0,False,2.8,0.0,False,False,False,False
+Starlink 17-40,2026-06-28,LAX,5,13.0,15.0,20.0,10.0,9.4,False,0.4,False,-2.0,0.6,False,False,False,False
+Starlink 17-40,2026-06-28,HNL,5,17.0,17.8,24.0,10.0,9.2,False,0.0,False,-0.8,0.8,False,False,False,False
+Starlink 17-46,2026-07-01,LAX,5,13.0,13.6,,10.0,8.2,False,0.4,False,-0.6,1.8,False,False,False,False
+Starlink 17-46,2026-07-01,HNL,5,20.0,16.8,32.0,10.0,10.0,False,0.0,False,3.2,0.0,False,False,False,False
+Transporter 17,2026-07-07,LAX,5,17.0,14.4,20.0,10.0,8.4,False,0.4,False,2.6,1.6,False,False,False,False
+Transporter 17,2026-07-07,HNL,5,19.0,13.8,30.0,10.0,8.6,False,0.0,False,5.2,1.4,False,False,False,False
+Starlink 17-48,2026-07-10,LAX,4,11.0,12.5,,3.0,8.5,True,0.25,False,-1.5,-5.5,False,True,True,True
+Starlink 17-48,2026-07-10,HNL,4,17.0,18.2,25.0,10.0,10.0,False,0.0,False,-1.2,0.0,False,False,False,False
+Starlink 15-14,2026-07-13,LAX,6,16.0,12.8,,8.0,7.8,True,0.33,False,3.2,0.2,False,False,True,True
+Starlink 15-14,2026-07-13,HNL,6,17.0,15.2,26.0,10.0,9.8,False,0.0,False,1.8,0.2,False,False,False,False
+SDA T1TL-E,2026-07-16,LAX,6,11.0,14.3,15.0,9.0,8.0,False,0.33,False,-3.3,1.0,False,False,False,False
+SDA T1TL-E,2026-07-16,HNL,6,16.0,17.0,22.0,10.0,10.0,False,0.0,False,-1.0,0.0,False,False,False,False
+Starlink 17-39,2026-07-21,LAX,3,17.0,15.3,21.0,7.0,8.7,False,0.0,False,1.7,-1.7,False,False,False,False
+Starlink 17-39,2026-07-21,HNL,3,19.0,13.7,27.0,10.0,9.3,False,0.0,False,5.3,0.7,False,False,False,False
+Starlink 17-51,2026-07-25,LAX,4,11.0,12.8,,9.0,8.0,False,0.25,False,-1.8,1.0,False,False,False,False
+Starlink 17-51,2026-07-25,HNL,4,23.0,18.8,29.0,10.0,10.0,False,0.0,False,4.2,0.0,False,False,False,False
+Starlink 17-52,2026-07-31,LAX,5,14.0,12.8,,5.0,8.0,True,0.2,False,1.2,-3.0,False,False,True,True
+Starlink 17-52,2026-07-31,HNL,5,21.0,17.4,33.0,10.0,10.0,False,0.0,False,3.6,0.0,False,False,False,False
+Starlink 17-53,2026-08-04,LAX,3,12.0,14.7,,6.0,8.3,False,0.0,False,-2.7,-2.3,False,False,False,False
+Starlink 17-53,2026-08-04,HNL,3,17.0,16.3,22.0,10.0,9.3,False,0.0,False,0.7,0.7,False,False,False,False
+Starlink 17-38,2026-08-08,LAX,3,15.0,13.7,,9.0,8.0,False,0.0,False,1.3,1.0,False,False,False,False
+Starlink 17-38,2026-08-08,HNL,3,18.0,20.3,30.0,10.0,9.0,False,0.0,False,-2.3,1.0,False,False,False,False
+Starlink 17-49,2026-08-11,LAX,2,16.0,13.5,,8.0,8.5,True,0.0,False,2.5,-0.5,False,False,True,True
+Starlink 17-49,2026-08-11,HNL,2,16.0,17.0,22.0,10.0,9.0,False,0.0,False,-1.0,1.0,False,False,False,False
+USSF-366,2026-08-15,LAX,2,15.0,13.5,21.0,10.0,7.0,False,0.0,False,1.5,3.0,False,False,False,False
+USSF-366,2026-08-15,HNL,2,24.0,20.5,41.0,6.0,8.5,False,0.0,False,3.5,-2.5,False,False,False,False
+Starlink 17-50,2026-08-18,LAX,2,16.0,13.5,,8.0,8.5,False,0.0,False,2.5,-0.5,False,False,False,False
+Starlink 17-50,2026-08-18,HNL,2,14.0,17.0,22.0,10.0,9.0,False,0.0,False,-3.0,1.0,False,False,False,False
+Starlink 15-20,2026-08-22,LAX,2,13.0,13.5,,7.0,7.0,False,0.0,False,-0.5,0.0,False,False,False,False
+Starlink 15-20,2026-08-22,HNL,2,20.0,20.5,29.0,10.0,8.5,False,0.0,False,-0.5,1.5,False,False,False,False
+Starlink 15-22,2026-08-26,LAX,3,11.0,15.0,,9.0,8.3,False,0.33,False,-4.0,0.7,False,False,False,False
+Starlink 15-22,2026-08-26,HNL,3,19.0,15.3,25.0,10.0,10.0,False,0.0,False,3.7,0.0,False,False,False,False

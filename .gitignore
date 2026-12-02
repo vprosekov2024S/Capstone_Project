@@ -48,3 +48,11 @@
 __pycache__/
 *.py[cod]
 .venv/
+
+# Launch-day weather screen (small derived tables, figure, script, README).
+!/space_launch_data/weather_launch_days/
+/space_launch_data/weather_launch_days/*
+!/space_launch_data/weather_launch_days/*.csv
+!/space_launch_data/weather_launch_days/*.png
+!/space_launch_data/weather_launch_days/*.py
+!/space_launch_data/weather_launch_days/*.md
