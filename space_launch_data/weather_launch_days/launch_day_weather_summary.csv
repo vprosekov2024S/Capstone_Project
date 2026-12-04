@@ -1,0 +1,3 @@
+station,launch_days,flag_wind,flag_vis,flag_ceiling,thunder,any_flag,days,low_vis_days,ceiling_days,thunder_days
+HNL,23,0,0,0,0,0,92,1,0,0
+LAX,23,0,2,8,0,8,92,4,31,0

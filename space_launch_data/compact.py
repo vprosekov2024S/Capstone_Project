@@ -16,17 +16,20 @@ def compact_tables(directory):
         table_bools=bools-{'completed_nondiverted'} if source.stem=='route_day_panel' else bools
         types={c:pa.bool_() if c in table_bools else pa.float64() if c in numeric or c.startswith(stats) or c in {'scheduled_flights','completed_nondiverted','observed_airtime_flights','cancelled','diverted','completed_launch_attempts_on_date','weather_observation_count'} else pa.string() for c in columns}
         target=source.with_suffix('.parquet');temp=target.with_suffix('.parquet.part')
-        reader=pc.open_csv(source,read_options=pc.ReadOptions(block_size=8*1024*1024),convert_options=pc.ConvertOptions(column_types=types,strings_can_be_null=True))
+        csv_file=source.open('rb')  # explicit handle so it can be closed before unlink (Windows)
+        reader=pc.open_csv(csv_file,read_options=pc.ReadOptions(block_size=8*1024*1024),convert_options=pc.ConvertOptions(column_types=types,strings_can_be_null=True))
         rows=0
         try:
             with pq.ParquetWriter(temp,reader.schema,compression='zstd') as writer:
                 for batch in reader:
                     writer.write_batch(batch);rows+=batch.num_rows
+            reader.close();csv_file.close()  # Windows cannot unlink an open file
             if pq.ParquetFile(temp).metadata.num_rows!=rows:raise RuntimeError('Parquet row-count validation failed')
             temp.replace(target)
             converted.append({'table':target.name,'rows':rows,'bytes':target.stat().st_size,'csv_bytes':source.stat().st_size})
             source.unlink()  # Raw source downloads remain retained in the raw cache.
         except Exception:
+            csv_file.close()
             temp.unlink(missing_ok=True)
             raise
     return converted
