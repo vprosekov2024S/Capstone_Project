@@ -127,3 +127,14 @@ cancel time minus the LL2 NET, filled for primary notices only.
 - Still not retrieved: Aug 19, 22 and 26 (unknown, not zero). Transporter 17's offshore component not searched.
 - The label check at the end of `build_june_aug_catalog.py` prints USSF-366 as "without a primary-window notice" only
   because its notices are labelled "R-1 26-53"; 08/195 and 08/196 are its primaries.
+
+## August 19, 22 and 26 added (retrieved 2026-12-04)
+- `notams_2026-06_08_ZLA_partial.csv` now has **55 notices for all 15 June/August launches** (ZLA only). Rows read
+  matched the FAA total each time (164, 113, 153). The file name keeps "partial" because only ZLA was searched.
+- Starlink 17-50 (Aug 19): primaries 08/303 (A) and 08/304 (B) cancelled 24.9 min after the Launch Library NET.
+- Starlink 15-20 (Aug 22): primaries 08/367 (A) and 08/368 (B) cancelled 144.7 and 145.7 min after NET, much later
+  than most launches. Starlink 15-22 (Aug 26): primaries 08/436 and 08/437 Expired (never cancelled early).
+- Backup notices were cancelled on the launch day in every case where a backup existed.
+- Other stationary-reservation notices seen on these dates (DCC GAMERA on Aug 20-21, DCC HUNTER on Aug 27) are not
+  Vandenberg Starlink launch notices and were not catalogued.
+- Not searched: facilities other than ZLA (Transporter 17's offshore component).
