@@ -138,3 +138,17 @@ cancel time minus the LL2 NET, filled for primary notices only.
 - Other stationary-reservation notices seen on these dates (DCC GAMERA on Aug 20-21, DCC HUNTER on Aug 27) are not
   Vandenberg Starlink launch notices and were not catalogued.
 - Not searched: facilities other than ZLA (Transporter 17's offshore component).
+
+## All-launch timing summary (prepared 2026-12-04)
+`all_launch_timing_summary.py` combines the July and June-August catalogs for all 23 launches (ZLA only) and writes
+`all_launch_timing_summary.csv` and `all_launch_timing.png`. A notice counts as primary when its printed window contains
+the scheduled liftoff (Launch Library NET).
+- **Outcomes:** 15 launches had a primary notice cancelled early; 8 had only expired primaries (never cancelled).
+- **Cancel timing (the 15):** median 8.9 min after NET (range 4.2 to 144.7); 9 of 15 within 12 min. Starlink 17-47 is
+  7.35 min (shown as 7.4 here, 7.3 in an earlier table that used different rounding).
+- **Printed length:** the notices were printed to end a median 134 min after NET (range 24 to 263). For the 15
+  cancelled launches the cancel time is a median 14.5% of the printed end.
+- Sensitivity note, not a finding: if cancel time were taken as release time, the "closed" period would be minutes
+  rather than hours for the cancelled launches. Cancel time is not verified release time, and the 8 expired launches
+  give no earlier time.
+- Limits: NET is scheduled, not verified; Los Angeles region only; Transporter 17's offshore component not searched.
