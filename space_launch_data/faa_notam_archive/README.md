@@ -100,3 +100,19 @@ cancel time minus the LL2 NET, filled for primary notices only.
   parser and match their time stamps. That does not prove the transcription is error-free: spot-check.
 - Other STNR ALT notices without "DCC SX" seen on June 3, 7 and 11 were not examined or catalogued.
 - Cancel time is not release time; ZLA only.
+
+## Reconciliation table and search log (prepared 2026-12-03)
+- `notice_reconciliation.csv` (made by `build_notice_reconciliation.py`): the 27 July ZLA notices by launch chain, with
+  geometry id and area, how many minutes before the printed end each was cancelled, how many minutes before its own
+  start each backup was cancelled, whether a backup uses the same geometry as its primary, and duplicate groups.
+- **Starlink 15-14 (July 14) chain:** primaries 07/173 (Area A) and 07/172 (Area B) were cancelled 65 and 64 minutes
+  before their printed ends; backups 07/174 and 07/175 were cancelled on July 14, about 23 hours before their own
+  July 15 starts, and use the same geometry as the primaries.
+- **Starlink 17-39 (July 21):** four duplicate pairs with identical area, geometry and window under different notice
+  numbers: 07/258 and 07/259, 07/261 and 07/262 (primaries), 07/291 and 07/296, 07/292 and 07/295 (backups). Cancel
+  minutes differ by up to a few minutes within a pair (07/258 at 14:58 and 07/259 at 14:59 UTC).
+- `faa_search_log.csv`: every FAA search, with date, facility, mode, filters, rows found by the FAA, rows read,
+  notices found and outcome, plus the discarded first pass, the blocked August requests, and what was not searched.
+  Built from this work's record; counts were cross-checked against the catalog files.
+- `checked_against_team_catalog` is "not checked": the team's recovered catalog was never shared.
+- Cancel time is not verified release time; ZLA only.
