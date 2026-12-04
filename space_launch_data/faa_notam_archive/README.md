@@ -166,7 +166,7 @@ the scheduled liftoff (Launch Library NET).
 
 ## Offshore notices for the other launches (KZAK, retrieved 2026-12-04)
 - Searched KZAK (Oakland Oceanic) on the 22 launch dates other than Transporter 17 (searches S29-S50 in `faa_search_log.csv`;
-  every search read all rows the FAA reported). Found **58 offshore notices** for **16 of the 23 launches**: all 16
+  every search read all rows the FAA reported). Found **60 offshore notices** for **16 of the 23 launches**: all 16
   Starlink Group 17 launches in June-August, which carry offshore **Area B** (June) or **Areas B and C**
   (from June 28). No offshore notice was found for NROL-179, Starlink 15-14, SDA T1TL-E, USSF-366, Starlink 15-20 or
   Starlink 15-22 (found by a DCC SX text filter; only the August 26 list was inspected by eye). Transporter 17's are in its
@@ -181,3 +181,20 @@ the scheduled liftoff (Launch Library NET).
   A cancel time is when the FAA cancelled the notice, not a verified release time, and NET is a scheduled liftoff.
 - Limits: only KZAK was searched (no ZOA or other facilities except for Transporter 17), 06/500 was not opened for status
   (its row has no cancel time), and none of this is reconciled with the team's recovered catalog (never shared).
+
+## Cross-check against the team's recovered catalog (2026-12-04)
+Victor's recovered catalog is on Google Drive (`filtered_sherlock_routes/restrictions/july_2026/restriction_time_blocks.csv`,
+42 time blocks, July launches only, sourced from the space-notices.com archive) and `new_months_published_notices/coverage.csv`
+(Starlink 17-49, 17-50 and 15-20, August). Compared by notice number, start time and end time:
+- Of the 54 notice numbers in the July catalog, **42 are in these FAA files with identical start and end times (0 mismatches)**.
+  The other 12 are notices active only on the day before a launch (07/203, 07/225-230, 07/396, 07/397, 07/401, 07/405), which these
+  per-launch-date searches do not return, plus **07/353**, a primary Area C notice for Starlink 17-51 that this offshore sweep missed.
+- **8 notices in these files are not in his July catalog**: the next-day backups for Starlink 17-51 (07/365-368) and 17-52 (07/432-435).
+- His August file covers 17-49 and 17-50 and agrees with these files for every offshore notice except **08/122** (17-49, Area B backup),
+  also missed here. The same file shows Starlink 15-20's offshore notices were issued by other FIRs (NTTT, MMFR), not KZAK.
+- Cause of the two misses: the offshore sweep found notices by reading "DCC SX" on the same list line as the notice number; a few notices
+  print it on the next line. 07/353 was then read from the FAA site (Area C, cancelled 2026-07-25 16:38 UTC; its Area B partner 07/352 was
+  cancelled earlier, so Starlink 17-51's earliest offshore cancel time is unchanged). 08/122's times come from the recovered catalog
+  and its status was not opened. Counts above are 60 notices for 16 launches.
+- **Not re-verified:** whether more notices (for example Area C for the early-June launches, or the dates with no offshore notice) were
+  missed the same way. A re-run of those dates was attempted and abandoned because the page loaded only part of the list.
