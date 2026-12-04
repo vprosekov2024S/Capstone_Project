@@ -116,3 +116,14 @@ cancel time minus the LL2 NET, filled for primary notices only.
   Built from this work's record; counts were cross-checked against the catalog files.
 - `checked_against_team_catalog` is "not checked": the team's recovered catalog was never shared.
 - Cancel time is not verified release time; ZLA only.
+
+## August 8, 12 and 16 added (retrieved 2026-12-03)
+- `notams_2026-06_08_ZLA_partial.csv` now has 41 notices for 12 of the 15 June/August launches (was 27 for 9). The
+  FAA block lifted, and Aug 8, 12 and 16 were retrieved slowly, one search at a time (rows read matched the FAA total
+  each time: 107, 155, 116).
+- Starlink 17-38 (Aug 8): primaries cancelled 16 min (Area A) and 27 min (Area B) after the Launch Library NET.
+- Starlink 17-49 (Aug 12): both primary notices (08/114, 08/116) Expired, never cancelled early.
+- USSF-366 (Aug 16): primaries 08/196 (Area A) and 08/195 (Area B) cancelled 4.2 and 8.2 min after NET.
+- Still not retrieved: Aug 19, 22 and 26 (unknown, not zero). Transporter 17's offshore component not searched.
+- The label check at the end of `build_june_aug_catalog.py` prints USSF-366 as "without a primary-window notice" only
+  because its notices are labelled "R-1 26-53"; 08/195 and 08/196 are its primaries.
