@@ -127,3 +127,39 @@ cancel time minus the LL2 NET, filled for primary notices only.
 - Still not retrieved: Aug 19, 22 and 26 (unknown, not zero). Transporter 17's offshore component not searched.
 - The label check at the end of `build_june_aug_catalog.py` prints USSF-366 as "without a primary-window notice" only
   because its notices are labelled "R-1 26-53"; 08/195 and 08/196 are its primaries.
+
+## August 19, 22 and 26 added (retrieved 2026-12-04)
+- `notams_2026-06_08_ZLA_partial.csv` now has **55 notices for all 15 June/August launches** (ZLA only). Rows read
+  matched the FAA total each time (164, 113, 153). The file name keeps "partial" because only ZLA was searched.
+- Starlink 17-50 (Aug 19): primaries 08/303 (A) and 08/304 (B) cancelled 24.9 min after the Launch Library NET.
+- Starlink 15-20 (Aug 22): primaries 08/367 (A) and 08/368 (B) cancelled 144.7 and 145.7 min after NET, much later
+  than most launches. Starlink 15-22 (Aug 26): primaries 08/436 and 08/437 Expired (never cancelled early).
+- Backup notices were cancelled on the launch day in every case where a backup existed.
+- Other stationary-reservation notices seen on these dates (DCC GAMERA on Aug 20-21, DCC HUNTER on Aug 27) are not
+  Vandenberg Starlink launch notices and were not catalogued.
+- Not searched: facilities other than ZLA (Transporter 17's offshore component).
+
+## All-launch timing summary (prepared 2026-12-04)
+`all_launch_timing_summary.py` combines the July and June-August catalogs for all 23 launches (ZLA only) and writes
+`all_launch_timing_summary.csv` and `all_launch_timing.png`. A notice counts as primary when its printed window contains
+the scheduled liftoff (Launch Library NET).
+- **Outcomes:** 15 launches had a primary notice cancelled early; 8 had only expired primaries (never cancelled).
+- **Cancel timing (the 15):** median 8.9 min after NET (range 4.2 to 144.7); 9 of 15 within 12 min. Starlink 17-47 is
+  7.35 min (shown as 7.4 here, 7.3 in an earlier table that used different rounding).
+- **Printed length:** the notices were printed to end a median 134 min after NET (range 24 to 263). For the 15
+  cancelled launches the cancel time is a median 14.5% of the printed end.
+- Sensitivity note, not a finding: if cancel time were taken as release time, the "closed" period would be minutes
+  rather than hours for the cancelled launches. Cancel time is not verified release time, and the 8 expired launches
+  give no earlier time.
+- Limits: NET is scheduled, not verified; Los Angeles region only; Transporter 17's offshore component not searched.
+
+## Transporter 17's offshore components (ZAK, retrieved 2026-12-04)
+- `notams_2026-07-07_ZAK_transporter17.csv`: four notices filed under Oakland Oceanic (ZAK), found by searching
+  KZAK on 2026-07-07 (37 of 37 rows read; ZOA had 60 rows and no Transporter 17 notices). All four pass the repo's parser
+  and their time blocks match.
+- **Area B** (07/041): 06:08-08:31 UTC on July 7, contains the 07:12 NET; status Expired (never cancelled).
+- **Area C** (07/043): 10:01-11:10 UTC, starting about 169 min after NET; cancelled at 10:54 UTC (222 min after NET,
+  16 min before its printed end). Area C is very large (about 309,000 km2, centred near 38.6 N, 167 W).
+- Next-day backups 07/052 (B) and 07/054 (C) were cancelled on July 7.
+- Together with ZLA Area A (07/042, expired), Transporter 17 has three components. Not yet reconciled with the team's
+  recovered catalog (never shared). Offshore components for other launches were not searched.

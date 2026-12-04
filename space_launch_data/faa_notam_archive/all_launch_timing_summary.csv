@@ -1,0 +1,24 @@
+launch,net_utc,primary_notices,cancelled,expired,outcome,earliest_cancel_min,latest_cancel_min,printed_end_min,published_window_hours,cancel_as_share_of_printed_end
+Starlink 17-47,2026-06-03 15:40:39,1,1,0,cancelled early,7.4,7.4,163.0,4.4,0.045
+Starlink 17-43,2026-06-07 04:24:45,1,0,1,expired (never cancelled),,,119.0,4.4,
+Starlink 17-44,2026-06-11 15:05:59,1,1,0,cancelled early,8.0,8.0,198.0,4.4,0.04
+Starlink 17-54,2026-06-15 15:34:35,1,1,0,cancelled early,9.4,9.4,169.0,4.4,0.056
+NROL-179,2026-06-19 08:50:45,2,0,2,expired (never cancelled),,,48.0,1.0,
+Starlink 17-28,2026-06-21 16:39:06,1,1,0,cancelled early,8.9,8.9,105.0,4.4,0.085
+Starlink 17-45,2026-06-25 03:30:38,1,0,1,expired (never cancelled),,,101.0,2.4,
+Starlink 17-40,2026-06-28 16:09:18,1,1,0,cancelled early,46.7,46.7,134.0,4.4,0.349
+Starlink 17-46,2026-07-02 02:58:19,1,1,0,cancelled early,81.7,81.7,205.0,4.4,0.399
+Transporter 17,2026-07-07 07:12:00,1,0,1,expired (never cancelled),,,60.0,1.4,
+Starlink 17-48,2026-07-11 03:01:57,1,0,1,expired (never cancelled),,,201.0,4.4,
+Starlink 15-14,2026-07-14 01:28:17,2,2,0,cancelled early,4.7,6.7,71.0,1.4,0.066
+SDA T1TL-E,2026-07-16 20:32:36,1,1,0,cancelled early,5.4,5.4,34.0,0.8,0.159
+Starlink 17-39,2026-07-21 14:49:34,4,4,0,cancelled early,8.4,11.4,203.0,4.2,0.041
+Starlink 17-51,2026-07-25 15:51:55,2,2,0,cancelled early,6.1,11.1,154.0,4.4,0.04
+Starlink 17-52,2026-08-01 03:08:43,2,0,2,expired (never cancelled),,,197.0,4.4,
+Starlink 17-53,2026-08-04 17:05:03,2,2,0,cancelled early,39.0,39.0,80.0,4.4,0.488
+Starlink 17-38,2026-08-08 16:35:02,2,2,0,cancelled early,16.0,27.0,110.0,4.4,0.145
+Starlink 17-49,2026-08-12 04:46:47,2,0,2,expired (never cancelled),,,98.0,4.4,
+USSF-366,2026-08-16 01:50:45,2,2,0,cancelled early,4.2,8.2,24.0,4.4,0.175
+Starlink 17-50,2026-08-19 04:01:07,2,2,0,cancelled early,24.9,24.9,144.0,4.4,0.173
+Starlink 15-20,2026-08-22 07:25:16,2,2,0,cancelled early,144.7,145.7,263.0,4.4,0.55
+Starlink 15-22,2026-08-26 09:35:11,2,0,2,expired (never cancelled),,,255.0,4.4,
