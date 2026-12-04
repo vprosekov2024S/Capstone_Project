@@ -162,4 +162,22 @@ the scheduled liftoff (Launch Library NET).
   16 min before its printed end). Area C is very large (about 309,000 km2, centred near 38.6 N, 167 W).
 - Next-day backups 07/052 (B) and 07/054 (C) were cancelled on July 7.
 - Together with ZLA Area A (07/042, expired), Transporter 17 has three components. Not yet reconciled with the team's
-  recovered catalog (never shared). Offshore components for other launches were not searched.
+  recovered catalog (never shared). Offshore components for the other launches were searched later (see the section below).
+
+## Offshore notices for the other launches (KZAK, retrieved 2026-12-04)
+- Searched KZAK (Oakland Oceanic) on the 22 launch dates other than Transporter 17 (searches S29-S50 in `faa_search_log.csv`;
+  every search read all rows the FAA reported). Found **58 offshore notices** for **16 of the 23 launches**: all 16
+  Starlink Group 17 launches in June-August, which carry offshore **Area B** (June) or **Areas B and C**
+  (from June 28). No offshore notice was found for NROL-179, Starlink 15-14, SDA T1TL-E, USSF-366, Starlink 15-20 or
+  Starlink 15-22 (found by a DCC SX text filter; only the August 26 list was inspected by eye). Transporter 17's are in its
+  own file above.
+- Files: `notams_2026-06_08_KZAK_offshore.csv` (one row per notice), `offshore_vs_zla_timing.csv` (per launch: offshore
+  vs Los Angeles earliest primary cancel time), `kzak_offshore_raw_extract.csv` (the fields read from the FAA site) and
+  `build_offshore_catalog.py`. Notice text and geometry were not kept for this sweep: look a notice up by number and date.
+- Outcome matches Los Angeles for every launch: 11 cancelled, 5 expired (Starlink 17-43, 17-45, 17-48, 17-49, 17-52).
+- **Timing.** Offshore minus Los Angeles earliest cancel time: for most launches within -3 to +11 minutes (median +5).
+  The four early-June launches with an Area B notice only (Starlink 17-47, 17-44, 17-54, 17-28) differ by about +36 to +46
+  minutes: the offshore Area B stayed active after the Los Angeles notice was cancelled (at 44-55 min vs 7-9 min after NET).
+  A cancel time is when the FAA cancelled the notice, not a verified release time, and NET is a scheduled liftoff.
+- Limits: only KZAK was searched (no ZOA or other facilities except for Transporter 17), 06/500 was not opened for status
+  (its row has no cancel time), and none of this is reconciled with the team's recovered catalog (never shared).
