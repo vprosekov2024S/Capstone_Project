@@ -1,0 +1,8 @@
+retrieved,notam_number,mission,area,attempt,ll2_net_utc,status,start_utc,cancel_utc,end_utc,cancel_minus_ll2_net_min,source
+2026-11-26,11/245,USSF-317,A,primary 11/21,2026-11-21 04:20:35,Expired,2026-11-21 02:32,,2026-11-21 06:54,,"FAA archive search, ZLA, 2026-11-21"
+2026-11-26,11/247,USSF-317,B,primary 11/21,2026-11-21 04:20:35,Expired,2026-11-21 02:32,,2026-11-21 06:56,,"FAA archive search, ZLA, 2026-11-21"
+2026-11-26,11/282,USSF-317,A,backup 11/22,2026-11-21 04:20:35,Cancelled,2026-11-22 02:18,2026-11-21 10:40,2026-11-22 06:40,,"FAA archive search, ZLA, 2026-11-21"
+2026-11-26,11/281,USSF-317,B,backup 11/22,2026-11-21 04:20:35,Cancelled,2026-11-22 02:18,2026-11-21 10:40,2026-11-22 06:42,,"FAA archive search, ZLA, 2026-11-21"
+2026-11-26,11/295,USSF-317,A,backup 11/23,2026-11-21 04:20:35,Cancelled,2026-11-23 04:00,2026-11-21 10:41,2026-11-23 06:27,,"FAA archive search, ZLA, 2026-11-21"
+2026-11-26,11/294,USSF-317,B,backup 11/23,2026-11-21 04:20:35,Cancelled,2026-11-23 04:00,2026-11-21 10:41,2026-11-23 06:29,,"FAA archive search, ZLA, 2026-11-21"
+2026-11-26,11/298,NROL-136,single area,primary 11/22,2026-11-22 12:23:56,Cancelled,2026-11-22 12:16,2026-11-22 12:49,2026-11-22 13:11,25.1,"FAA archive search, ZLA, 2026-11-21"

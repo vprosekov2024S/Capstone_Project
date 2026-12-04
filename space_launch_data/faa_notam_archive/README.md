@@ -1,0 +1,118 @@
+# FAA NOTAM archive catalog (ZLA, July 2026)
+
+Original FAA NOTAM records for the eight July 2026 Vandenberg launches, to check
+the archived CARF copies used by `restriction_catalog.py`. Contributed by
+Adrika Zafor.
+
+## Source and method
+- FAA NOTAM Search, https://notams.aim.faa.gov/notamSearch/nsapp.html#/
+  (Archive Search, location ZLA, one UTC date). Retrieved 2026-11-19.
+- The archive lists NOTAMs that were active on the selected date. Each launch's
+  NET date (Launch Library 2, location 11) was searched, and the launch-related
+  notices (`DCC SX ... STNR ALT RESERVATION`) were opened one by one to read
+  issue, start, **cancel**, end and the full text.
+- For every search the number of rows read matched the FAA's own "N NOTAM(s)
+  found" total (149, 131, 123, 156, 179, 136, 128), so no rows were dropped.
+  The 7/16 SDA notice was found in the 7/14 search.
+
+## `notams_2026-07_ZLA.csv` (27 notices)
+| Launch (LL2 NET, UTC) | Search date | Notices |
+|---|---|---|
+| Starlink 17-46 (7/2 02:58) | 7/2 | 06/482, 06/498 |
+| Transporter 17 (7/7 07:12) | 7/7 | 07/042, 07/053 |
+| Starlink 17-48 (7/11 03:01) | 7/11 | 07/101, 07/115 |
+| Starlink 15-14 (7/14 01:28) | 7/14 | 07/172-175 |
+| SDA T1TL-E (7/16 20:32) | 7/14 | 07/181 |
+| Starlink 17-39 (7/21 14:49) | 7/21 | 07/258, 259, 261, 262, 291, 292, 295, 296 |
+| Starlink 17-51 (7/25 15:51) | 7/25 | 07/350, 351, 366, 367 |
+| Starlink 17-52 (8/1 03:08) | 8/1 | 07/414, 416, 432, 433 |
+
+Columns: `attempt_role` is `primary` or `next-day backup`; `status` is the FAA's
+(Cancelled or Expired); `cancel_utc` is blank when the notice was never
+cancelled (it expired at its published end). `cancel_minus_ll2_net_min` is the
+cancel time minus the LL2 NET, filled for primary notices only.
+
+## What the records show (descriptive; see limits)
+- **Primary notices cancelled early:** Starlink 15-14, SDA, 17-39 and 17-51 were
+  cancelled 4.7-11.4 minutes after the LL2 NET, about 0.5-3 h before the
+  published end. Starlink 17-46 was cancelled 81.7 minutes after NET.
+- **Primary notices never cancelled:** Transporter 17 (07/042), Starlink 17-48
+  (07/101) and 17-52 (07/414, 07/416) show status Expired, so the archive gives
+  no earlier reopening time for them.
+- **Next-day backups were cancelled** on the launch day for every launch (e.g.
+  07/174, 07/175 at 01:35/01:36 UTC on 7/14), consistent with the primary attempt
+  flying. This is an inference to confirm, not a recorded fact.
+- **Duplicates:** Starlink 17-39 has pairs with identical text and times (Area A
+  07/258 and 07/259; Area B 07/261 and 07/262) under different numbers.
+  07/350's text repeats "ZLA AIRSPACE" and its time stamp; kept verbatim.
+- Cancel times differ by up to a few minutes between Area A and Area B of the
+  same launch.
+- **Notice numbers are not unique.** "07/042" and "07/053" are each both a
+  Transporter 17 CARF notice and a separate ZLA "UNMANNED ROCKET" notice near
+  Edwards. Identify a notice by number plus start date.
+
+## Limits
+- `cancel_utc` is when the FAA cancelled the NOTAM. It is **not** a verified
+  release, reopening or liftoff time. LL2 `NET` is also not verified liftoff, so
+  the minutes column is only a rough lag.
+- ZLA only. Transporter 17 has a distant North Pacific component (see Victor's
+  notes) that is likely under another facility; not searched.
+- "Unmanned rocket" NOTAMs near Edwards (EDW339022, 352102N1174826W) also appear
+  in these searches. They are not Vandenberg launches and are not catalogued.
+- Polygons have not yet been compared with Victor's `restrictions/july_2026/`
+  (not in the repo). Texts were captured with a browser script; spot-check
+  against the FAA page before relying on a record.
+
+## Release-time estimate comparison (added 2026-11-21)
+- `ll2_launch_timelines_2026-07.csv`: Launch Library 2 NET, landing type and site, and MECO, fairing
+  separation and booster-landing offsets for the eight July launches (all Falcon 9, all droneship landings).
+- `compare_release_estimates.py` writes `release_estimate_comparison.csv`: for each cancelled primary
+  notice, cancel time minus NET and minus booster landing, compared with the sponsor's rough estimate
+  (first hazard area about 3-10 min after liftoff, second about 10-20 min).
+- Result (preliminary): Area A notices were cancelled 4.7 to 9.4 min after NET and Area B notices 6.7 to
+  11.4 min; booster landing was 8.3 to 8.6 min after NET. Both areas' cancel times are near the landing time.
+  Starlink 17-46 (82 min) and the three never-cancelled launches are outliers or have no estimate.
+- Limits: cancel time is not release time, NET is not verified liftoff, ZLA only, and the timeline values
+  were transcribed from the API output.
+- `LIVE_LAUNCH_WATCH.md`: checklist for recording real timing during an upcoming launch.
+
+## Live watch results (retrieved 2026-11-26)
+- `live_watch_2026-11-21_before.csv`: notices before the USSF-317 launch (all Active).
+- `live_watch_2026-11-21_results.csv`: outcome from the FAA archive search (ZLA, 2026-11-21; 137 of 137 rows read).
+- USSF-317 (Launch Library NET 04:20:35 UTC, successful): both primary notices (11/245, 11/247) show
+  **Expired**, so the archive gives no earlier cancellation. A live search at 04:33 UTC still showed Active.
+  The backup notices were cancelled at 10:40-10:41 UTC.
+- NROL-136 (NET 2026-11-22 12:23:56 UTC, successful): notice 11/298 was cancelled at 12:49 UTC, 25.1 minutes
+  after NET. This is later than the 5-11 minutes seen for the July launches.
+- Observer notes from the webcast (stage separation about T+2:35, fairing about T+3:04, landing T+8:41) are
+  **not confirmed** as actual versus planned times and are not used in any calculation.
+- Launch Library had no landing or timeline data for these two records, so landing mode is not stated here.
+- Cancel time is not a verified release time.
+
+## June and August (PARTIAL, retrieved 2026-11-30)
+- `notams_2026-06_08_ZLA_partial.csv` (made by `build_june_aug_catalog.py`): 27 notices for 9 launches:
+  June 3, 7, 11, 15, 19, 21, 25, 28 and August 4. Rows read matched the FAA total for each of these dates.
+- **Not retrieved:** August 8, 12, 16, 19, 22 and 26 (6 launches). The FAA site returned 403 Access Denied
+  after repeated automated searches, so retrieval stopped. These are unknown, not "no notices".
+- Primary notices cancelled early: June 3 (7.3 min after NET), June 11 (8.0), June 15 (9.4), June 21 (8.9),
+  June 28 (46.7), August 4 (39.0). Expired (never cancelled early): June 7, June 19 (NROL-179), June 25.
+- Notice text was transcribed and rebuilt from repeated polygon strings; all 27 pass the repo's CARF
+  parser and match their time stamps. That does not prove the transcription is error-free: spot-check.
+- Other STNR ALT notices without "DCC SX" seen on June 3, 7 and 11 were not examined or catalogued.
+- Cancel time is not release time; ZLA only.
+
+## Reconciliation table and search log (prepared 2026-12-03)
+- `notice_reconciliation.csv` (made by `build_notice_reconciliation.py`): the 27 July ZLA notices by launch chain, with
+  geometry id and area, how many minutes before the printed end each was cancelled, how many minutes before its own
+  start each backup was cancelled, whether a backup uses the same geometry as its primary, and duplicate groups.
+- **Starlink 15-14 (July 14) chain:** primaries 07/173 (Area A) and 07/172 (Area B) were cancelled 65 and 64 minutes
+  before their printed ends; backups 07/174 and 07/175 were cancelled on July 14, about 23 hours before their own
+  July 15 starts, and use the same geometry as the primaries.
+- **Starlink 17-39 (July 21):** four duplicate pairs with identical area, geometry and window under different notice
+  numbers: 07/258 and 07/259, 07/261 and 07/262 (primaries), 07/291 and 07/296, 07/292 and 07/295 (backups). Cancel
+  minutes differ by up to a few minutes within a pair (07/258 at 14:58 and 07/259 at 14:59 UTC).
+- `faa_search_log.csv`: every FAA search, with date, facility, mode, filters, rows found by the FAA, rows read,
+  notices found and outcome, plus the discarded first pass, the blocked August requests, and what was not searched.
+  Built from this work's record; counts were cross-checked against the catalog files.
+- `checked_against_team_catalog` is "not checked": the team's recovered catalog was never shared.
+- Cancel time is not verified release time; ZLA only.
