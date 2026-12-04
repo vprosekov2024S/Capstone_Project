@@ -152,3 +152,14 @@ the scheduled liftoff (Launch Library NET).
   rather than hours for the cancelled launches. Cancel time is not verified release time, and the 8 expired launches
   give no earlier time.
 - Limits: NET is scheduled, not verified; Los Angeles region only; Transporter 17's offshore component not searched.
+
+## Transporter 17's offshore components (ZAK, retrieved 2026-12-04)
+- `notams_2026-07-07_ZAK_transporter17.csv`: four notices filed under Oakland Oceanic (ZAK), found by searching
+  KZAK on 2026-07-07 (37 of 37 rows read; ZOA had 60 rows and no Transporter 17 notices). All four pass the repo's parser
+  and their time blocks match.
+- **Area B** (07/041): 06:08-08:31 UTC on July 7, contains the 07:12 NET; status Expired (never cancelled).
+- **Area C** (07/043): 10:01-11:10 UTC, starting about 169 min after NET; cancelled at 10:54 UTC (222 min after NET,
+  16 min before its printed end). Area C is very large (about 309,000 km2, centred near 38.6 N, 167 W).
+- Next-day backups 07/052 (B) and 07/054 (C) were cancelled on July 7.
+- Together with ZLA Area A (07/042, expired), Transporter 17 has three components. Not yet reconciled with the team's
+  recovered catalog (never shared). Offshore components for other launches were not searched.
