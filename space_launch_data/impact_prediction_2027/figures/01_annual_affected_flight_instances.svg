@@ -1,26 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
-<title id="title">Three conditional scenarios for 2027</title>
-<desc id="desc">Vandenberg Falcon launches  •  Hypothetical per-launch impacts  •  Traffic factor ×1.018. The middle case gives about 463 modeled flight instances.</desc>
-<rect width="1440" height="810" fill="#f4f8fa"/>
+<title id="title">Affected flight instances in 2027</title>
+<desc id="desc">Low: 83 modeled affected flight instances. Middle: 463 modeled affected flight instances. High: 1,018 modeled affected flight instances</desc>
+<rect width="1440" height="810" fill="#fff"/>
+<defs><pattern id="stress" patternUnits="userSpaceOnUse" width="13" height="13" patternTransform="rotate(35)"><rect width="13" height="13" fill="#eee9f5"/><path d="M 2 0 V 13" stroke="#674596" stroke-width="3"/></pattern></defs>
 <g font-family="Segoe UI, Arial, sans-serif">
-<text x="70" y="96" font-size="51" fill="#163247" font-weight="700" text-anchor="start">Three conditional scenarios for 2027</text>
-<text x="72" y="147" font-size="25" fill="#455f6e" font-weight="400" text-anchor="start">Vandenberg Falcon launches  •  Hypothetical per-launch impacts  •  Traffic factor ×1.018</text>
-<text x="430" y="219" font-size="25" fill="#163247" font-weight="700" text-anchor="start">Modeled affected flight instances per year</text>
-<line x1="430" y1="262" x2="430" y2="560" stroke="#d0e0e6" stroke-width="2"/>
-<text x="73" y="291" font-size="27" fill="#163247" font-weight="700" text-anchor="start">Low</text>
-<text x="74" y="320" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">82 launches × 1 per launch</text>
-<rect x="430" y="267" width="49.706163636363634" height="60" rx="8" fill="#087e81" stroke="none" stroke-width="3"/>
-<text x="496.7061636363636" y="309" font-size="29" fill="#163247" font-weight="700" text-anchor="start">83</text>
-<text x="73" y="407" font-size="27" fill="#163247" font-weight="700" text-anchor="start">Middle</text>
-<text x="74" y="436" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">91 launches × 5 per launch</text>
-<rect x="430" y="383" width="275.8085909090909" height="60" rx="8" fill="#087e81" stroke="none" stroke-width="3"/>
-<text x="722.808590909091" y="425" font-size="29" fill="#163247" font-weight="700" text-anchor="start">463</text>
-<text x="73" y="523" font-size="27" fill="#163247" font-weight="700" text-anchor="start">High</text>
-<text x="74" y="552" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">100 launches × 10 per launch</text>
-<rect x="430" y="499" width="606.1727272727272" height="60" rx="8" fill="#087e81" stroke="none" stroke-width="3"/>
-<text x="1053.1727272727271" y="541" font-size="29" fill="#163247" font-weight="700" text-anchor="start">1,018</text>
-<line x1="72" y1="665" x2="1368" y2="665" stroke="#d0e0e6" stroke-width="2"/>
-<text x="72" y="716" font-size="30" fill="#163247" font-weight="700" text-anchor="start">The middle case gives about 463 modeled flight instances.</text>
-<text x="72" y="761" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">The cases vary launch cadence and assumed impact together. Counts are rounded for display.</text>
+<text x="720" y="69" font-size="41" fill="#182b3a" font-weight="700" text-anchor="middle">Affected flight instances in 2027</text>
+<line x1="154" y1="590" x2="1336" y2="590" stroke="#6e7d89" stroke-width="2"/>
+<text x="137" y="598" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">0</text>
+<line x1="154" y1="498" x2="1336" y2="498" stroke="#dfe6eb" stroke-width="2"/>
+<text x="137" y="506" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">250</text>
+<line x1="154" y1="406" x2="1336" y2="406" stroke="#dfe6eb" stroke-width="2"/>
+<text x="137" y="414" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">500</text>
+<line x1="154" y1="314" x2="1336" y2="314" stroke="#dfe6eb" stroke-width="2"/>
+<text x="137" y="322" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">750</text>
+<line x1="154" y1="222" x2="1336" y2="222" stroke="#dfe6eb" stroke-width="2"/>
+<text x="137" y="230" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">1,000</text>
+<line x1="154" y1="130" x2="1336" y2="130" stroke="#dfe6eb" stroke-width="2"/>
+<text x="137" y="138" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">1,250</text>
+<line x1="154" y1="130" x2="154" y2="590" stroke="#6e7d89" stroke-width="2"/>
+<text x="53" y="360" font-size="26" fill="#182b3a" font-weight="400" text-anchor="middle" transform="rotate(-90 53 360)">Modeled affected flight instances per year</text>
+<rect x="269" y="559.280832" width="164" height="30.719167999999968" fill="#0072b2" stroke="none" stroke-width="0"/>
+<text x="351" y="544.280832" font-size="32" fill="#182b3a" font-weight="700" text-anchor="middle">83</text>
+<text x="351" y="629" font-size="27" fill="#182b3a" font-weight="700" text-anchor="middle">Low</text>
+<text x="351" y="660" font-size="21" fill="#495b69" font-weight="400" text-anchor="middle">82 launches × 1 per launch</text>
+<rect x="663" y="419.54608" width="164" height="170.45391999999998" fill="#008468" stroke="none" stroke-width="0"/>
+<text x="745" y="404.54608" font-size="32" fill="#182b3a" font-weight="700" text-anchor="middle">463</text>
+<text x="745" y="629" font-size="27" fill="#182b3a" font-weight="700" text-anchor="middle">Middle</text>
+<text x="745" y="660" font-size="21" fill="#495b69" font-weight="400" text-anchor="middle">91 launches × 5 per launch</text>
+<rect x="1057" y="215.37599999999998" width="164" height="374.624" fill="#c44e00" stroke="none" stroke-width="0"/>
+<text x="1139" y="200.37599999999998" font-size="32" fill="#182b3a" font-weight="700" text-anchor="middle">1,018</text>
+<text x="1139" y="629" font-size="27" fill="#182b3a" font-weight="700" text-anchor="middle">High</text>
+<text x="1139" y="660" font-size="21" fill="#495b69" font-weight="400" text-anchor="middle">100 launches × 10 per launch</text>
+<text x="100" y="748" font-size="19" fill="#495b69" font-weight="400" text-anchor="start">Hypothetical impacts at Vandenberg. All cases use a 1.018 traffic multiplier.</text>
+<text x="100" y="778" font-size="19" fill="#495b69" font-weight="400" text-anchor="start">Sources: 2025 Vandenberg Falcon Final EIS, Table 2.1-1; FAA FY2026–2046, p. 41; GAO-19-437, p. 37.</text>
 </g>
 </svg>

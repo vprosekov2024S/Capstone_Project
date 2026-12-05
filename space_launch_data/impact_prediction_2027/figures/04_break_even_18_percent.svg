@@ -1,26 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
-<title id="title">More launches can mean the same annual impact</title>
-<desc id="desc">2027 break-even example  •  Hypothetical rates  •  Same traffic factor ×1.018. At 100 launches, an 18% lower rate matches the 82-launch tally of about 417.</desc>
-<rect width="1440" height="810" fill="#f4f8fa"/>
+<title id="title">Break-even at 100 launches: 18% lower impact</title>
+<desc id="desc">From 5.00 at 82 launches to 4.10 at 100, holding annual modeled impact constant.</desc>
+<rect width="1440" height="810" fill="#fff"/>
+<defs><pattern id="stress" patternUnits="userSpaceOnUse" width="13" height="13" patternTransform="rotate(35)"><rect width="13" height="13" fill="#eee9f5"/><path d="M 2 0 V 13" stroke="#674596" stroke-width="3"/></pattern></defs>
 <g font-family="Segoe UI, Arial, sans-serif">
-<text x="70" y="96" font-size="51" fill="#163247" font-weight="700" text-anchor="start">More launches can mean the same annual impact</text>
-<text x="72" y="147" font-size="25" fill="#455f6e" font-weight="400" text-anchor="start">2027 break-even example  •  Hypothetical rates  •  Same traffic factor ×1.018</text>
-<text x="430" y="219" font-size="25" fill="#163247" font-weight="700" text-anchor="start">Flight instances per launch needed to hold the annual tally constant</text>
-<line x1="430" y1="262" x2="430" y2="560" stroke="#d0e0e6" stroke-width="2"/>
-<text x="73" y="291" font-size="27" fill="#163247" font-weight="700" text-anchor="start">82 launches</text>
-<text x="74" y="320" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">Reference case</text>
-<rect x="430" y="267" width="617.9245283018868" height="60" rx="8" fill="#58788a" stroke="none" stroke-width="3"/>
-<text x="1064.9245283018868" y="309" font-size="29" fill="#163247" font-weight="700" text-anchor="start">5.00</text>
-<text x="73" y="407" font-size="27" fill="#163247" font-weight="700" text-anchor="start">91 launches</text>
-<text x="74" y="436" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">9.9% lower per launch</text>
-<rect x="430" y="383" width="556.811113414887" height="60" rx="8" fill="#58788a" stroke="none" stroke-width="3"/>
-<text x="1003.811113414887" y="425" font-size="29" fill="#163247" font-weight="700" text-anchor="start">4.51</text>
-<text x="73" y="523" font-size="27" fill="#163247" font-weight="700" text-anchor="start">100 launches</text>
-<text x="74" y="552" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">18% lower per launch</text>
-<rect x="430" y="499" width="506.6981132075471" height="60" rx="8" fill="#087e81" stroke="none" stroke-width="3"/>
-<text x="953.6981132075471" y="541" font-size="29" fill="#163247" font-weight="700" text-anchor="start">4.10</text>
-<line x1="72" y1="665" x2="1368" y2="665" stroke="#d0e0e6" stroke-width="2"/>
-<text x="72" y="716" font-size="30" fill="#163247" font-weight="700" text-anchor="start">At 100 launches, an 18% lower rate matches the 82-launch tally of about 417.</text>
-<text x="72" y="761" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">Dynamic launch windows can reduce exposure. The 18% is a mathematical threshold.</text>
+<text x="720" y="69" font-size="41" fill="#182b3a" font-weight="700" text-anchor="middle">Break-even at 100 launches: 18% lower impact</text>
+<line x1="154" y1="590" x2="1336" y2="590" stroke="#6e7d89" stroke-width="2"/>
+<text x="137" y="598" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">3.5</text>
+<line x1="154" y1="475" x2="1336" y2="475" stroke="#dfe6eb" stroke-width="2"/>
+<text x="137" y="483" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">4</text>
+<line x1="154" y1="360" x2="1336" y2="360" stroke="#dfe6eb" stroke-width="2"/>
+<text x="137" y="368" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">4.5</text>
+<line x1="154" y1="245" x2="1336" y2="245" stroke="#dfe6eb" stroke-width="2"/>
+<text x="137" y="253" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">5</text>
+<line x1="154" y1="130" x2="1336" y2="130" stroke="#dfe6eb" stroke-width="2"/>
+<text x="137" y="138" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">5.5</text>
+<line x1="154" y1="130" x2="154" y2="590" stroke="#6e7d89" stroke-width="2"/>
+<text x="53" y="360" font-size="26" fill="#182b3a" font-weight="400" text-anchor="middle" transform="rotate(-90 53 360)">Affected instances per launch</text>
+<line x1="260" y1="245" x2="1220" y2="245" stroke="#788a98" stroke-width="2" stroke-dasharray="8 8"/>
+<line x1="260" y1="245" x2="740" y2="358.7362637362637" stroke="#0072b2" stroke-width="5"/>
+<line x1="740" y1="358.7362637362637" x2="1220" y2="452.0000000000001" stroke="#0072b2" stroke-width="5"/>
+<circle cx="260" cy="245" r="9" fill="#0072b2" stroke="#fff" stroke-width="2"/>
+<text x="260" y="225" font-size="33" fill="#0072b2" font-weight="700" text-anchor="middle">5.00</text>
+<text x="260" y="630" font-size="26" fill="#182b3a" font-weight="700" text-anchor="middle">82</text>
+<text x="260" y="661" font-size="21" fill="#495b69" font-weight="400" text-anchor="middle">Reference</text>
+<circle cx="740" cy="358.7362637362637" r="9" fill="#0072b2" stroke="#fff" stroke-width="2"/>
+<text x="740" y="338.7362637362637" font-size="33" fill="#0072b2" font-weight="700" text-anchor="middle">4.51</text>
+<text x="740" y="630" font-size="26" fill="#182b3a" font-weight="700" text-anchor="middle">91</text>
+<circle cx="1220" cy="452.0000000000001" r="9" fill="#0072b2" stroke="#fff" stroke-width="2"/>
+<text x="1220" y="432.0000000000001" font-size="33" fill="#0072b2" font-weight="700" text-anchor="middle">4.10</text>
+<text x="1220" y="630" font-size="26" fill="#182b3a" font-weight="700" text-anchor="middle">100</text>
+<text x="745" y="690" font-size="26" fill="#182b3a" font-weight="400" text-anchor="middle">Falcon launches in 2027</text>
+<text x="100" y="748" font-size="19" fill="#495b69" font-weight="400" text-anchor="start">Illustrative reference: 5 affected instances per launch at 82 launches (about 417 per year, traffic ×1.018).</text>
+<text x="100" y="778" font-size="19" fill="#495b69" font-weight="400" text-anchor="start">With traffic held fixed, 82 ÷ 100 gives 82% of the reference rate. The reduction is a mathematical threshold.</text>
 </g>
 </svg>

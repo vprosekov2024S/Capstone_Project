@@ -1,26 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
-<title id="title">How far could a rerouted flight detour?</title>
-<desc id="desc">FAA 2015 simulations  •  Selected modeled-day averages  •  Separate from the 2027 count scenarios. The middle benchmark includes traffic from Hawaii, Australia and New Zealand.</desc>
-<rect width="1440" height="810" fill="#f4f8fa"/>
+<title id="title">Extra distance per rerouted flight</title>
+<desc id="desc">Three averages from the 2015 FAA simulation. Day 2 includes reroutes around Pacific coastal restrictions.</desc>
+<rect width="1440" height="810" fill="#fff"/>
+<defs><pattern id="stress" patternUnits="userSpaceOnUse" width="13" height="13" patternTransform="rotate(35)"><rect width="13" height="13" fill="#eee9f5"/><path d="M 2 0 V 13" stroke="#674596" stroke-width="3"/></pattern></defs>
 <g font-family="Segoe UI, Arial, sans-serif">
-<text x="70" y="96" font-size="51" fill="#163247" font-weight="700" text-anchor="start">How far could a rerouted flight detour?</text>
-<text x="72" y="147" font-size="25" fill="#455f6e" font-weight="400" text-anchor="start">FAA 2015 simulations  •  Selected modeled-day averages  •  Separate from the 2027 count scenarios</text>
-<text x="430" y="219" font-size="25" fill="#163247" font-weight="700" text-anchor="start">Modeled extra distance per rerouted flight</text>
-<line x1="430" y1="262" x2="430" y2="560" stroke="#d0e0e6" stroke-width="2"/>
-<text x="73" y="291" font-size="27" fill="#163247" font-weight="700" text-anchor="start">Low benchmark</text>
-<text x="74" y="320" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">Day 1 · 3.49 NM</text>
-<rect x="430" y="267" width="108.55331794871795" height="60" rx="8" fill="#58788a" stroke="none" stroke-width="3"/>
-<text x="555.5533179487179" y="309" font-size="29" fill="#163247" font-weight="700" text-anchor="start">6.46 km</text>
-<text x="73" y="407" font-size="27" fill="#163247" font-weight="700" text-anchor="start">Middle benchmark</text>
-<text x="74" y="436" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">Day 2 · 9.39 NM</text>
-<rect x="430" y="383" width="292.06752307692307" height="60" rx="8" fill="#087e81" stroke="none" stroke-width="3"/>
-<text x="739.0675230769231" y="425" font-size="29" fill="#163247" font-weight="700" text-anchor="start">17.39 km</text>
-<text x="73" y="523" font-size="27" fill="#163247" font-weight="700" text-anchor="start">High benchmark</text>
-<text x="74" y="552" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">Day 6 · 18.66 NM</text>
-<rect x="430" y="499" width="580.4025538461539" height="60" rx="8" fill="#58788a" stroke="none" stroke-width="3"/>
-<text x="1027.4025538461538" y="541" font-size="29" fill="#163247" font-weight="700" text-anchor="start">34.56 km</text>
-<line x1="72" y1="665" x2="1368" y2="665" stroke="#d0e0e6" stroke-width="2"/>
-<text x="72" y="716" font-size="30" fill="#163247" font-weight="700" text-anchor="start">The middle benchmark includes traffic from Hawaii, Australia and New Zealand.</text>
-<text x="72" y="761" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">Source: FAA DOT/FAA/TC-TN15/14, Figure 8. Each mean pools rerouted flights on a simulated day.</text>
+<text x="720" y="69" font-size="41" fill="#182b3a" font-weight="700" text-anchor="middle">Extra distance per rerouted flight</text>
+<line x1="154" y1="590" x2="1336" y2="590" stroke="#6e7d89" stroke-width="2"/>
+<text x="137" y="598" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">0</text>
+<line x1="154" y1="475" x2="1336" y2="475" stroke="#dfe6eb" stroke-width="2"/>
+<text x="137" y="483" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">10</text>
+<line x1="154" y1="360" x2="1336" y2="360" stroke="#dfe6eb" stroke-width="2"/>
+<text x="137" y="368" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">20</text>
+<line x1="154" y1="245" x2="1336" y2="245" stroke="#dfe6eb" stroke-width="2"/>
+<text x="137" y="253" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">30</text>
+<line x1="154" y1="130" x2="1336" y2="130" stroke="#dfe6eb" stroke-width="2"/>
+<text x="137" y="138" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">40</text>
+<line x1="154" y1="130" x2="154" y2="590" stroke="#6e7d89" stroke-width="2"/>
+<text x="53" y="360" font-size="26" fill="#182b3a" font-weight="400" text-anchor="middle" transform="rotate(-90 53 360)">Mean extra distance (km)</text>
+<rect x="269" y="515.66998" width="164" height="74.33001999999999" fill="#788a98" stroke="none" stroke-width="0"/>
+<text x="351" y="500.66998" font-size="32" fill="#182b3a" font-weight="700" text-anchor="middle">6.46</text>
+<text x="351" y="629" font-size="27" fill="#182b3a" font-weight="700" text-anchor="middle">Day 1</text>
+<text x="351" y="660" font-size="21" fill="#495b69" font-weight="400" text-anchor="middle">3.49 NM</text>
+<rect x="663" y="390.01178" width="164" height="199.98822" fill="#0072b2" stroke="none" stroke-width="0"/>
+<text x="745" y="375.01178" font-size="32" fill="#182b3a" font-weight="700" text-anchor="middle">17.39</text>
+<text x="745" y="629" font-size="27" fill="#182b3a" font-weight="700" text-anchor="middle">Pacific-related benchmark</text>
+<text x="745" y="660" font-size="21" fill="#495b69" font-weight="400" text-anchor="middle">Day 2 · 9.39 NM</text>
+<rect x="1057" y="192.57931999999994" width="164" height="397.42068000000006" fill="#788a98" stroke="none" stroke-width="0"/>
+<text x="1139" y="177.57931999999994" font-size="32" fill="#182b3a" font-weight="700" text-anchor="middle">34.56</text>
+<text x="1139" y="629" font-size="27" fill="#182b3a" font-weight="700" text-anchor="middle">Day 6</text>
+<text x="1139" y="660" font-size="21" fill="#495b69" font-weight="400" text-anchor="middle">18.66 NM</text>
+<text x="100" y="748" font-size="19" fill="#495b69" font-weight="400" text-anchor="start">Selected simulation-day averages for rerouted flights. NM = nautical miles.</text>
+<text x="100" y="778" font-size="19" fill="#495b69" font-weight="400" text-anchor="start">Source: FAA DOT/FAA/TC-TN15/14 (2015), Figure 8, p. 18.</text>
 </g>
 </svg>
