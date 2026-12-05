@@ -198,3 +198,20 @@ Victor's recovered catalog is on Google Drive (`filtered_sherlock_routes/restric
   and its status was not opened. Counts above are 60 notices for 16 launches.
 - **Not re-verified:** whether more notices (for example Area C for the early-June launches, or the dates with no offshore notice) were
   missed the same way. A re-run of those dates was attempted and abandoned because the page loaded only part of the list.
+
+## Restriction exposure per launch: printed window vs cancel time (prepared 2026-12-04)
+- Files: `build_exposure_table.py`, `exposure_by_notice.csv`, `exposure_by_launch.csv`, `exposure_by_launch.png`.
+- **Definition.** Exposure of a notice = polygon area (km2) x hours in force. Per launch, for the same-day notices (window contains the
+  scheduled liftoff, or starts within 6 hours after it, which covers Transporter 17's Area C): *printed* = printed start to printed end;
+  *cancelled* = printed start to the FAA cancel time (printed end if never cancelled; zero if cancelled before it started).
+- **Defaults.** Next-day backup notices excluded; duplicate notices with identical geometry and window counted once (the later cancel
+  time kept); overlapping polygons not de-overlapped; all notices are SFC-UNL so there is no vertical weighting. Los Angeles areas are
+  parsed with the repo's `parse_carf`; offshore Starlink areas come from three recurring polygon shapes (B before 2026-06-28: 8,910 km2;
+  B from then: 5,615 km2; C: 8,369 km2) because the notice text was not kept for that sweep. Transporter 17's offshore areas are parsed.
+- **Results (23 launches).** Across all launches the cancel-time exposure is 73% of the printed exposure (1.36 M of 1.87 M km2 x h).
+  Per launch the cancelled share has median 0.71 over all 23 launches and 0.53 over the 16 launches with a notice cancelled early
+  (range 0.21 to 0.93; the 7 launches with no early cancellation are 1.00). The offshore notices make up 69% of the printed exposure.
+  Because each notice starts about 1.7 h before liftoff, the cancelled share is much higher than the cancel-after-liftoff share in
+  `all_launch_timing_summary.csv` (median 15% of the printed end, measured from liftoff).
+- **What it is not.** A size-and-duration measure of the restriction, not a count of flights, extra distance or traffic. A cancel time is
+  not a verified release time. Foreign-FIR notices (Starlink 15-20) and any KZAK notice missed by the offshore sweep are absent.
