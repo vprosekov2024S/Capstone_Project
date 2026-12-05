@@ -1,0 +1,4 @@
+benchmark,simulation_day,nautical_miles_per_rerouted_flight,km_per_rerouted_flight,status
+Low benchmark,1,3.49,6.46348,FAA 2015 multi-operation modeled day mean
+Middle benchmark,2,9.39,17.39028,FAA 2015 multi-operation modeled day mean
+High benchmark,6,18.66,34.55832,FAA 2015 multi-operation modeled day mean

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
+<title id="title">More launches can mean the same annual impact</title>
+<desc id="desc">2027 break-even example  •  Hypothetical rates  •  Same traffic factor ×1.018. At 100 launches, an 18% lower rate matches the 82-launch tally of about 417.</desc>
+<rect width="1440" height="810" fill="#f4f8fa"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<text x="70" y="96" font-size="51" fill="#163247" font-weight="700" text-anchor="start">More launches can mean the same annual impact</text>
+<text x="72" y="147" font-size="25" fill="#455f6e" font-weight="400" text-anchor="start">2027 break-even example  •  Hypothetical rates  •  Same traffic factor ×1.018</text>
+<text x="430" y="219" font-size="25" fill="#163247" font-weight="700" text-anchor="start">Flight instances per launch needed to hold the annual tally constant</text>
+<line x1="430" y1="262" x2="430" y2="560" stroke="#d0e0e6" stroke-width="2"/>
+<text x="73" y="291" font-size="27" fill="#163247" font-weight="700" text-anchor="start">82 launches</text>
+<text x="74" y="320" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">Reference case</text>
+<rect x="430" y="267" width="617.9245283018868" height="60" rx="8" fill="#58788a" stroke="none" stroke-width="3"/>
+<text x="1064.9245283018868" y="309" font-size="29" fill="#163247" font-weight="700" text-anchor="start">5.00</text>
+<text x="73" y="407" font-size="27" fill="#163247" font-weight="700" text-anchor="start">91 launches</text>
+<text x="74" y="436" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">9.9% lower per launch</text>
+<rect x="430" y="383" width="556.811113414887" height="60" rx="8" fill="#58788a" stroke="none" stroke-width="3"/>
+<text x="1003.811113414887" y="425" font-size="29" fill="#163247" font-weight="700" text-anchor="start">4.51</text>
+<text x="73" y="523" font-size="27" fill="#163247" font-weight="700" text-anchor="start">100 launches</text>
+<text x="74" y="552" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">18% lower per launch</text>
+<rect x="430" y="499" width="506.6981132075471" height="60" rx="8" fill="#087e81" stroke="none" stroke-width="3"/>
+<text x="953.6981132075471" y="541" font-size="29" fill="#163247" font-weight="700" text-anchor="start">4.10</text>
+<line x1="72" y1="665" x2="1368" y2="665" stroke="#d0e0e6" stroke-width="2"/>
+<text x="72" y="716" font-size="30" fill="#163247" font-weight="700" text-anchor="start">At 100 launches, an 18% lower rate matches the 82-launch tally of about 417.</text>
+<text x="72" y="761" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">Dynamic launch windows can reduce exposure. The 18% is a mathematical threshold.</text>
+</g>
+</svg>

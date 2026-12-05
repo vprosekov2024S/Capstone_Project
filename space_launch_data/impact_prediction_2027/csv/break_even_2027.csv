@@ -1,0 +1,4 @@
+launches,reference_launches,reference_affected_per_launch,traffic_multiplier,rate_numerator,rate_denominator,break_even_rate_per_launch,reduction_percent,annual_instances_at_break_even,annual_instances_at_reference_rate
+82,82,5,1.018,410,82,5.000000000,0.000000000,417.380,417.380
+91,82,5,1.018,410,91,4.505494505,9.890109890,417.380,463.190
+100,82,5,1.018,410,100,4.100000000,18.000000000,417.380,509.000

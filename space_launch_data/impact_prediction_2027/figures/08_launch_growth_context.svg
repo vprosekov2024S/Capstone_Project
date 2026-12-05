@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
+<title id="title">Licensed launches increased at both coasts</title>
+<desc id="desc">FAA site counts  •  All licensed operators  •  Reentries excluded. Vandenberg went from 41 to 61 licensed launches in one fiscal year.</desc>
+<rect width="1440" height="810" fill="#f4f8fa"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<text x="70" y="96" font-size="51" fill="#163247" font-weight="700" text-anchor="start">Licensed launches increased at both coasts</text>
+<text x="72" y="147" font-size="25" fill="#455f6e" font-weight="400" text-anchor="start">FAA site counts  •  All licensed operators  •  Reentries excluded</text>
+<text x="125" y="191" font-size="23" fill="#163247" font-weight="700" text-anchor="start">FAA-licensed launches</text>
+<line x1="125" y1="531" x2="1338" y2="531" stroke="#d0e0e6" stroke-width="2"/>
+<line x1="125" y1="455.25" x2="1338" y2="455.25" stroke="#d0e0e6" stroke-width="2"/>
+<line x1="125" y1="379.5" x2="1338" y2="379.5" stroke="#d0e0e6" stroke-width="2"/>
+<line x1="125" y1="303.75" x2="1338" y2="303.75" stroke="#d0e0e6" stroke-width="2"/>
+<line x1="125" y1="228" x2="1338" y2="228" stroke="#d0e0e6" stroke-width="2"/>
+<text x="72" y="538" font-size="18" fill="#455f6e" font-weight="400" text-anchor="start">0</text>
+<text x="72" y="462.25" font-size="18" fill="#455f6e" font-weight="400" text-anchor="start">30</text>
+<text x="72" y="386.5" font-size="18" fill="#455f6e" font-weight="400" text-anchor="start">60</text>
+<text x="72" y="310.75" font-size="18" fill="#455f6e" font-weight="400" text-anchor="start">90</text>
+<text x="72" y="235" font-size="18" fill="#455f6e" font-weight="400" text-anchor="start">120</text>
+<rect x="329.25" y="427.475" width="90" height="103.52499999999998" rx="8" fill="#58788a" stroke="none" stroke-width="3"/>
+<text x="374.25" y="415.475" font-size="25" fill="#163247" font-weight="700" text-anchor="middle">41</text>
+<rect x="437.25" y="334.04999999999995" width="90" height="196.95000000000005" rx="8" fill="#087e81" stroke="none" stroke-width="3"/>
+<text x="482.25" y="322.04999999999995" font-size="25" fill="#163247" font-weight="700" text-anchor="middle">78</text>
+<text x="428.25" y="568" font-size="25" fill="#163247" font-weight="700" text-anchor="middle">FY2024</text>
+<text x="428.25" y="598" font-size="21" fill="#455f6e" font-weight="400" text-anchor="middle">U.S. federal fiscal year</text>
+<rect x="935.75" y="376.975" width="90" height="154.02499999999998" rx="8" fill="#58788a" stroke="none" stroke-width="3"/>
+<text x="980.75" y="364.975" font-size="25" fill="#163247" font-weight="700" text-anchor="middle">61</text>
+<rect x="1043.75" y="273.45" width="90" height="257.55" rx="8" fill="#087e81" stroke="none" stroke-width="3"/>
+<text x="1088.75" y="261.45" font-size="25" fill="#163247" font-weight="700" text-anchor="middle">102</text>
+<text x="1034.75" y="568" font-size="25" fill="#163247" font-weight="700" text-anchor="middle">FY2025</text>
+<text x="1034.75" y="598" font-size="21" fill="#455f6e" font-weight="400" text-anchor="middle">U.S. federal fiscal year</text>
+<rect x="403" y="623" width="23" height="18" rx="8" fill="#58788a" stroke="none" stroke-width="3"/>
+<text x="438" y="640" font-size="20" fill="#163247" font-weight="400" text-anchor="start">Vandenberg SFB</text>
+<rect x="751" y="623" width="23" height="18" rx="8" fill="#087e81" stroke="none" stroke-width="3"/>
+<text x="786" y="640" font-size="20" fill="#163247" font-weight="400" text-anchor="start">Cape Canaveral + Kennedy</text>
+<line x1="72" y1="665" x2="1368" y2="665" stroke="#d0e0e6" stroke-width="2"/>
+<text x="72" y="716" font-size="30" fill="#163247" font-weight="700" text-anchor="start">Vandenberg went from 41 to 61 licensed launches in one fiscal year.</text>
+<text x="72" y="761" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">Source: FAA Aerospace Forecast commercial space chapters, FY2024 and FY2025 results.</text>
+</g>
+</svg>

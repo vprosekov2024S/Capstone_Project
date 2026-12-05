@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
+<title id="title">What if 20 flight instances were affected?</title>
+<desc id="desc">Vandenberg Falcon launches  •  Hypothetical per-launch impacts  •  Traffic factor ×1.018. At 100 launches, doubling the assumed impact doubles the annual tally.</desc>
+<rect width="1440" height="810" fill="#f4f8fa"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<text x="70" y="96" font-size="51" fill="#163247" font-weight="700" text-anchor="start">What if 20 flight instances were affected?</text>
+<text x="72" y="147" font-size="25" fill="#455f6e" font-weight="400" text-anchor="start">Vandenberg Falcon launches  •  Hypothetical per-launch impacts  •  Traffic factor ×1.018</text>
+<text x="430" y="219" font-size="25" fill="#163247" font-weight="700" text-anchor="start">Modeled affected flight instances per year</text>
+<line x1="430" y1="245" x2="430" y2="593" stroke="#d0e0e6" stroke-width="2"/>
+<text x="73" y="274" font-size="27" fill="#163247" font-weight="700" text-anchor="start">Low</text>
+<text x="74" y="303" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">82 launches × 1 per launch</text>
+<rect x="430" y="250" width="25.431060465116282" height="60" rx="8" fill="#087e81" stroke="none" stroke-width="3"/>
+<text x="472.4310604651163" y="292" font-size="29" fill="#163247" font-weight="700" text-anchor="start">83</text>
+<text x="73" y="368" font-size="27" fill="#163247" font-weight="700" text-anchor="start">Middle</text>
+<text x="74" y="397" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">91 launches × 5 per launch</text>
+<rect x="430" y="344" width="141.11137209302325" height="60" rx="8" fill="#087e81" stroke="none" stroke-width="3"/>
+<text x="588.1113720930232" y="386" font-size="29" fill="#163247" font-weight="700" text-anchor="start">463</text>
+<text x="73" y="462" font-size="27" fill="#163247" font-weight="700" text-anchor="start">High</text>
+<text x="74" y="491" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">100 launches × 10 per launch</text>
+<rect x="430" y="438" width="310.13488372093025" height="60" rx="8" fill="#087e81" stroke="none" stroke-width="3"/>
+<text x="757.1348837209302" y="480" font-size="29" fill="#163247" font-weight="700" text-anchor="start">1,018</text>
+<text x="73" y="556" font-size="27" fill="#163247" font-weight="700" text-anchor="start">Stress</text>
+<text x="74" y="585" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">100 launches × 20 per launch</text>
+<rect x="430" y="532" width="620.2697674418605" height="60" rx="8" fill="#b76527" stroke="none" stroke-width="3"/>
+<text x="1067.2697674418605" y="574" font-size="29" fill="#163247" font-weight="700" text-anchor="start">2,036</text>
+<line x1="72" y1="665" x2="1368" y2="665" stroke="#d0e0e6" stroke-width="2"/>
+<text x="72" y="716" font-size="30" fill="#163247" font-weight="700" text-anchor="start">At 100 launches, doubling the assumed impact doubles the annual tally.</text>
+<text x="72" y="761" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">Stress and high use the same 100 launches. The stress input probes sensitivity.</text>
+</g>
+</svg>

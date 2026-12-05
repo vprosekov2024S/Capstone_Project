@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
+<title id="title">The assumed impact drives the difference</title>
+<desc id="desc">Original and updated conditional cases  •  Same 2027 launch counts and traffic factor. The revised count reflects a change in assumptions.</desc>
+<rect width="1440" height="810" fill="#f4f8fa"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<text x="70" y="96" font-size="51" fill="#163247" font-weight="700" text-anchor="start">The assumed impact drives the difference</text>
+<text x="72" y="147" font-size="25" fill="#455f6e" font-weight="400" text-anchor="start">Original and updated conditional cases  •  Same 2027 launch counts and traffic factor</text>
+<text x="125" y="191" font-size="23" fill="#163247" font-weight="700" text-anchor="start">Modeled affected flight instances per year</text>
+<line x1="125" y1="531" x2="1338" y2="531" stroke="#d0e0e6" stroke-width="2"/>
+<line x1="125" y1="455.25" x2="1338" y2="455.25" stroke="#d0e0e6" stroke-width="2"/>
+<line x1="125" y1="379.5" x2="1338" y2="379.5" stroke="#d0e0e6" stroke-width="2"/>
+<line x1="125" y1="303.75" x2="1338" y2="303.75" stroke="#d0e0e6" stroke-width="2"/>
+<line x1="125" y1="228" x2="1338" y2="228" stroke="#d0e0e6" stroke-width="2"/>
+<text x="72" y="538" font-size="18" fill="#455f6e" font-weight="400" text-anchor="start">0</text>
+<text x="72" y="462.25" font-size="18" fill="#455f6e" font-weight="400" text-anchor="start">1,000</text>
+<text x="72" y="386.5" font-size="18" fill="#455f6e" font-weight="400" text-anchor="start">2,000</text>
+<text x="72" y="310.75" font-size="18" fill="#455f6e" font-weight="400" text-anchor="start">3,000</text>
+<text x="72" y="235" font-size="18" fill="#455f6e" font-weight="400" text-anchor="start">4,000</text>
+<rect x="228.16666666666663" y="505.706772" width="90" height="25.293228" rx="8" fill="#58788a" stroke="none" stroke-width="3"/>
+<text x="273.16666666666663" y="493.706772" font-size="25" fill="#163247" font-weight="700" text-anchor="middle">334</text>
+<rect x="336.16666666666663" y="524.676693" width="90" height="6.323307" rx="8" fill="#087e81" stroke="none" stroke-width="3"/>
+<text x="381.16666666666663" y="512.676693" font-size="25" fill="#163247" font-weight="700" text-anchor="middle">83</text>
+<text x="327.16666666666663" y="568" font-size="25" fill="#163247" font-weight="700" text-anchor="middle">82 launches</text>
+<text x="327.16666666666663" y="598" font-size="21" fill="#455f6e" font-weight="400" text-anchor="middle">4 → 1 assumed instances per launch</text>
+<rect x="632.5" y="432.757401" width="90" height="98.24259899999998" rx="8" fill="#58788a" stroke="none" stroke-width="3"/>
+<text x="677.5" y="420.757401" font-size="25" fill="#163247" font-weight="700" text-anchor="middle">1,297</text>
+<rect x="740.5" y="495.9133575" width="90" height="35.08664249999998" rx="8" fill="#087e81" stroke="none" stroke-width="3"/>
+<text x="785.5" y="483.9133575" font-size="25" fill="#163247" font-weight="700" text-anchor="middle">463</text>
+<text x="731.5" y="568" font-size="25" fill="#163247" font-weight="700" text-anchor="middle">91 launches</text>
+<text x="731.5" y="598" font-size="21" fill="#455f6e" font-weight="400" text-anchor="middle">14 → 5 assumed instances per launch</text>
+<rect x="1036.8333333333333" y="253.39139999999998" width="90" height="277.6086" rx="8" fill="#58788a" stroke="none" stroke-width="3"/>
+<text x="1081.8333333333333" y="241.39139999999998" font-size="25" fill="#163247" font-weight="700" text-anchor="middle">3,665</text>
+<rect x="1144.8333333333333" y="453.8865" width="90" height="77.11349999999999" rx="8" fill="#087e81" stroke="none" stroke-width="3"/>
+<text x="1189.8333333333333" y="441.8865" font-size="25" fill="#163247" font-weight="700" text-anchor="middle">1,018</text>
+<text x="1135.8333333333333" y="568" font-size="25" fill="#163247" font-weight="700" text-anchor="middle">100 launches</text>
+<text x="1135.8333333333333" y="598" font-size="21" fill="#455f6e" font-weight="400" text-anchor="middle">36 → 10 assumed instances per launch</text>
+<rect x="403" y="623" width="23" height="18" rx="8" fill="#58788a" stroke="none" stroke-width="3"/>
+<text x="438" y="640" font-size="20" fill="#163247" font-weight="400" text-anchor="start">Original reconstructed case</text>
+<rect x="751" y="623" width="23" height="18" rx="8" fill="#087e81" stroke="none" stroke-width="3"/>
+<text x="786" y="640" font-size="20" fill="#163247" font-weight="400" text-anchor="start">Updated hypothetical case</text>
+<line x1="72" y1="665" x2="1368" y2="665" stroke="#d0e0e6" stroke-width="2"/>
+<text x="72" y="716" font-size="30" fill="#163247" font-weight="700" text-anchor="start">The revised count reflects a change in assumptions.</text>
+<text x="72" y="761" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">Original impact settings were 4, 14 and 36. Updated settings are 1, 5 and 10.</text>
+</g>
+</svg>

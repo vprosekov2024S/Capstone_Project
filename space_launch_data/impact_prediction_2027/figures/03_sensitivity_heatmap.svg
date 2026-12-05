@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
+<title id="title">What changes the 2027 flight tally?</title>
+<desc id="desc">Modeled affected flight instances per year  •  Hypothetical inputs  •  Traffic factor ×1.018. At 91 launches, one more assumed instance per launch adds about 93 per year.</desc>
+<rect width="1440" height="810" fill="#f4f8fa"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<text x="70" y="96" font-size="51" fill="#163247" font-weight="700" text-anchor="start">What changes the 2027 flight tally?</text>
+<text x="72" y="147" font-size="25" fill="#455f6e" font-weight="400" text-anchor="start">Modeled affected flight instances per year  •  Hypothetical inputs  •  Traffic factor ×1.018</text>
+<text x="867" y="205" font-size="26" fill="#163247" font-weight="700" text-anchor="middle">Falcon launches in 2027</text>
+<text x="73" y="251" font-size="24" fill="#163247" font-weight="700" text-anchor="start">Hypothetical impact per launch</text>
+<text x="575" y="250" font-size="27" fill="#163247" font-weight="700" text-anchor="middle">82</text>
+<text x="867" y="250" font-size="27" fill="#163247" font-weight="700" text-anchor="middle">91</text>
+<text x="1159" y="250" font-size="27" fill="#163247" font-weight="700" text-anchor="middle">100</text>
+<text x="73" y="321" font-size="27" fill="#163247" font-weight="400" text-anchor="start">1 flight instance</text>
+<text x="73" y="413" font-size="27" fill="#163247" font-weight="400" text-anchor="start">5 flight instances</text>
+<text x="73" y="505" font-size="27" fill="#163247" font-weight="400" text-anchor="start">10 flight instances</text>
+<text x="73" y="597" font-size="27" fill="#163247" font-weight="400" text-anchor="start">20 flight instances (stress)</text>
+<rect x="435" y="270" width="280" height="80" rx="8" fill="rgb(222,238,239)" stroke="none" stroke-width="3"/><text x="575" y="325" font-size="40" fill="#163247" font-weight="700" text-anchor="middle">83</text>
+<rect x="727" y="270" width="280" height="80" rx="8" fill="rgb(221,237,238)" stroke="none" stroke-width="3"/><text x="867" y="325" font-size="40" fill="#163247" font-weight="700" text-anchor="middle">93</text>
+<rect x="1019" y="270" width="280" height="80" rx="8" fill="rgb(220,236,238)" stroke="none" stroke-width="3"/><text x="1159" y="325" font-size="40" fill="#163247" font-weight="700" text-anchor="middle">102</text>
+<rect x="435" y="362" width="280" height="80" rx="8" fill="rgb(187,212,215)" stroke="none" stroke-width="3"/><text x="575" y="417" font-size="40" fill="#163247" font-weight="700" text-anchor="middle">417</text>
+<rect x="727" y="362" width="280" height="80" rx="8" fill="rgb(182,209,212)" stroke="#163247" stroke-width="3"/><text x="867" y="417" font-size="40" fill="#163247" font-weight="700" text-anchor="middle">463</text>
+<rect x="1019" y="362" width="280" height="80" rx="8" fill="rgb(177,205,208)" stroke="none" stroke-width="3"/><text x="1159" y="417" font-size="40" fill="#163247" font-weight="700" text-anchor="middle">509</text>
+<rect x="435" y="454" width="280" height="80" rx="8" fill="rgb(142,180,185)" stroke="none" stroke-width="3"/><text x="575" y="509" font-size="40" fill="#163247" font-weight="700" text-anchor="middle">835</text>
+<rect x="727" y="454" width="280" height="80" rx="8" fill="rgb(133,173,178)" stroke="none" stroke-width="3"/><text x="867" y="509" font-size="40" fill="#163247" font-weight="700" text-anchor="middle">926</text>
+<rect x="1019" y="454" width="280" height="80" rx="8" fill="rgb(123,167,172)" stroke="none" stroke-width="3"/><text x="1159" y="509" font-size="40" fill="#163247" font-weight="700" text-anchor="middle">1,018</text>
+<rect x="435" y="546" width="280" height="80" rx="8" fill="rgb(54,117,124)" stroke="none" stroke-width="3"/><text x="575" y="601" font-size="40" fill="#ffffff" font-weight="700" text-anchor="middle">1,670</text>
+<rect x="727" y="546" width="280" height="80" rx="8" fill="rgb(34,103,111)" stroke="none" stroke-width="3"/><text x="867" y="601" font-size="40" fill="#ffffff" font-weight="700" text-anchor="middle">1,853</text>
+<rect x="1019" y="546" width="280" height="80" rx="8" fill="rgb(15,89,98)" stroke="none" stroke-width="3"/><text x="1159" y="601" font-size="40" fill="#ffffff" font-weight="700" text-anchor="middle">2,036</text>
+<line x1="72" y1="665" x2="1368" y2="665" stroke="#d0e0e6" stroke-width="2"/>
+<text x="72" y="716" font-size="30" fill="#163247" font-weight="700" text-anchor="start">At 91 launches, one more assumed instance per launch adds about 93 per year.</text>
+<text x="72" y="761" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">Read across to vary cadence. Read down to vary assumed impact. Darker cells show larger tallies.</text>
+</g>
+</svg>

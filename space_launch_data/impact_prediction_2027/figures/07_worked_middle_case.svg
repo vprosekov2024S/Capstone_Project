@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
+<title id="title">How the middle case adds up</title>
+<desc id="desc">A worked 2027 example  •  Hypothetical affected-flight rate. At five instances per launch, 91 launches give 455 before the traffic adjustment.</desc>
+<rect width="1440" height="810" fill="#f4f8fa"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+<text x="70" y="96" font-size="51" fill="#163247" font-weight="700" text-anchor="start">How the middle case adds up</text>
+<text x="72" y="147" font-size="25" fill="#455f6e" font-weight="400" text-anchor="start">A worked 2027 example  •  Hypothetical affected-flight rate</text>
+<rect x="80" y="253" width="313" height="167" rx="8" fill="#e0eeef" stroke="none" stroke-width="3"/>
+<text x="236.5" y="338" font-size="55" fill="#163247" font-weight="700" text-anchor="middle">91</text>
+<text x="236.5" y="388" font-size="23" fill="#163247" font-weight="400" text-anchor="middle">Falcon launches</text>
+<rect x="459" y="253" width="313" height="167" rx="8" fill="#e0eeef" stroke="none" stroke-width="3"/>
+<text x="615.5" y="338" font-size="55" fill="#163247" font-weight="700" text-anchor="middle">5</text>
+<text x="615.5" y="388" font-size="23" fill="#163247" font-weight="400" text-anchor="middle">Instances per launch</text>
+<rect x="838" y="253" width="313" height="167" rx="8" fill="#e0eeef" stroke="none" stroke-width="3"/>
+<text x="994.5" y="338" font-size="55" fill="#163247" font-weight="700" text-anchor="middle">1.018</text>
+<text x="994.5" y="388" font-size="23" fill="#163247" font-weight="400" text-anchor="middle">Traffic factor</text>
+<text x="426" y="355" font-size="41" fill="#163247" font-weight="700" text-anchor="middle">×</text>
+<text x="805" y="355" font-size="41" fill="#163247" font-weight="700" text-anchor="middle">×</text>
+<text x="80" y="539" font-size="58" fill="#087e81" font-weight="700" text-anchor="start">≈463</text>
+<text x="261" y="537" font-size="35" fill="#163247" font-weight="700" text-anchor="start">modeled affected flight instances in 2027</text>
+<line x1="72" y1="665" x2="1368" y2="665" stroke="#d0e0e6" stroke-width="2"/>
+<text x="72" y="716" font-size="30" fill="#163247" font-weight="700" text-anchor="start">At five instances per launch, 91 launches give 455 before the traffic adjustment.</text>
+<text x="72" y="761" font-size="22" fill="#455f6e" font-weight="400" text-anchor="start">Applying 1.8% traffic growth once gives 463.19 modeled instances.</text>
+</g>
+</svg>
