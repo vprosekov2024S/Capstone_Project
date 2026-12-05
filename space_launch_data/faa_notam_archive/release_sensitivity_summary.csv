@@ -1,0 +1,6 @@
+end_assumption,median_share_of_printed,min,max
+to FAA cancel time,0.709,0.207,1.0
+to NET + 0 min,0.27,0.001,0.911
+to NET + 30 min,0.516,0.103,1.0
+to NET + 60 min,0.649,0.139,1.0
+to NET + 120 min,0.891,0.157,1.0
