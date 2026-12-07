@@ -1,50 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
-<title id="title">2027 sensitivity by launch count and impact</title>
-<desc id="desc">All twelve hypothetical combinations. Outlined cells label the low, middle and high paired scenarios.</desc>
+<title id="title">What Drives Annual Aviation Disruption?</title>
+<desc id="desc">All twelve hypothetical combinations. Outlined cells label the low, middle and high paired scenarios. Hypothetical 2027 cases · Traffic ×1.018 Sources: 2025 Vandenberg Falcon Final EIS, Table 2.1-1; FAA FY2026–2046, p. 41; GAO-19-437, p. 37.</desc>
 <rect width="1440" height="810" fill="#fff"/>
 <defs><pattern id="stress" patternUnits="userSpaceOnUse" width="13" height="13" patternTransform="rotate(35)"><rect width="13" height="13" fill="#eee9f5"/><path d="M 2 0 V 13" stroke="#674596" stroke-width="3"/></pattern></defs>
-<g font-family="Segoe UI, Arial, sans-serif">
-<text x="720" y="69" font-size="41" fill="#182b3a" font-weight="700" text-anchor="middle">2027 sensitivity by launch count and impact</text>
-<text x="786" y="643" font-size="26" fill="#182b3a" font-weight="700" text-anchor="middle">Falcon launches in 2027</text>
-<text x="155" y="370" font-size="23" fill="#182b3a" font-weight="400" text-anchor="middle" transform="rotate(-90 155 370)">Assumed affected instances per launch</text>
-<text x="479" y="605" font-size="28" fill="#182b3a" font-weight="700" text-anchor="middle">82</text>
-<text x="784" y="605" font-size="28" fill="#182b3a" font-weight="700" text-anchor="middle">91</text>
-<text x="1089" y="605" font-size="28" fill="#182b3a" font-weight="700" text-anchor="middle">100</text>
-<text x="310" y="231" font-size="24" fill="#182b3a" font-weight="400" text-anchor="end">1</text>
-<text x="310" y="333" font-size="24" fill="#182b3a" font-weight="400" text-anchor="end">5</text>
-<text x="310" y="435" font-size="24" fill="#182b3a" font-weight="400" text-anchor="end">10</text>
-<text x="310" y="537" font-size="24" fill="#182b3a" font-weight="400" text-anchor="end">20 (stress)</text>
-<rect x="330" y="174" width="298" height="96" fill="rgb(229,240,245)" stroke="none" stroke-width="0"/>
-<text x="479" y="225" font-size="37" fill="#182b3a" font-weight="700" text-anchor="middle">83</text>
-<rect x="333" y="177" width="292" height="90" fill="none" stroke="#0072b2" stroke-width="6"/>
-<text x="479" y="253" font-size="20" fill="#182b3a" font-weight="700" text-anchor="middle">Low</text>
-<rect x="635" y="174" width="298" height="96" fill="rgb(228,239,245)" stroke="none" stroke-width="0"/>
-<text x="784" y="235" font-size="37" fill="#182b3a" font-weight="700" text-anchor="middle">93</text>
-<rect x="940" y="174" width="298" height="96" fill="rgb(227,239,244)" stroke="none" stroke-width="0"/>
-<text x="1089" y="235" font-size="37" fill="#182b3a" font-weight="700" text-anchor="middle">102</text>
-<rect x="330" y="276" width="298" height="96" fill="rgb(195,212,223)" stroke="none" stroke-width="0"/>
-<text x="479" y="337" font-size="37" fill="#182b3a" font-weight="700" text-anchor="middle">417</text>
-<rect x="635" y="276" width="298" height="96" fill="rgb(190,209,220)" stroke="none" stroke-width="0"/>
-<text x="784" y="327" font-size="37" fill="#182b3a" font-weight="700" text-anchor="middle">463</text>
-<rect x="638" y="279" width="292" height="90" fill="none" stroke="#008468" stroke-width="6"/>
-<text x="784" y="355" font-size="20" fill="#182b3a" font-weight="700" text-anchor="middle">Middle</text>
-<rect x="940" y="276" width="298" height="96" fill="rgb(185,205,217)" stroke="none" stroke-width="0"/>
-<text x="1089" y="337" font-size="37" fill="#182b3a" font-weight="700" text-anchor="middle">509</text>
-<rect x="330" y="378" width="298" height="96" fill="rgb(151,178,196)" stroke="none" stroke-width="0"/>
-<text x="479" y="439" font-size="37" fill="#182b3a" font-weight="700" text-anchor="middle">835</text>
-<rect x="635" y="378" width="298" height="96" fill="rgb(142,170,190)" stroke="none" stroke-width="0"/>
-<text x="784" y="439" font-size="37" fill="#182b3a" font-weight="700" text-anchor="middle">926</text>
-<rect x="940" y="378" width="298" height="96" fill="rgb(132,163,184)" stroke="none" stroke-width="0"/>
-<text x="1089" y="429" font-size="37" fill="#182b3a" font-weight="700" text-anchor="middle">1,018</text>
-<rect x="943" y="381" width="292" height="90" fill="none" stroke="#c44e00" stroke-width="6"/>
-<text x="1089" y="457" font-size="20" fill="#182b3a" font-weight="700" text-anchor="middle">High</text>
-<rect x="330" y="480" width="298" height="96" fill="rgb(64,108,140)" stroke="none" stroke-width="0"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="720" y="69" font-size="41" fill="#111111" font-weight="700" text-anchor="middle">What Drives Annual Aviation Disruption?</text>
+<text x="786" y="137" font-size="29" fill="#111111" font-weight="700" text-anchor="middle">Modeled annual affected flight instances</text>
+<text x="786" y="643" font-size="26" fill="#111111" font-weight="700" text-anchor="middle">Annual launches</text>
+<text x="155" y="370" font-size="23" fill="#111111" font-weight="400" text-anchor="middle" transform="rotate(-90 155 370)">Affected flights per launch</text>
+<text x="479" y="605" font-size="28" fill="#111111" font-weight="700" text-anchor="middle">82</text>
+<text x="784" y="605" font-size="28" fill="#111111" font-weight="700" text-anchor="middle">91</text>
+<text x="1089" y="605" font-size="28" fill="#111111" font-weight="700" text-anchor="middle">100</text>
+<text x="310" y="231" font-size="24" fill="#111111" font-weight="400" text-anchor="end">1</text>
+<text x="310" y="333" font-size="24" fill="#111111" font-weight="400" text-anchor="end">5</text>
+<text x="310" y="435" font-size="24" fill="#111111" font-weight="400" text-anchor="end">10</text>
+<text x="310" y="537" font-size="24" fill="#111111" font-weight="400" text-anchor="end">20 (stress)</text>
+<rect x="330" y="174" width="298" height="96" fill="rgb(232,239,245)" stroke="none" stroke-width="0"/>
+<text x="479" y="225" font-size="37" fill="#111111" font-weight="700" text-anchor="middle">83</text>
+<rect x="333" y="177" width="292" height="90" fill="none" stroke="#4c78a8" stroke-width="6"/>
+<text x="479" y="253" font-size="20" fill="#111111" font-weight="700" text-anchor="middle">Low</text>
+<rect x="635" y="174" width="298" height="96" fill="rgb(231,238,245)" stroke="none" stroke-width="0"/>
+<text x="784" y="235" font-size="37" fill="#111111" font-weight="700" text-anchor="middle">93</text>
+<rect x="940" y="174" width="298" height="96" fill="rgb(230,237,244)" stroke="none" stroke-width="0"/>
+<text x="1089" y="235" font-size="37" fill="#111111" font-weight="700" text-anchor="middle">102</text>
+<rect x="330" y="276" width="298" height="96" fill="rgb(201,213,226)" stroke="none" stroke-width="0"/>
+<text x="479" y="337" font-size="37" fill="#111111" font-weight="700" text-anchor="middle">417</text>
+<rect x="635" y="276" width="298" height="96" fill="rgb(197,209,223)" stroke="none" stroke-width="0"/>
+<text x="784" y="327" font-size="37" fill="#111111" font-weight="700" text-anchor="middle">463</text>
+<rect x="638" y="279" width="292" height="90" fill="none" stroke="#f58518" stroke-width="6"/>
+<text x="784" y="355" font-size="20" fill="#111111" font-weight="700" text-anchor="middle">Middle</text>
+<rect x="940" y="276" width="298" height="96" fill="rgb(192,206,220)" stroke="none" stroke-width="0"/>
+<text x="1089" y="337" font-size="37" fill="#111111" font-weight="700" text-anchor="middle">509</text>
+<rect x="330" y="378" width="298" height="96" fill="rgb(162,181,201)" stroke="none" stroke-width="0"/>
+<text x="479" y="439" font-size="37" fill="#111111" font-weight="700" text-anchor="middle">835</text>
+<rect x="635" y="378" width="298" height="96" fill="rgb(153,174,196)" stroke="none" stroke-width="0"/>
+<text x="784" y="439" font-size="37" fill="#111111" font-weight="700" text-anchor="middle">926</text>
+<rect x="940" y="378" width="298" height="96" fill="rgb(145,167,191)" stroke="none" stroke-width="0"/>
+<text x="1089" y="429" font-size="37" fill="#111111" font-weight="700" text-anchor="middle">1,018</text>
+<rect x="943" y="381" width="292" height="90" fill="none" stroke="#e45756" stroke-width="6"/>
+<text x="1089" y="457" font-size="20" fill="#111111" font-weight="700" text-anchor="middle">High</text>
+<rect x="330" y="480" width="298" height="96" fill="rgb(83,116,152)" stroke="none" stroke-width="0"/>
 <text x="479" y="541" font-size="37" fill="#fff" font-weight="700" text-anchor="middle">1,670</text>
-<rect x="635" y="480" width="298" height="96" fill="rgb(45,93,128)" stroke="none" stroke-width="0"/>
+<rect x="635" y="480" width="298" height="96" fill="rgb(66,102,142)" stroke="none" stroke-width="0"/>
 <text x="784" y="541" font-size="37" fill="#fff" font-weight="700" text-anchor="middle">1,853</text>
-<rect x="940" y="480" width="298" height="96" fill="rgb(26,78,116)" stroke="none" stroke-width="0"/>
+<rect x="940" y="480" width="298" height="96" fill="rgb(49,88,131)" stroke="none" stroke-width="0"/>
 <text x="1089" y="541" font-size="37" fill="#fff" font-weight="700" text-anchor="middle">2,036</text>
-<text x="100" y="748" font-size="19" fill="#495b69" font-weight="400" text-anchor="start">Cells show annual modeled affected flight instances. Hypothetical inputs use a 1.018 traffic multiplier.</text>
-<text x="100" y="778" font-size="19" fill="#495b69" font-weight="400" text-anchor="start">Sources: 2025 Vandenberg Falcon Final EIS, Table 2.1-1; FAA FY2026–2046, p. 41; GAO-19-437, p. 37.</text>
+<line x1="325" y1="273" x2="1243" y2="273" stroke="#808080" stroke-width="2" stroke-dasharray="7 5"/>
+<line x1="325" y1="375" x2="1243" y2="375" stroke="#808080" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="720" y="750" font-size="21" fill="#414141" font-weight="400" text-anchor="middle">Hypothetical 2027 cases · Traffic ×1.018</text>
 </g>
 </svg>

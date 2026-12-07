@@ -2,7 +2,7 @@
 
 **Launch activity is growing, but aviation disruption doesn't necessarily have to grow at the same rate.**
 
-The count figures show what our assumptions imply for 2027 at Vandenberg. The launch-growth figure gives FY2024–FY2025 context, and the distance figure shows selected days from a 2015 FAA simulation.
+The count figures show what our assumptions imply for 2027 at Vandenberg. The launch-growth figure compares calendar-year orbital activity through the 2026 year-to-date snapshot with our 2027 Falcon scenarios, and the distance figure shows selected days from a 2015 FAA simulation.
 
 ## Annual count scenarios
 
@@ -36,14 +36,19 @@ The threshold gives CNA a way to ask how much impact per launch would have to fa
 |---|---|
 | [01 Annual scenarios](figures/01_annual_affected_flight_instances.svg) | “These are three planning examples. The middle pair gives about 463 affected instances if we assume five per launch.” |
 | [02 Stress test](figures/02_annual_with_stress_case.svg) | “At the same 100 launches, doubling the assumed impact from 10 to 20 doubles the tally to 2,036.” |
-| [03 Sensitivity heatmap](figures/03_sensitivity_heatmap.svg) | “The outlines track the three cases on the bar chart. Each row lets us compare launch counts at the same per-launch impact.” |
+| [03 Sensitivity heatmap](figures/03_sensitivity_heatmap.svg) | Each cell shows modeled annual affected flight instances. Follow the five-flight row from 417 to 463 to 509 to introduce the break-even comparison. |
 | [04 Break-even slope](figures/04_break_even_18_percent.svg) · [04b Two-bar version](figures/04b_break_even_comparison.svg) | “At 82 launches we start at five affected instances each. At 100, we would need about 4.1 to keep the annual number steady.” Use either version. |
+| [04c Break-even scenarios](figures/04c_break_even_same_disruption.svg) | The two 417 bars show the same annual modeled impact. At 100 launches with the original per-launch rate, the total rises to 509. |
 | [05 Distance benchmarks](figures/05_distance_benchmarks.svg) | “The Pacific-related simulation day gives about 17 km extra per rerouted flight. The study averages across a modeled day that included flights like the ones we were interested in.” |
 | [06 Original versus updated](figures/06_original_vs_updated_counts.svg) | “The launch counts and traffic multiplier stayed the same. The totals changed because we chose different assumptions about impact per launch.” Use as backup. |
-| [07 Worked example](figures/07_worked_middle_case.svg) | “Take 91 launches, multiply by five per launch, and apply the 1.8% traffic adjustment once.” |
-| [08 Launch growth](figures/08_launch_growth_context.svg) | “Vandenberg went from 41 to 61 FAA-licensed launches in one fiscal year, about a 49% increase. That scale of growth is why we wanted to test how annual disruption could change.” |
+| [07 Worked calculation](figures/07_worked_middle_case.svg) | Start with the formula, then show how the low, middle, and high cases give about 83, 463, and 1,018 annual instances. |
+| [08 Launch growth](figures/08_launch_growth_context.svg) | “Vandenberg went from six orbital launches in 2021 to 77 year to date in 2026, including 75 Falcon launches. Our low 2027 planning case is 82 Falcon launches.” Use this to open the Impact Prediction section. |
+| [08b Longer-term paths](figures/08b_launch_growth_paths.svg) | “All three paths start with our 2027 cases. After 2027, two hold steady and one shows what hypothetical expansion could look like. Falcon activity above 100 would require additional authorization.” Use as backup. |
+| [08c Three launch paths](figures/08c_launch_growth_outlook.svg) | Victor-style alternative with labeled 2031 endpoints. The 82 case holds steady, the 91 case rises to the current Falcon limit of 100, and the 100 case rises to a hypothetical 120 that would require additional authorization. |
 
-For a short presentation, start with **01** and use **04 or 04b** to explain the main takeaway. Use **03** if you want to spend more time on what drives the result. Keep **05** separate so the audience can see that its unit is kilometers per rerouted flight.
+For a short presentation, start with **01** and use **04, 04b, or 04c** to explain the main takeaway. Use **03** if you want to spend more time on what drives the result. Keep **05** separate so the audience can see that its unit is kilometers per rerouted flight.
+
+The [figure folder](figures/README.md) also contains Victor-style annual and cumulative supplements with their supporting data and methods.
 
 ## Reproduce or check the figures
 

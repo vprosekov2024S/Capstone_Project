@@ -1,37 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
 <title id="title">Break-even at 100 launches: 18% lower impact</title>
-<desc id="desc">From 5.00 at 82 launches to 4.10 at 100, holding annual modeled impact constant.</desc>
+<desc id="desc">From 5.00 at 82 launches to 4.10 at 100, holding annual modeled impact constant. Illustrative reference: 5 affected instances per launch at 82 launches (about 417 per year, traffic ×1.018). With traffic held fixed, 82 ÷ 100 gives 82% of the reference rate. The reduction is a mathematical threshold.</desc>
 <rect width="1440" height="810" fill="#fff"/>
 <defs><pattern id="stress" patternUnits="userSpaceOnUse" width="13" height="13" patternTransform="rotate(35)"><rect width="13" height="13" fill="#eee9f5"/><path d="M 2 0 V 13" stroke="#674596" stroke-width="3"/></pattern></defs>
-<g font-family="Segoe UI, Arial, sans-serif">
-<text x="720" y="69" font-size="41" fill="#182b3a" font-weight="700" text-anchor="middle">Break-even at 100 launches: 18% lower impact</text>
-<line x1="154" y1="590" x2="1336" y2="590" stroke="#6e7d89" stroke-width="2"/>
-<text x="137" y="598" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">3.5</text>
-<line x1="154" y1="475" x2="1336" y2="475" stroke="#dfe6eb" stroke-width="2"/>
-<text x="137" y="483" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">4</text>
-<line x1="154" y1="360" x2="1336" y2="360" stroke="#dfe6eb" stroke-width="2"/>
-<text x="137" y="368" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">4.5</text>
-<line x1="154" y1="245" x2="1336" y2="245" stroke="#dfe6eb" stroke-width="2"/>
-<text x="137" y="253" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">5</text>
-<line x1="154" y1="130" x2="1336" y2="130" stroke="#dfe6eb" stroke-width="2"/>
-<text x="137" y="138" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">5.5</text>
-<line x1="154" y1="130" x2="154" y2="590" stroke="#6e7d89" stroke-width="2"/>
-<text x="53" y="360" font-size="26" fill="#182b3a" font-weight="400" text-anchor="middle" transform="rotate(-90 53 360)">Affected instances per launch</text>
-<line x1="260" y1="245" x2="1220" y2="245" stroke="#788a98" stroke-width="2" stroke-dasharray="8 8"/>
-<line x1="260" y1="245" x2="740" y2="358.7362637362637" stroke="#0072b2" stroke-width="5"/>
-<line x1="740" y1="358.7362637362637" x2="1220" y2="452.0000000000001" stroke="#0072b2" stroke-width="5"/>
-<circle cx="260" cy="245" r="9" fill="#0072b2" stroke="#fff" stroke-width="2"/>
-<text x="260" y="225" font-size="33" fill="#0072b2" font-weight="700" text-anchor="middle">5.00</text>
-<text x="260" y="630" font-size="26" fill="#182b3a" font-weight="700" text-anchor="middle">82</text>
-<text x="260" y="661" font-size="21" fill="#495b69" font-weight="400" text-anchor="middle">Reference</text>
-<circle cx="740" cy="358.7362637362637" r="9" fill="#0072b2" stroke="#fff" stroke-width="2"/>
-<text x="740" y="338.7362637362637" font-size="33" fill="#0072b2" font-weight="700" text-anchor="middle">4.51</text>
-<text x="740" y="630" font-size="26" fill="#182b3a" font-weight="700" text-anchor="middle">91</text>
-<circle cx="1220" cy="452.0000000000001" r="9" fill="#0072b2" stroke="#fff" stroke-width="2"/>
-<text x="1220" y="432.0000000000001" font-size="33" fill="#0072b2" font-weight="700" text-anchor="middle">4.10</text>
-<text x="1220" y="630" font-size="26" fill="#182b3a" font-weight="700" text-anchor="middle">100</text>
-<text x="745" y="690" font-size="26" fill="#182b3a" font-weight="400" text-anchor="middle">Falcon launches in 2027</text>
-<text x="100" y="748" font-size="19" fill="#495b69" font-weight="400" text-anchor="start">Illustrative reference: 5 affected instances per launch at 82 launches (about 417 per year, traffic ×1.018).</text>
-<text x="100" y="778" font-size="19" fill="#495b69" font-weight="400" text-anchor="start">With traffic held fixed, 82 ÷ 100 gives 82% of the reference rate. The reduction is a mathematical threshold.</text>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="720" y="69" font-size="41" fill="#111111" font-weight="700" text-anchor="middle">Break-even at 100 launches: 18% lower impact</text>
+<line x1="154" y1="590" x2="1336" y2="590" stroke="#222222" stroke-width="2"/>
+<text x="137" y="598" font-size="24" fill="#414141" font-weight="400" text-anchor="end">3.5</text>
+<line x1="154" y1="475" x2="1336" y2="475" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="483" font-size="24" fill="#414141" font-weight="400" text-anchor="end">4</text>
+<line x1="154" y1="360" x2="1336" y2="360" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="368" font-size="24" fill="#414141" font-weight="400" text-anchor="end">4.5</text>
+<line x1="154" y1="245" x2="1336" y2="245" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="253" font-size="24" fill="#414141" font-weight="400" text-anchor="end">5</text>
+<line x1="154" y1="130" x2="1336" y2="130" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="138" font-size="24" fill="#414141" font-weight="400" text-anchor="end">5.5</text>
+<rect x="154" y="130" width="1182" height="460" fill="none" stroke="#222222" stroke-width="2"/>
+<text x="53" y="360" font-size="26" fill="#111111" font-weight="400" text-anchor="middle" transform="rotate(-90 53 360)">Affected instances per launch</text>
+<line x1="260" y1="245" x2="1220" y2="245" stroke="#808080" stroke-width="2" stroke-dasharray="8 8"/>
+<line x1="260" y1="245" x2="740" y2="358.7362637362637" stroke="#4c78a8" stroke-width="5"/>
+<line x1="740" y1="358.7362637362637" x2="1220" y2="452.0000000000001" stroke="#4c78a8" stroke-width="5"/>
+<circle cx="260" cy="245" r="9" fill="#4c78a8" stroke="#fff" stroke-width="2"/>
+<text x="260" y="225" font-size="33" fill="#4c78a8" font-weight="700" text-anchor="middle">5.00</text>
+<text x="260" y="630" font-size="26" fill="#111111" font-weight="700" text-anchor="middle">82</text>
+<text x="260" y="661" font-size="21" fill="#414141" font-weight="400" text-anchor="middle">Reference</text>
+<circle cx="740" cy="358.7362637362637" r="9" fill="#4c78a8" stroke="#fff" stroke-width="2"/>
+<text x="740" y="338.7362637362637" font-size="33" fill="#4c78a8" font-weight="700" text-anchor="middle">4.51</text>
+<text x="740" y="630" font-size="26" fill="#111111" font-weight="700" text-anchor="middle">91</text>
+<circle cx="1220" cy="452.0000000000001" r="9" fill="#4c78a8" stroke="#fff" stroke-width="2"/>
+<text x="1220" y="432.0000000000001" font-size="33" fill="#4c78a8" font-weight="700" text-anchor="middle">4.10</text>
+<text x="1220" y="630" font-size="26" fill="#111111" font-weight="700" text-anchor="middle">100</text>
+<text x="745" y="690" font-size="26" fill="#111111" font-weight="400" text-anchor="middle">Falcon launches in 2027</text>
+<text x="720" y="750" font-size="21" fill="#414141" font-weight="400" text-anchor="middle">Illustrative reference: 5 affected instances per launch at 82 launches (about 417 per year, traffic ×1.018).</text>
+<text x="720" y="779" font-size="21" fill="#414141" font-weight="400" text-anchor="middle">With traffic held fixed, 82 ÷ 100 gives 82% of the reference rate. The reduction is a mathematical threshold.</text>
 </g>
 </svg>

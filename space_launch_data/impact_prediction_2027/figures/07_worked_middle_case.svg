@@ -1,22 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
-<title id="title">The 2027 middle scenario</title>
-<desc id="desc">91 Falcon launches times 5 assumed affected instances per launch times 1.018 equals about 463 modeled affected flight instances per year.</desc>
+<title id="title">How We Estimate Annual Aviation Impacts</title>
+<desc id="desc">Three hypothetical 2027 cases use the same traffic multiplier. Annual affected flight instances equal annual launches times affected flights per launch times the traffic multiplier. Hypothetical 2027 scenarios Sources: 2025 Vandenberg Falcon Final EIS, Table 2.1-1; FAA FY2026–2046, p. 41; GAO-19-437, p. 37.</desc>
 <rect width="1440" height="810" fill="#fff"/>
 <defs><pattern id="stress" patternUnits="userSpaceOnUse" width="13" height="13" patternTransform="rotate(35)"><rect width="13" height="13" fill="#eee9f5"/><path d="M 2 0 V 13" stroke="#674596" stroke-width="3"/></pattern></defs>
-<g font-family="Segoe UI, Arial, sans-serif">
-<text x="720" y="69" font-size="41" fill="#182b3a" font-weight="700" text-anchor="middle">The 2027 middle scenario</text>
-<text x="190" y="392" font-size="66" fill="#182b3a" font-weight="700" text-anchor="middle">91</text>
-<text x="190" y="448" font-size="24" fill="#495b69" font-weight="400" text-anchor="middle">Falcon launches</text>
-<text x="510" y="392" font-size="66" fill="#182b3a" font-weight="700" text-anchor="middle">5</text>
-<text x="510" y="448" font-size="24" fill="#495b69" font-weight="400" text-anchor="middle">Assumed per launch</text>
-<text x="830" y="392" font-size="66" fill="#182b3a" font-weight="700" text-anchor="middle">1.018</text>
-<text x="830" y="448" font-size="24" fill="#495b69" font-weight="400" text-anchor="middle">Traffic multiplier</text>
-<text x="1175" y="392" font-size="66" fill="#0072b2" font-weight="700" text-anchor="middle">463</text>
-<text x="1175" y="448" font-size="24" fill="#495b69" font-weight="400" text-anchor="middle">Modeled instances per year</text>
-<text x="350" y="392" font-size="45" fill="#182b3a" font-weight="400" text-anchor="middle">×</text>
-<text x="670" y="392" font-size="45" fill="#182b3a" font-weight="400" text-anchor="middle">×</text>
-<text x="995" y="392" font-size="45" fill="#182b3a" font-weight="400" text-anchor="middle">≈</text>
-<text x="100" y="748" font-size="19" fill="#495b69" font-weight="400" text-anchor="start">Hypothetical Vandenberg example.</text>
-<text x="100" y="778" font-size="19" fill="#495b69" font-weight="400" text-anchor="start">Sources: 2025 Vandenberg Falcon Final EIS, Table 2.1-1; FAA FY2026–2046, p. 41; GAO-19-437, p. 37.</text>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="720" y="69" font-size="41" fill="#111111" font-weight="700" text-anchor="middle">How We Estimate Annual Aviation Impacts</text>
+<text x="720" y="151" font-size="36" fill="#111111" font-weight="700" text-anchor="middle">Annual affected flight instances =</text>
+<text x="720" y="202" font-size="31" fill="#111111" font-weight="400" text-anchor="middle">Annual launches × affected flights per launch × traffic multiplier</text>
+<line x1="220" y1="261" x2="1220" y2="261" stroke="#222222" stroke-width="2"/>
+<text x="252" y="357" font-size="35" fill="#4c78a8" font-weight="700" text-anchor="start">Low</text>
+<text x="833" y="357" font-size="48" fill="#111111" font-weight="400" text-anchor="end">82 × 1 × 1.018 ≈</text>
+<text x="1017" y="357" font-size="50" fill="#4c78a8" font-weight="700" text-anchor="middle">83</text>
+<line x1="220" y1="395" x2="1220" y2="395" stroke="#cfcfcf" stroke-width="2"/>
+<text x="252" y="469" font-size="35" fill="#f58518" font-weight="700" text-anchor="start">Middle</text>
+<text x="833" y="469" font-size="48" fill="#111111" font-weight="400" text-anchor="end">91 × 5 × 1.018 ≈</text>
+<text x="1017" y="469" font-size="50" fill="#f58518" font-weight="700" text-anchor="middle">463</text>
+<line x1="220" y1="507" x2="1220" y2="507" stroke="#cfcfcf" stroke-width="2"/>
+<text x="252" y="581" font-size="35" fill="#e45756" font-weight="700" text-anchor="start">High</text>
+<text x="833" y="581" font-size="48" fill="#111111" font-weight="400" text-anchor="end">100 × 10 × 1.018 ≈</text>
+<text x="1017" y="581" font-size="50" fill="#e45756" font-weight="700" text-anchor="middle">1,018</text>
+<line x1="220" y1="619" x2="1220" y2="619" stroke="#cfcfcf" stroke-width="2"/>
+<text x="720" y="750" font-size="21" fill="#414141" font-weight="400" text-anchor="middle">Hypothetical 2027 scenarios</text>
 </g>
 </svg>

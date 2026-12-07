@@ -27,4 +27,22 @@ Day 2 gives us the most relevant example because several flights from Hawaii, Au
 - **Dynamic windows.** The FAA chapter of the *Aeronautics and Space Report of the President: Fiscal Year 2025 Activities* (released 2026) describes using SpaceX operational data for dynamic launch and reentry windows at Vandenberg, Kennedy, and Cape Canaveral. Shorter closures can leave fewer flights in the affected time window. The report describes the operational change. A local estimate of how much it reduces affected flights would require measured Vandenberg data. [Printed p. 83, PDF p. 88](https://www.nasa.gov/wp-content/uploads/2026/06/fy-2025-presidents-report-tagged.pdf#page=88)
 - **Local evidence.** The Vandenberg Final EIS describes reroutes in the air and rare reported departure delays. The team’s notice archive records scheduled restriction areas and time windows. To measure effects on LAX–Hawaii, we would need actual activation and reopening times for each restricted area, comparable flight tracks, and checks for differences in weather, traffic, and other restrictions. Those are the gaps behind the use of scenarios. [October 2025 Vandenberg Falcon Final EIS, §3.3.2.1.4, printed p. 3-13, PDF p. 64](https://www.vsfbfalconlauncheis.com/Portals/falconprogrameis/PublicDocuments/FEIS%20Documents/VSFBFalcon100LaunchFinalEIS20251014.pdf#page=64)
 
+### Figure 08 launch counts
+
+| Period | Launches plotted | Source and definition |
+|---|---:|---|
+| 2021–2025 | 6, 16, 30, 47, 66 | Flight Atlas, *Vandenberg Launch Schedule and History*, annual orbital launch table. Counts cover Vandenberg orbital launches across operators. Victor’s draft used 64 for 2025. The orbital site series gives 66, including two non-Falcon launches. |
+| 2026 through December 5 | 77 | Same Flight Atlas site series, 2026 snapshot, with 75 Falcon launches from SLC-4E and two launches from other pads. Victor’s draft also counted 77 before annualizing it to 84. We show the observed cutoff tally. |
+| 2027 low, middle, high | 82, 91, 100 | October 2025 Falcon Final EIS, Table 2.1-1, printed p. 2-5, PDF p. 33. We carry forward the 82-launch 2026 planning example, use the official 100-launch 2027 example, and take their midpoint, 91. These cases cover Falcon launches. |
+
+The calendar-year orbital series has a different scope from the FAA-licensed fiscal-year comparison above. Solid bars show the recorded history. Outlined bars identify the 2027 planning cases on the same scale. The figure gives CNA the local growth story and puts the year-to-date Falcon tally of 75 alongside the low planning case of 82.
+
+[Flight Atlas annual and 2026 site records](https://www.flightatlas.org/trackers/vandenberg) · [Falcon Final EIS, Table 2.1-1](https://www.vsfbfalconlauncheis.com/Portals/falconprogrameis/PublicDocuments/FEIS%20Documents/VSFBFalcon100LaunchFinalEIS20251014.pdf#page=33)
+
+### Figure 08b longer-term illustration
+
+The 2027 starting points are 82, 91, and 100 Falcon launches. After 2027, the first two paths hold at 82 and 91. The dashed path adds five launches each year, reaching 120 in 2031. We chose these paths to illustrate steady activity and potential expansion. We found no published, year-by-year Vandenberg Falcon forecast supporting those paths.
+
+The Space Force’s April 2026 *Objective Force Design* discusses capacity for hundreds of launches at Cape Canaveral and Vandenberg in its 2030–2035 planning horizon. That is a shared range-capacity goal across operators. The Department of the Air Force’s October 2025 Falcon Record of Decision authorizes up to 100 Falcon launches annually across SLC-4 and SLC-6. The dashed Falcon expansion would require additional authorization. [Space Force Objective Force Design, PDF p. 61](https://www.spaceforce.mil/Portals/2/Documents/SAF_2026/OFD_2040_Baseline_Final_v2.3A.pdf#page=61) · [Falcon Record of Decision, Decision Synopsis, p. 1](https://vsfbfalconlauncheis.com/Portals/falconprogrameis/PublicDocuments/FEIS%20Documents/VSFB100LaunchEISRODSIGNED20251010.pdf#page=1)
+
 [Assumptions](IMPACT_PREDICTION_ASSUMPTIONS.md) · [Results and figure guide](IMPACT_PREDICTION_RESULTS_2027.md)

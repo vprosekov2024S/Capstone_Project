@@ -1,41 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
 <title id="title">2027 scenarios with a stress test</title>
-<desc id="desc">Low: 83 modeled affected flight instances. Middle: 463 modeled affected flight instances. High: 1,018 modeled affected flight instances. Stress: 2,036 modeled affected flight instances</desc>
+<desc id="desc">Low: 83 modeled affected flight instances. Middle: 463 modeled affected flight instances. High: 1,018 modeled affected flight instances. Stress: 2,036 modeled affected flight instances Hypothetical impacts at Vandenberg. Traffic ×1.018. Sources: 2025 Vandenberg Falcon Final EIS, Table 2.1-1; FAA FY2026–2046, p. 41; GAO-19-437, p. 37.</desc>
 <rect width="1440" height="810" fill="#fff"/>
 <defs><pattern id="stress" patternUnits="userSpaceOnUse" width="13" height="13" patternTransform="rotate(35)"><rect width="13" height="13" fill="#eee9f5"/><path d="M 2 0 V 13" stroke="#674596" stroke-width="3"/></pattern></defs>
-<g font-family="Segoe UI, Arial, sans-serif">
-<text x="720" y="69" font-size="41" fill="#182b3a" font-weight="700" text-anchor="middle">2027 scenarios with a stress test</text>
-<line x1="154" y1="590" x2="1336" y2="590" stroke="#6e7d89" stroke-width="2"/>
-<text x="137" y="598" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">0</text>
-<line x1="154" y1="498" x2="1336" y2="498" stroke="#dfe6eb" stroke-width="2"/>
-<text x="137" y="506" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">500</text>
-<line x1="154" y1="406" x2="1336" y2="406" stroke="#dfe6eb" stroke-width="2"/>
-<text x="137" y="414" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">1,000</text>
-<line x1="154" y1="314" x2="1336" y2="314" stroke="#dfe6eb" stroke-width="2"/>
-<text x="137" y="322" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">1,500</text>
-<line x1="154" y1="222" x2="1336" y2="222" stroke="#dfe6eb" stroke-width="2"/>
-<text x="137" y="230" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">2,000</text>
-<line x1="154" y1="130" x2="1336" y2="130" stroke="#dfe6eb" stroke-width="2"/>
-<text x="137" y="138" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">2,500</text>
-<line x1="154" y1="130" x2="154" y2="590" stroke="#6e7d89" stroke-width="2"/>
-<text x="53" y="360" font-size="26" fill="#182b3a" font-weight="400" text-anchor="middle" transform="rotate(-90 53 360)">Modeled affected flight instances per year</text>
-<rect x="229.25" y="574.640416" width="145" height="15.35958400000004" fill="#0072b2" stroke="none" stroke-width="0"/>
-<text x="301.75" y="559.640416" font-size="32" fill="#182b3a" font-weight="700" text-anchor="middle">83</text>
-<text x="301.75" y="629" font-size="27" fill="#182b3a" font-weight="700" text-anchor="middle">Low</text>
-<text x="301.75" y="660" font-size="21" fill="#495b69" font-weight="400" text-anchor="middle">82 launches × 1 per launch</text>
-<rect x="524.75" y="504.77304000000004" width="145" height="85.22695999999996" fill="#008468" stroke="none" stroke-width="0"/>
-<text x="597.25" y="489.77304000000004" font-size="32" fill="#182b3a" font-weight="700" text-anchor="middle">463</text>
-<text x="597.25" y="629" font-size="27" fill="#182b3a" font-weight="700" text-anchor="middle">Middle</text>
-<text x="597.25" y="660" font-size="21" fill="#495b69" font-weight="400" text-anchor="middle">91 launches × 5 per launch</text>
-<rect x="820.25" y="402.688" width="145" height="187.312" fill="#c44e00" stroke="none" stroke-width="0"/>
-<text x="892.75" y="387.688" font-size="32" fill="#182b3a" font-weight="700" text-anchor="middle">1,018</text>
-<text x="892.75" y="629" font-size="27" fill="#182b3a" font-weight="700" text-anchor="middle">High</text>
-<text x="892.75" y="660" font-size="21" fill="#495b69" font-weight="400" text-anchor="middle">100 launches × 10 per launch</text>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="720" y="69" font-size="41" fill="#111111" font-weight="700" text-anchor="middle">2027 scenarios with a stress test</text>
+<line x1="154" y1="590" x2="1336" y2="590" stroke="#222222" stroke-width="2"/>
+<text x="137" y="598" font-size="24" fill="#414141" font-weight="400" text-anchor="end">0</text>
+<line x1="154" y1="498" x2="1336" y2="498" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="506" font-size="24" fill="#414141" font-weight="400" text-anchor="end">500</text>
+<line x1="154" y1="406" x2="1336" y2="406" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="414" font-size="24" fill="#414141" font-weight="400" text-anchor="end">1,000</text>
+<line x1="154" y1="314" x2="1336" y2="314" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="322" font-size="24" fill="#414141" font-weight="400" text-anchor="end">1,500</text>
+<line x1="154" y1="222" x2="1336" y2="222" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="230" font-size="24" fill="#414141" font-weight="400" text-anchor="end">2,000</text>
+<line x1="154" y1="130" x2="1336" y2="130" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="138" font-size="24" fill="#414141" font-weight="400" text-anchor="end">2,500</text>
+<rect x="154" y="130" width="1182" height="460" fill="none" stroke="#222222" stroke-width="2"/>
+<text x="53" y="360" font-size="26" fill="#111111" font-weight="400" text-anchor="middle" transform="rotate(-90 53 360)">Modeled affected flight instances per year</text>
+<rect x="229.25" y="574.640416" width="145" height="15.35958400000004" fill="#4c78a8" stroke="none" stroke-width="0"/>
+<text x="301.75" y="559.640416" font-size="32" fill="#111111" font-weight="700" text-anchor="middle">83</text>
+<text x="301.75" y="629" font-size="27" fill="#111111" font-weight="700" text-anchor="middle">Low</text>
+<text x="301.75" y="660" font-size="21" fill="#414141" font-weight="400" text-anchor="middle">82 launches × 1 per launch</text>
+<rect x="524.75" y="504.77304000000004" width="145" height="85.22695999999996" fill="#f58518" stroke="none" stroke-width="0"/>
+<text x="597.25" y="489.77304000000004" font-size="32" fill="#111111" font-weight="700" text-anchor="middle">463</text>
+<text x="597.25" y="629" font-size="27" fill="#111111" font-weight="700" text-anchor="middle">Middle</text>
+<text x="597.25" y="660" font-size="21" fill="#414141" font-weight="400" text-anchor="middle">91 launches × 5 per launch</text>
+<rect x="820.25" y="402.688" width="145" height="187.312" fill="#e45756" stroke="none" stroke-width="0"/>
+<text x="892.75" y="387.688" font-size="32" fill="#111111" font-weight="700" text-anchor="middle">1,018</text>
+<text x="892.75" y="629" font-size="27" fill="#111111" font-weight="700" text-anchor="middle">High</text>
+<text x="892.75" y="660" font-size="21" fill="#414141" font-weight="400" text-anchor="middle">100 launches × 10 per launch</text>
 <rect x="1115.75" y="215.37599999999998" width="145" height="374.624" fill="url(#stress)" stroke="#674596" stroke-width="2"/>
-<text x="1188.25" y="200.37599999999998" font-size="32" fill="#182b3a" font-weight="700" text-anchor="middle">2,036</text>
-<text x="1188.25" y="629" font-size="27" fill="#182b3a" font-weight="700" text-anchor="middle">Stress test</text>
-<text x="1188.25" y="660" font-size="21" fill="#495b69" font-weight="400" text-anchor="middle">100 launches × 20 per launch</text>
-<text x="100" y="748" font-size="19" fill="#495b69" font-weight="400" text-anchor="start">Hypothetical impacts at Vandenberg. All cases use a 1.018 traffic multiplier.</text>
-<text x="100" y="778" font-size="19" fill="#495b69" font-weight="400" text-anchor="start">Sources: 2025 Vandenberg Falcon Final EIS, Table 2.1-1; FAA FY2026–2046, p. 41; GAO-19-437, p. 37.</text>
+<text x="1188.25" y="200.37599999999998" font-size="32" fill="#111111" font-weight="700" text-anchor="middle">2,036</text>
+<text x="1188.25" y="629" font-size="27" fill="#111111" font-weight="700" text-anchor="middle">Stress test</text>
+<text x="1188.25" y="660" font-size="21" fill="#414141" font-weight="400" text-anchor="middle">100 launches × 20 per launch</text>
+<text x="720" y="750" font-size="21" fill="#414141" font-weight="400" text-anchor="middle">Hypothetical impacts at Vandenberg. Traffic ×1.018.</text>
 </g>
 </svg>

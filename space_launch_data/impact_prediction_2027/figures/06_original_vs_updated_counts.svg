@@ -1,45 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
 <title id="title">Original and updated 2027 scenarios</title>
-<desc id="desc">Victor's original counts at 4, 14 and 36 affected instances per launch compared with the updated 1, 5 and 10.</desc>
+<desc id="desc">Victor's original counts at 4, 14 and 36 affected instances per launch compared with the updated 1, 5 and 10. Both use the same Vandenberg launch counts and 1.018 traffic multiplier. Per-launch inputs are hypothetical. Sources: Victor’s draft and FAA Florida operational example (2023); updated assumptions informed by GAO-19-437.</desc>
 <rect width="1440" height="810" fill="#fff"/>
 <defs><pattern id="stress" patternUnits="userSpaceOnUse" width="13" height="13" patternTransform="rotate(35)"><rect width="13" height="13" fill="#eee9f5"/><path d="M 2 0 V 13" stroke="#674596" stroke-width="3"/></pattern></defs>
-<g font-family="Segoe UI, Arial, sans-serif">
-<text x="720" y="69" font-size="41" fill="#182b3a" font-weight="700" text-anchor="middle">Original and updated 2027 scenarios</text>
-<line x1="154" y1="590" x2="1336" y2="590" stroke="#6e7d89" stroke-width="2"/>
-<text x="137" y="598" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">0</text>
-<line x1="154" y1="475" x2="1336" y2="475" stroke="#dfe6eb" stroke-width="2"/>
-<text x="137" y="483" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">1,000</text>
-<line x1="154" y1="360" x2="1336" y2="360" stroke="#dfe6eb" stroke-width="2"/>
-<text x="137" y="368" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">2,000</text>
-<line x1="154" y1="245" x2="1336" y2="245" stroke="#dfe6eb" stroke-width="2"/>
-<text x="137" y="253" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">3,000</text>
-<line x1="154" y1="130" x2="1336" y2="130" stroke="#dfe6eb" stroke-width="2"/>
-<text x="137" y="138" font-size="24" fill="#495b69" font-weight="400" text-anchor="end">4,000</text>
-<line x1="154" y1="130" x2="154" y2="590" stroke="#6e7d89" stroke-width="2"/>
-<text x="53" y="360" font-size="26" fill="#182b3a" font-weight="400" text-anchor="middle" transform="rotate(-90 53 360)">Modeled affected flight instances per year</text>
-<rect x="175" y="551.60104" width="164" height="38.39895999999999" fill="#788a98" stroke="none" stroke-width="0"/>
-<text x="257" y="536.60104" font-size="32" fill="#182b3a" font-weight="700" text-anchor="middle">334</text>
-<rect x="363" y="580.40026" width="164" height="9.599739999999997" fill="#0072b2" stroke="none" stroke-width="0"/>
-<text x="445" y="565.40026" font-size="32" fill="#182b3a" font-weight="700" text-anchor="middle">83</text>
-<text x="351" y="629" font-size="27" fill="#182b3a" font-weight="700" text-anchor="middle">82 launches</text>
-<text x="351" y="660" font-size="21" fill="#495b69" font-weight="400" text-anchor="middle">4 → 1 assumed per launch</text>
-<rect x="569" y="440.85282" width="164" height="149.14718" fill="#788a98" stroke="none" stroke-width="0"/>
-<text x="651" y="425.85282" font-size="32" fill="#182b3a" font-weight="700" text-anchor="middle">1,297</text>
-<rect x="757" y="536.73315" width="164" height="53.26684999999998" fill="#0072b2" stroke="none" stroke-width="0"/>
-<text x="839" y="521.73315" font-size="32" fill="#182b3a" font-weight="700" text-anchor="middle">463</text>
-<text x="745" y="629" font-size="27" fill="#182b3a" font-weight="700" text-anchor="middle">91 launches</text>
-<text x="745" y="660" font-size="21" fill="#495b69" font-weight="400" text-anchor="middle">14 → 5 assumed per launch</text>
-<rect x="963" y="168.548" width="164" height="421.452" fill="#788a98" stroke="none" stroke-width="0"/>
-<text x="1045" y="153.548" font-size="32" fill="#182b3a" font-weight="700" text-anchor="middle">3,665</text>
-<rect x="1151" y="472.93" width="164" height="117.07" fill="#0072b2" stroke="none" stroke-width="0"/>
-<text x="1233" y="457.93" font-size="32" fill="#182b3a" font-weight="700" text-anchor="middle">1,018</text>
-<text x="1139" y="629" font-size="27" fill="#182b3a" font-weight="700" text-anchor="middle">100 launches</text>
-<text x="1139" y="660" font-size="21" fill="#495b69" font-weight="400" text-anchor="middle">36 → 10 assumed per launch</text>
-<rect x="505" y="689" width="26" height="19" fill="#788a98" stroke="none" stroke-width="0"/>
-<text x="543" y="706" font-size="22" fill="#182b3a" font-weight="400" text-anchor="start">Original</text>
-<rect x="753" y="689" width="26" height="19" fill="#0072b2" stroke="none" stroke-width="0"/>
-<text x="791" y="706" font-size="22" fill="#182b3a" font-weight="400" text-anchor="start">Updated</text>
-<text x="100" y="748" font-size="19" fill="#495b69" font-weight="400" text-anchor="start">Both use the same Vandenberg launch counts and 1.018 traffic multiplier. Per-launch inputs are hypothetical.</text>
-<text x="100" y="778" font-size="19" fill="#495b69" font-weight="400" text-anchor="start">Sources: Victor’s draft and FAA Florida operational example (2023); updated assumptions informed by GAO-19-437.</text>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="720" y="69" font-size="41" fill="#111111" font-weight="700" text-anchor="middle">Original and updated 2027 scenarios</text>
+<line x1="154" y1="590" x2="1336" y2="590" stroke="#222222" stroke-width="2"/>
+<text x="137" y="598" font-size="24" fill="#414141" font-weight="400" text-anchor="end">0</text>
+<line x1="154" y1="475" x2="1336" y2="475" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="483" font-size="24" fill="#414141" font-weight="400" text-anchor="end">1,000</text>
+<line x1="154" y1="360" x2="1336" y2="360" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="368" font-size="24" fill="#414141" font-weight="400" text-anchor="end">2,000</text>
+<line x1="154" y1="245" x2="1336" y2="245" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="253" font-size="24" fill="#414141" font-weight="400" text-anchor="end">3,000</text>
+<line x1="154" y1="130" x2="1336" y2="130" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="138" font-size="24" fill="#414141" font-weight="400" text-anchor="end">4,000</text>
+<rect x="154" y="130" width="1182" height="460" fill="none" stroke="#222222" stroke-width="2"/>
+<text x="53" y="360" font-size="26" fill="#111111" font-weight="400" text-anchor="middle" transform="rotate(-90 53 360)">Modeled affected flight instances per year</text>
+<rect x="187" y="551.60104" width="164" height="38.39895999999999" fill="#808080" stroke="none" stroke-width="0"/>
+<text x="269" y="536.60104" font-size="32" fill="#111111" font-weight="700" text-anchor="middle">334</text>
+<rect x="351" y="580.40026" width="164" height="9.599739999999997" fill="#4c78a8" stroke="none" stroke-width="0"/>
+<text x="433" y="565.40026" font-size="32" fill="#111111" font-weight="700" text-anchor="middle">83</text>
+<text x="351" y="629" font-size="27" fill="#111111" font-weight="700" text-anchor="middle">82 launches</text>
+<text x="351" y="660" font-size="21" fill="#414141" font-weight="400" text-anchor="middle">4 → 1 assumed per launch</text>
+<rect x="581" y="440.85282" width="164" height="149.14718" fill="#808080" stroke="none" stroke-width="0"/>
+<text x="663" y="425.85282" font-size="32" fill="#111111" font-weight="700" text-anchor="middle">1,297</text>
+<rect x="745" y="536.73315" width="164" height="53.26684999999998" fill="#4c78a8" stroke="none" stroke-width="0"/>
+<text x="827" y="521.73315" font-size="32" fill="#111111" font-weight="700" text-anchor="middle">463</text>
+<text x="745" y="629" font-size="27" fill="#111111" font-weight="700" text-anchor="middle">91 launches</text>
+<text x="745" y="660" font-size="21" fill="#414141" font-weight="400" text-anchor="middle">14 → 5 assumed per launch</text>
+<rect x="975" y="168.548" width="164" height="421.452" fill="#808080" stroke="none" stroke-width="0"/>
+<text x="1057" y="153.548" font-size="32" fill="#111111" font-weight="700" text-anchor="middle">3,665</text>
+<rect x="1139" y="472.93" width="164" height="117.07" fill="#4c78a8" stroke="none" stroke-width="0"/>
+<text x="1221" y="457.93" font-size="32" fill="#111111" font-weight="700" text-anchor="middle">1,018</text>
+<text x="1139" y="629" font-size="27" fill="#111111" font-weight="700" text-anchor="middle">100 launches</text>
+<text x="1139" y="660" font-size="21" fill="#414141" font-weight="400" text-anchor="middle">36 → 10 assumed per launch</text>
+<rect x="505" y="689" width="26" height="19" fill="#808080" stroke="none" stroke-width="0"/>
+<text x="543" y="706" font-size="22" fill="#111111" font-weight="400" text-anchor="start">Original</text>
+<rect x="753" y="689" width="26" height="19" fill="#4c78a8" stroke="none" stroke-width="0"/>
+<text x="791" y="706" font-size="22" fill="#111111" font-weight="400" text-anchor="start">Updated</text>
+<text x="720" y="750" font-size="21" fill="#414141" font-weight="400" text-anchor="middle">Both use the same Vandenberg launch counts and 1.018 traffic multiplier. Per-launch inputs are hypothetical.</text>
 </g>
 </svg>

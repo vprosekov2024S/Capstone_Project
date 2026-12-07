@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
+<title id="title">Three paths for Vandenberg launch activity</title>
+<desc id="desc">2027 Falcon cases of 82, 91 and 100 lead to illustrative 2031 values of 82, 100 and 120. History covers all operators. The 2026 total is year to date. The paths after 2027 are hypothetical. Falcon launch activity above 100 per year would require additional authorization.</desc>
+<rect width="1440" height="810" fill="#fff"/>
+<defs><pattern id="stress" patternUnits="userSpaceOnUse" width="13" height="13" patternTransform="rotate(35)"><rect width="13" height="13" fill="#eee9f5"/><path d="M 2 0 V 13" stroke="#674596" stroke-width="3"/></pattern></defs>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="720" y="69" font-size="41" fill="#111111" font-weight="700" text-anchor="middle">Three paths for Vandenberg launch activity</text>
+<line x1="154" y1="590" x2="1336" y2="590" stroke="#222222" stroke-width="2"/>
+<text x="137" y="598" font-size="24" fill="#414141" font-weight="400" text-anchor="end">0</text>
+<line x1="154" y1="498" x2="1336" y2="498" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="506" font-size="24" fill="#414141" font-weight="400" text-anchor="end">25</text>
+<line x1="154" y1="406" x2="1336" y2="406" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="414" font-size="24" fill="#414141" font-weight="400" text-anchor="end">50</text>
+<line x1="154" y1="314" x2="1336" y2="314" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="322" font-size="24" fill="#414141" font-weight="400" text-anchor="end">75</text>
+<line x1="154" y1="222" x2="1336" y2="222" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="230" font-size="24" fill="#414141" font-weight="400" text-anchor="end">100</text>
+<line x1="154" y1="130" x2="1336" y2="130" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="138" font-size="24" fill="#414141" font-weight="400" text-anchor="end">125</text>
+<rect x="154" y="130" width="1182" height="460" fill="none" stroke="#222222" stroke-width="2"/>
+<text x="53" y="360" font-size="26" fill="#111111" font-weight="400" text-anchor="middle" transform="rotate(-90 53 360)">Launches</text>
+<rect x="188" y="567.92" width="56" height="22.08000000000004" fill="#808080" stroke="none" stroke-width="0"/>
+<text x="216" y="554.92" font-size="32" fill="#111111" font-weight="700" text-anchor="middle">6</text>
+<rect x="275" y="531.12" width="56" height="58.879999999999995" fill="#808080" stroke="none" stroke-width="0"/>
+<text x="303" y="518.12" font-size="32" fill="#111111" font-weight="700" text-anchor="middle">16</text>
+<rect x="362" y="479.6" width="56" height="110.39999999999998" fill="#808080" stroke="none" stroke-width="0"/>
+<text x="390" y="466.6" font-size="32" fill="#111111" font-weight="700" text-anchor="middle">30</text>
+<rect x="449" y="417.03999999999996" width="56" height="172.96000000000004" fill="#808080" stroke="none" stroke-width="0"/>
+<text x="477" y="404.03999999999996" font-size="32" fill="#111111" font-weight="700" text-anchor="middle">47</text>
+<rect x="536" y="347.12" width="56" height="242.88" fill="#808080" stroke="none" stroke-width="0"/>
+<text x="564" y="334.12" font-size="32" fill="#111111" font-weight="700" text-anchor="middle">66</text>
+<rect x="623" y="306.64" width="56" height="283.36" fill="#4c78a8" stroke="none" stroke-width="0"/>
+<text x="651" y="293.64" font-size="32" fill="#111111" font-weight="700" text-anchor="middle">77</text>
+<line x1="738" y1="288.24" x2="1086" y2="288.24" stroke="#4c78a8" stroke-width="7"/>
+<rect x="734" y="284.24" width="8" height="8" fill="#4c78a8" stroke="none" stroke-width="0"/>
+<text x="724" y="297.24" font-size="27" fill="#4c78a8" font-weight="700" text-anchor="end">82</text>
+<text x="1102" y="298.24" font-size="29" fill="#4c78a8" font-weight="700" text-anchor="start">82 · Steady</text>
+<line x1="738" y1="255.12" x2="1086" y2="222" stroke="#f58518" stroke-width="7"/>
+<rect x="734" y="251.12" width="8" height="8" fill="#f58518" stroke="none" stroke-width="0"/>
+<text x="724" y="264.12" font-size="27" fill="#f58518" font-weight="700" text-anchor="end">91</text>
+<text x="1102" y="232" font-size="29" fill="#f58518" font-weight="700" text-anchor="start">100 · Limit</text>
+<line x1="738" y1="222" x2="1086" y2="148.39999999999998" stroke="#e45756" stroke-width="7" stroke-dasharray="12 8"/>
+<rect x="734" y="218" width="8" height="8" fill="#e45756" stroke="none" stroke-width="0"/>
+<text x="724" y="231" font-size="27" fill="#e45756" font-weight="700" text-anchor="end">100</text>
+<text x="1102" y="158.39999999999998" font-size="29" fill="#e45756" font-weight="700" text-anchor="start">120 · Expansion</text>
+<text x="216" y="632" font-size="23" fill="#111111" font-weight="400" text-anchor="middle">2021</text>
+<text x="303" y="632" font-size="23" fill="#111111" font-weight="400" text-anchor="middle">2022</text>
+<text x="390" y="632" font-size="23" fill="#111111" font-weight="400" text-anchor="middle">2023</text>
+<text x="477" y="632" font-size="23" fill="#111111" font-weight="400" text-anchor="middle">2024</text>
+<text x="564" y="632" font-size="23" fill="#111111" font-weight="400" text-anchor="middle">2025</text>
+<text x="651" y="632" font-size="23" fill="#111111" font-weight="400" text-anchor="middle">2026</text>
+<text x="738" y="632" font-size="23" fill="#111111" font-weight="400" text-anchor="middle">2027</text>
+<text x="912" y="632" font-size="23" fill="#111111" font-weight="400" text-anchor="middle">2029</text>
+<text x="1086" y="632" font-size="23" fill="#111111" font-weight="400" text-anchor="middle">2031</text>
+<text x="451" y="682" font-size="24" fill="#111111" font-weight="700" text-anchor="middle">Recorded orbital launches</text>
+<text x="967" y="682" font-size="24" fill="#111111" font-weight="700" text-anchor="middle">Illustrative Falcon paths</text>
+<text x="720" y="750" font-size="21" fill="#414141" font-weight="400" text-anchor="middle">History covers all operators. The 2026 total is year to date. The paths after 2027 are hypothetical.</text>
+<text x="720" y="779" font-size="21" fill="#414141" font-weight="400" text-anchor="middle">Falcon launch activity above 100 per year would require additional authorization.</text>
+</g>
+</svg>

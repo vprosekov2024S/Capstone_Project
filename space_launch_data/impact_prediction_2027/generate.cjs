@@ -5,16 +5,16 @@ const path = require("node:path");
 const sharp = require("sharp");
 
 const source = path.join(__dirname, "csv", "impact_prediction_assumptions.csv");
-const ink = "#182b3a";
-const muted = "#495b69";
-const gridline = "#dfe6eb";
-const axis = "#6e7d89";
-const blue = "#0072b2";
-const green = "#008468";
-const orange = "#c44e00";
+const ink = "#111111";
+const muted = "#414141";
+const gridline = "#cfcfcf";
+const axis = "#222222";
+const blue = "#4c78a8";
+const green = "#e45756";
+const orange = "#f58518";
 const purple = "#674596";
-const gray = "#788a98";
-const scenarioColors = [blue, green, orange, purple];
+const gray = "#808080";
+const scenarioColors = [blue, orange, green, purple];
 const countSources = "Sources: 2025 Vandenberg Falcon Final EIS, Table 2.1-1; FAA FY2026–2046, p. 41; GAO-19-437, p. 37.";
 const display = value => Math.round(value).toLocaleString("en-US");
 const escapeXml = value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -34,15 +34,16 @@ function line(x1, y1, x2, y2, color = gridline, width = 2, dash = "") {
 }
 
 function frame(title, description, marks, notes) {
+  const visibleNotes = notes.filter(note => !/^(Source|Sources):/.test(note));
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
 <title id="title">${escapeXml(title)}</title>
-<desc id="desc">${escapeXml(description)}</desc>
+<desc id="desc">${escapeXml([description, ...notes].join(" "))}</desc>
 <rect width="1440" height="810" fill="#fff"/>
 <defs><pattern id="stress" patternUnits="userSpaceOnUse" width="13" height="13" patternTransform="rotate(35)"><rect width="13" height="13" fill="#eee9f5"/><path d="M 2 0 V 13" stroke="${purple}" stroke-width="3"/></pattern></defs>
-<g font-family="Segoe UI, Arial, sans-serif">
+<g font-family="DejaVu Sans, Arial, sans-serif">
 ${text(720, 69, title, 41, { bold: true, anchor: "middle" })}
 ${marks.join("\n")}
-${notes.map((note, i) => text(100, 748 + i * 30, note, 19, { color: muted })).join("\n")}
+${visibleNotes.map((note, i) => text(720, 750 + i * 29, note, 21, { color: muted, anchor: "middle" })).join("\n")}
 </g>
 </svg>
 `;
@@ -59,10 +60,10 @@ function yAxis(label, ticks) {
   const y = value => bottom - (value - min) * (bottom - top) / (max - min);
   const marks = [
     ...ticks.flatMap(tick => [
-      line(left, y(tick), right, y(tick), tick === min ? axis : gridline),
+      line(left, y(tick), right, y(tick), tick === min ? axis : gridline, tick === min ? 2 : 1, tick === min ? "" : "6 4"),
       text(left - 17, y(tick) + 8, tick.toLocaleString("en-US"), 24, { color: muted, anchor: "end" }),
     ]),
-    line(left, top, left, bottom, axis),
+    rect(left, top, right - left, bottom - top, "none", axis, 2),
     text(53, (top + bottom) / 2, label, 26, { anchor: "middle", rotate: -90 }),
   ];
   return { y, marks };
@@ -75,7 +76,7 @@ function barPlot({ title, description, notes, groups, ticks, axisLabel, legend =
   groups.forEach(({ label, detail, bars }, i) => {
     const center = left + spacing * (i + 0.5);
     bars.forEach(({ value, color, hatched }, j) => {
-      const x = center + (j - (bars.length - 1) / 2) * (barWidth + 24);
+      const x = center + (j - (bars.length - 1) / 2) * barWidth;
       marks.push(
         rect(x - barWidth / 2, y(value), barWidth, bottom - y(value), hatched ? "url(#stress)" : color,
           hatched ? color : "none", hatched ? 2 : 0),
@@ -102,7 +103,7 @@ function annualFigure(rows, stress, traffic) {
       detail: `${launches} launches × ${rate} per launch`,
       bars: [{ value: annual, color, hatched: name === "Stress" }],
     })),
-    notes: [`Hypothetical impacts at Vandenberg. All cases use a ${traffic} traffic multiplier.`, countSources],
+    notes: [`Hypothetical impacts at Vandenberg. Traffic ×${traffic}.`, countSources],
   });
 }
 
@@ -111,16 +112,17 @@ function heatmap(grid, launches, rates, paired, traffic) {
   const xAt = i => 330 + i * 305;
   const yAt = i => 174 + i * 102;
   const marks = [
-    text(786, 643, "Falcon launches in 2027", 26, { bold: true, anchor: "middle" }),
-    text(155, 370, "Assumed affected instances per launch", 23, { anchor: "middle", rotate: -90 }),
+    text(786, 137, "Modeled annual affected flight instances", 29, { bold: true, anchor: "middle" }),
+    text(786, 643, "Annual launches", 26, { bold: true, anchor: "middle" }),
+    text(155, 370, "Affected flights per launch", 23, { anchor: "middle", rotate: -90 }),
     ...launches.map((count, i) => text(xAt(i) + 149, 605, count, 28, { bold: true, anchor: "middle" })),
     ...rates.map((rate, i) => text(310, yAt(i) + 57, rate === 20 ? "20 (stress)" : rate, 24, { anchor: "end" })),
     ...grid.flatMap(({ launches: count, rate, annual }) => {
       const x = xAt(launches.indexOf(count));
       const y = yAt(rates.indexOf(rate));
       const share = annual / max;
-      const pale = [238, 247, 251];
-      const dark = [26, 78, 116];
+      const pale = [240, 245, 250];
+      const dark = [49, 88, 131];
       const rgb = pale.map((start, i) => Math.round(start + (dark[i] - start) * share));
       const match = paired.find(row => row.launches === count && row.rate === rate && row.name !== "Stress");
       const labelColor = share > 0.65 ? "#fff" : ink;
@@ -134,10 +136,12 @@ function heatmap(grid, launches, rates, paired, traffic) {
       }
       return cell;
     }),
+    line(325, yAt(1) - 3, 1243, yAt(1) - 3, gray, 2, "7 5"),
+    line(325, yAt(1) + 99, 1243, yAt(1) + 99, gray, 2, "7 5"),
   ];
-  return frame("2027 sensitivity by launch count and impact",
+  return frame("What Drives Annual Aviation Disruption?",
     "All twelve hypothetical combinations. Outlined cells label the low, middle and high paired scenarios.",
-    marks, [`Cells show annual modeled affected flight instances. Hypothetical inputs use a ${traffic} traffic multiplier.`, countSources]);
+    marks, [`Hypothetical 2027 cases · Traffic ×${traffic}`, countSources]);
 }
 
 function breakEvenFigure(rows, baseline, traffic, compare) {
@@ -240,8 +244,6 @@ async function main() {
   assert.deepEqual(distance.map(row => row.km), [6.46348, 17.39028, 34.55832]);
   assert.deepEqual(context.map(row => [row.west, row.cape + row.kennedy]), [[41, 78], [61, 102]]);
 
-  const growthPercent = 100 * (context[1].west - context[0].west) / context[0].west;
-  assert.equal(Math.round(growthPercent), 49);
 
   const figures = {
     "01_annual_affected_flight_instances": annualFigure(paired.slice(0, 3), false, traffic),
@@ -249,6 +251,29 @@ async function main() {
     "03_sensitivity_heatmap": heatmap(grid, launches, rates, paired, traffic),
     "04_break_even_18_percent": breakEvenFigure(breakEven, baseline, traffic, false),
     "04b_break_even_comparison": breakEvenFigure(breakEven, baseline, traffic, true),
+    "04c_break_even_same_disruption": (() => {
+      const first = breakEven[0];
+      const last = breakEven.at(-1);
+      const { y, marks } = yAxis("Affected flight instances per year", [0, 100, 200, 300, 400, 500, 600]);
+      const centers = [351, 745, 1139];
+      marks.push(text(720, 113, last.reduction + "% fewer affected flights per launch would offset the increase from 82 to 100 launches.", 25, { bold: true, anchor: "middle" }));
+      const values = [baseline, annual(last.launches, first.rate), baseline];
+      const labels = [["82 launches", "5 affected flights / launch"], ["100 launches", "5 affected flights / launch"],
+        ["100 launches", "4.1 affected flights / launch"]];
+      marks.push(line(left, y(baseline), right, y(baseline), blue, 2, "6 7"));
+      values.forEach((value, i) => {
+        const x = centers[i];
+        marks.push(rect(x - 101, y(value), 202, bottom - y(value), [blue, orange, blue][i]),
+          text(x, y(value) - 12, display(value), 43, { bold: true, anchor: "middle" }),
+          text(x, 632, labels[i][0], 29, { bold: true, anchor: "middle" }),
+          text(x, 666, labels[i][1], 25, { anchor: "middle", color: muted }));
+      });
+      marks.push(text(720, 725, "Hypothetical 2027 comparison · Same traffic assumption", 23, { anchor: "middle", color: muted }));
+      return frame("More Launches, Same Annual Disruption?",
+        "Three hypothetical launch cases give 417, 509 and 417 modeled affected flight instances. The same 1.018 traffic multiplier applies to all cases.",
+        marks, []);
+    })(),
+
     "05_distance_benchmarks": barPlot({
       title: "Extra distance per rerouted flight",
       description: "Three averages from the 2015 FAA simulation. Day 2 includes reroutes around Pacific coastal restrictions.",
@@ -277,33 +302,100 @@ async function main() {
       notes: [`Both use the same Vandenberg launch counts and ${traffic} traffic multiplier. Per-launch inputs are hypothetical.`,
         "Sources: Victor’s draft and FAA Florida operational example (2023); updated assumptions informed by GAO-19-437."],
     }),
-    "07_worked_middle_case": frame("The 2027 middle scenario",
-      "91 Falcon launches times 5 assumed affected instances per launch times 1.018 equals about 463 modeled affected flight instances per year.",
+    "07_worked_middle_case": frame("How We Estimate Annual Aviation Impacts",
+      "Three hypothetical 2027 cases use the same traffic multiplier. Annual affected flight instances equal annual launches times affected flights per launch times the traffic multiplier.",
       [
-        ...[
-          [190, paired[1].launches, "Falcon launches"],
-          [510, paired[1].rate, "Assumed per launch"],
-          [830, traffic, "Traffic multiplier"],
-          [1175, display(paired[1].annual), "Modeled instances per year"],
-        ].flatMap(([x, value, caption], i) => [
-          text(x, 392, value, 66, { bold: true, anchor: "middle", color: i === 3 ? blue : ink }),
-          text(x, 448, caption, 24, { anchor: "middle", color: muted }),
-        ]),
-        ...[[350, "×"], [670, "×"], [995, "≈"]].map(([x, sign]) => text(x, 392, sign, 45, { anchor: "middle" })),
-      ], ["Hypothetical Vandenberg example.", countSources]),
-    "08_launch_growth_context": barPlot({
-      title: `Vandenberg licensed launches rose about ${display(growthPercent)}%`,
-      description: "Vandenberg FAA-licensed launches rose from 41 to 61 between FY2024 and FY2025. Cape Canaveral plus Kennedy rose from 78 to 102.",
-      axisLabel: "FAA-licensed launches",
-      ticks: [0, 30, 60, 90, 120],
-      groups: context.map(({ year, west, cape, kennedy }) => ({
-        label: year,
-        bars: [{ value: west, color: blue }, { value: cape + kennedy, color: gray }],
-      })),
-      legend: [{ x: 415, label: "Vandenberg SFB", color: blue }, { x: 725, label: "Cape Canaveral + Kennedy", color: gray }],
-      notes: ["U.S. federal fiscal years. Includes all licensed operators and excludes reentries.",
-        "Source: FAA Commercial Space Forecast FY2025–2045, p. 44, and FY2026–2046, pp. 48–49."],
-    }),
+        text(720, 151, "Annual affected flight instances =", 36, { bold: true, anchor: "middle" }),
+        text(720, 202, "Annual launches × affected flights per launch × traffic multiplier", 31, { anchor: "middle" }),
+        line(220, 261, 1220, 261, axis),
+        ...paired.slice(0, 3).flatMap((row, i) => {
+          const y = 357 + i * 112;
+          return [
+            text(252, y, row.name, 35, { bold: true, color: row.color }),
+            text(833, y, row.launches + " × " + row.rate + " × " + traffic + " ≈", 48, { anchor: "end" }),
+            text(1017, y, display(row.annual), 50, { bold: true, color: row.color, anchor: "middle" }),
+            line(220, y + 38, 1220, y + 38),
+          ];
+        }),
+      ], ["Hypothetical 2027 scenarios", countSources]),
+    ...Object.fromEntries([false, true].map(longer => {
+      const { y, marks } = yAxis("Launches", [0, 25, 50, 75, 100, 125]);
+      const first = 219;
+      const step = longer ? 120 : 130;
+      const start = 955;
+      const end = 1275;
+      [6, 16, 30, 47, 66, 77].forEach((value, i) => {
+        const x = first + i * step;
+        marks.push(
+          rect(x - 34, y(value), 68, bottom - y(value), i === 5 ? blue : gray),
+          text(x, y(value) - 14, value, 30, { bold: true, anchor: "middle" }),
+          text(x, 633, 2021 + i, 25, { anchor: "middle" }),
+        );
+      });
+      launches.forEach((value, i) => {
+        const color = scenarioColors[i];
+        if (longer) {
+          const finish = i === 2 ? value + 4 * 5 : value;
+          marks.push(
+            line(start, y(value), end, y(finish), color, 4, i === 2 ? "9 7" : ""),
+            rect(start - 4, y(value) - 4, 8, 8, color),
+            text(start - 12, y(value) + 7, value, 21, { bold: true, anchor: "end", color }),
+            text(end + 12, y(finish) + 7, finish, 21, { bold: true, color }),
+          );
+        } else {
+          const x = first + (i + 6) * step;
+          marks.push(
+            rect(x - 34, y(value), 68, bottom - y(value), "none", color, 4),
+            text(x, y(value) - 14, value, 30, { bold: true, anchor: "middle" }),
+            text(x, 633, "2027", 25, { anchor: "middle" }),
+            text(x, 660, paired[i].name, 21, { bold: true, anchor: "middle" }),
+          );
+        }
+      });
+      if (longer) marks.push(
+        text(start, 633, "2027", 25, { anchor: "middle" }),
+        text(end, 633, "2031", 25, { anchor: "middle" }),
+        text(1120, 678, "Illustrative paths after 2027", 23, { bold: true, anchor: "middle" }),
+      );
+      const title = longer ? "Vandenberg launches and illustrative paths" : "Vandenberg launch activity keeps climbing";
+      const notes = [
+        "Solid bars: orbital launches, all operators. 2026 is year to date. 2027 scenarios are Falcon only.",
+        longer ? "Dashed path above 100: hypothetical Falcon expansion requiring additional authorization."
+          : "Sources: Flight Atlas annual site records and Falcon Final EIS, Table 2.1-1.",
+      ];
+      return [longer ? "08b_launch_growth_paths" : "08_launch_growth_context",
+        frame(title, notes.join(" "), marks, notes)];
+    })),
+    "08c_launch_growth_outlook": (() => {
+      const { y, marks } = yAxis("Launches", [0, 25, 50, 75, 100, 125]);
+      const xAt = year => 216 + (year - 2021) * 87;
+      const start = xAt(2027);
+      const end = xAt(2031);
+      [6, 16, 30, 47, 66, 77].forEach((value, i) => {
+        const x = xAt(2021 + i);
+        marks.push(rect(x - 28, y(value), 56, bottom - y(value), i === 5 ? blue : gray),
+          text(x, y(value) - 13, value, 32, { bold: true, anchor: "middle" }));
+      });
+      const endpoints = [launches[0], launches[2], launches[2] + 20];
+      const labels = ["82 · Steady", "100 · Limit", "120 · Expansion"];
+      launches.forEach((value, i) => {
+        const color = scenarioColors[i];
+        const finish = endpoints[i];
+        marks.push(line(start, y(value), end, y(finish), color, 7, i === 2 ? "12 8" : ""),
+          rect(start - 4, y(value) - 4, 8, 8, color),
+          text(start - 14, y(value) + 9, value, 27, { bold: true, color, anchor: "end" }),
+          text(end + 16, y(finish) + 10, labels[i], 29, { bold: true, color }));
+      });
+      [2021, 2022, 2023, 2024, 2025, 2026, 2027, 2029, 2031].forEach(year =>
+        marks.push(text(xAt(year), 632, year, 23, { anchor: "middle" })));
+      marks.push(text(451, 682, "Recorded orbital launches", 24, { bold: true, anchor: "middle" }),
+        text(967, 682, "Illustrative Falcon paths", 24, { bold: true, anchor: "middle" }));
+      return frame("Three paths for Vandenberg launch activity",
+        "2027 Falcon cases of 82, 91 and 100 lead to illustrative 2031 values of 82, 100 and 120.",
+        marks, ["History covers all operators. The 2026 total is year to date. The paths after 2027 are hypothetical.",
+          "Falcon launch activity above 100 per year would require additional authorization."]);
+    })(),
+
   };
 
   await fs.mkdir(output);
