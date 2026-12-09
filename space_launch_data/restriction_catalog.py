@@ -19,17 +19,22 @@ def archived_carf_text(html):
     notices = set()
     class VisibleText(HTMLParser):
         def __init__(self):
+            """Initialize parser skip-depth tracking for script and style elements."""
             super().__init__(); self.skip = 0
         def handle_starttag(self, tag, attrs):
+            """Increment skip depth when entering a `script` or `style` tag."""
             if tag in {"script", "style"}: self.skip += 1
         def handle_endtag(self, tag):
+            """Decrement skip depth when exiting a `script` or `style` tag."""
             if tag in {"script", "style"}: self.skip = max(0, self.skip-1)
         def handle_data(self, data):
+            """Collect visible `!CARF ` text blocks when outside script and style elements."""
             if not self.skip and data.strip().startswith("!CARF "):
                 notices.add(" ".join(data.split()))
     visible = VisibleText()
     visible.feed(html)
     def visit(value):
+        """Recursively traverse JSON payload values to collect `!CARF ` notice strings."""
         if isinstance(value, str) and value.startswith("!CARF "):
             notices.add(" ".join(value.split()))
         elif isinstance(value, list):
@@ -62,6 +67,7 @@ def notice_signature(text):
 
 
 def coordinate(token):
+    """Parse a DDMMSS[NS]DDDMMSS[EW] vertex token into validated `(longitude, latitude)` decimal degrees."""
     match = re.fullmatch(r'(\d{2})(\d{2})(\d{2})([NS])(\d{3})(\d{2})(\d{2})([EW])', token)
     if not match:
         raise ValueError("Expected DDMMSSNDDDMMSSW coordinate: " + token)
@@ -76,6 +82,7 @@ def coordinate(token):
 
 
 def compact_time(value):
+    """Convert a 10-digit `YYMMDDHHMM` UTC notice timestamp string to an ISO-8601 UTC timestamp."""
     if not re.fullmatch(r'\d{10}', value):
         raise ValueError("Expected YYMMDDHHMM UTC time")
     # This study's supported century is explicit; do not use strptime's pivot year.
@@ -83,6 +90,7 @@ def compact_time(value):
 
 
 def parse_carf(text):
+    """Parse a stationary SFC-UNL `!CARF` notice into metadata, a validated polygon mapping, and sorted UTC time blocks."""
     text = " ".join(text.split())
     header = re.match(r'!CARF (\d{2}/\d+) (Z[A-Z]{2}) AIRSPACE\b', text)
     area = re.search(r'\bAREA ([A-Z])\b', text)
@@ -126,6 +134,7 @@ def parse_carf(text):
 
 
 def build_catalog(notices, event_id, launch_name, source_url, archive_identity):
+    """Parse `notices` and group identical area/geometry/vertical components while preserving distinct notice IDs and time blocks."""
     parsed = [parse_carf(text) for text in notices]
     seen_ids = {}
     components = {}
@@ -174,6 +183,7 @@ def build_catalog(notices, event_id, launch_name, source_url, archive_identity):
 
 
 def restriction_windows(catalog):
+    """Expand catalog components and published time blocks into GeoJSON FeatureCollection features with UTC and Pacific timestamps."""
     features = []
     for component in catalog["components"]:
         for index, block in enumerate(component["published_time_blocks"]):
@@ -194,6 +204,7 @@ def restriction_windows(catalog):
 
 
 def components_at(catalog, at, basis="published_notam"):
+    """Return catalog components active at instant `at` under `published_notam` or verified `actual_activation` basis."""
     at = utc(at)
     if basis not in {"published_notam","actual_activation"}:
         raise ValueError("Choose published_notam or actual_activation")
@@ -204,6 +215,7 @@ def components_at(catalog, at, basis="published_notam"):
 
 
 def import_archive(html_path, source_url, event_id, launch_name, out):
+    """Import saved CARF HTML notices into `out` as catalog JSON, GeoJSON windows, CSV schedules, and provenance metadata."""
     html_path = Path(html_path)
     texts = archived_carf_text(html_path.read_text())
     catalog = build_catalog(texts,event_id,launch_name,source_url,identity(html_path))
@@ -235,6 +247,7 @@ def import_archive(html_path, source_url, event_id, launch_name, out):
 
 
 def main(argv=None):
+    """Parse CLI arguments to import a saved CARF HTML notice archive or query an existing catalog at a UTC instant."""
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--source-html",type=Path)
     p.add_argument("--source-url")

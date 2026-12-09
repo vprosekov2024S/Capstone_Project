@@ -26,16 +26,19 @@ TF = Transformer.from_crs("EPSG:4326", PROJECTION, always_xy=True)
 
 
 def xy(points):
+    """Project lon/lat coordinates into Lambert conformal conic kilometers."""
     a = np.asarray(points)
     x, y = TF.transform(a[:, 0], a[:, 1])
     return np.column_stack([np.asarray(x)/1000, np.asarray(y)/1000])
 
 
 def parts(g):
+    """Return a list of constituent geometries for single or multi-part Shapely objects."""
     return list(g.geoms) if hasattr(g, "geoms") else [g]
 
 
 def basemap(ax, bounds, title):
+    """Draw projected Natural Earth land, state lines, and graticule within bounds."""
     west, south, east, north = bounds
     clipping = box(west-2, south-2, east+2, north+2)
     ax.set_facecolor(WATER)
@@ -71,11 +74,13 @@ def basemap(ax, bounds, title):
 
 
 def label(ax, lon, lat, text, **kwargs):
+    """Place a text annotation on ax at projected geographic coordinates (lon, lat)."""
     p=xy([(lon,lat)])[0]
     return ax.text(*p,text,**kwargs)
 
 
 def route(ax, points, color, dashed=False, lw=3, arrow=True):
+    """Densify conceptual route waypoints geodesically and plot them with an optional arrow."""
     # Geodesic densification preserves the supplied conceptual waypoints.
     dense=[]
     for a,b in zip(points[:-1],points[1:]):
@@ -91,6 +96,7 @@ def route(ax, points, color, dashed=False, lw=3, arrow=True):
 
 
 def callout(ax, text, where, target, color, align="left"):
+    """Draw a rounded text callout at where pointing to geographic coordinate target."""
     ax.annotate(text,xy=xy([target])[0],xytext=xy([where])[0],ha=align,va="center",
         fontsize=11.5,color=color,fontweight="bold",linespacing=1.4,
         bbox=dict(boxstyle="round,pad=.5",fc="white",ec="none",alpha=.96),
@@ -98,6 +104,7 @@ def callout(ax, text, where, target, color, align="left"):
 
 
 def main():
+    """Generate the conceptual West Coast route/closure illustration and assumptions JSON."""
     plt.rcParams.update({"font.family":"DejaVu Sans","svg.fonttype":"none"})
     airports=pd.read_parquet(Path(__file__).resolve().parent / "cleaned/2026-07/non_sherlock/airports.parquet")
     airport_lookup={r.iata:(float(r.lon),float(r.lat)) for r in airports.itertuples() if r.iata in ["SEA","PDX","SFO","LAX","SAN"]}

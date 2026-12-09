@@ -31,6 +31,7 @@ GEOD = Geod(ellps="WGS84")
 
 
 def save_json(path, value):
+    """Atomically write JSON-serializable value to path via a .part temporary file."""
     temporary=path.with_suffix(path.suffix+".part")
     temporary.write_text(json.dumps(value,indent=2,allow_nan=False)+"\n")
     temporary.replace(path)
@@ -44,6 +45,7 @@ class Bounds:
     max_lon: float
 
     def validate(self):
+        """Validate finite latitude/longitude bounds and distinct longitude endpoints."""
         if not all(math.isfinite(x) for x in asdict(self).values()):
             raise ValueError("Bounds must be finite numbers")
         if not -90 <= self.min_lat < self.max_lat <= 90:
@@ -53,6 +55,7 @@ class Bounds:
         return self
 
     def expression(self):
+        """Build a PyArrow dataset filter expression matching points inside the bounding box."""
         lat,lon=ds.field("latitude"),ds.field("longitude")
         latitude=(lat>=self.min_lat)&(lat<=self.max_lat)
         longitude=((lon>=self.min_lon)&(lon<=self.max_lon) if self.min_lon<self.max_lon
@@ -67,12 +70,14 @@ class Circle:
     radius_km: float
 
     def validate(self):
+        """Validate finite center coordinates and a positive radius within half Earth circumference."""
         if not all(math.isfinite(x) for x in asdict(self).values()):raise ValueError("Center and radius must be finite")
         if not -90<=self.center_lat<=90 or not -180<=self.center_lon<=180:raise ValueError("Center latitude/longitude is outside its valid range")
         if not 0<self.radius_km<=20_100:raise ValueError("Use radius-km > 0 and <= 20100")
         return self
 
     def candidate_bounds(self):
+        """Return a conservative latitude/longitude bounding box enclosing the WGS84 geodesic circle."""
         # WGS84's minimum meridional curvature radius bounds the metric below.
         # This spherical cap therefore encloses the geodesic circle; it is only
         # an I/O prefilter, never the final membership test.
@@ -86,9 +91,12 @@ class Circle:
         east=(self.center_lon+longitude_delta+180)%360-180
         return Bounds(south,north,west,east)
 
-    def expression(self):return self.candidate_bounds().expression()
+    def expression(self):
+        """Return the PyArrow dataset prefilter expression for candidate_bounds."""
+        return self.candidate_bounds().expression()
 
     def annotate_batch(self,batch):
+        """Append WGS84 horizontal distance and inclusive circle-membership columns to batch."""
         lat=pc.cast(batch.column(batch.schema.get_field_index("latitude")),pa.float64()).to_numpy(zero_copy_only=False)
         lon=pc.cast(batch.column(batch.schema.get_field_index("longitude")),pa.float64()).to_numpy(zero_copy_only=False)
         _,_,distance=GEOD.inv(np.full(len(lon),self.center_lon),np.full(len(lat),self.center_lat),lon,lat)
@@ -98,17 +106,20 @@ class Circle:
         return batch.append_column(DISTANCE_COLUMN,pa.array(distance/1000,from_pandas=True)).append_column(INSIDE_COLUMN,pa.array(keep))
 
     def select_batch(self,batch):
+        """Annotate batch with geodesic distance and keep only points inside the circle."""
         annotated=self.annotate_batch(batch)
         return annotated.filter(annotated.column(annotated.schema.get_field_index(INSIDE_COLUMN)))
 
 
 def profile(path):
+    """Collect resolved path, byte size, mtime, row count, and schema SHA-256 for a Parquet file."""
     info=path.stat();file=pq.ParquetFile(path)
     return dict(path=str(path.resolve()),bytes=info.st_size,mtime_ns=info.st_mtime_ns,
         rows=file.metadata.num_rows,schema_sha256=hashlib.sha256(file.schema_arrow.serialize().to_pybytes()).hexdigest())
 
 
 def inventory(root, report, month, days):
+    """Collect validated completed Sherlock track_points jobs and missing dates for the target month."""
     jobs=[];issues=[];excluded=[]
     for key,item in sorted(report.get("files",{}).items()):
         if not key.startswith("sherlock/") or item.get("kind")!="track_points":continue
@@ -137,6 +148,7 @@ def inventory(root, report, month, days):
 
 
 def output_schema(schema, region, mode="points"):
+    """Validate required track columns and build the annotated output schema with updated metadata."""
     for name in ("flight_id","timestamp_utc","latitude","longitude"):
         if name not in schema.names:raise ValueError("Missing track column: "+name)
     for name in ("latitude","longitude"):
@@ -156,6 +168,7 @@ def output_schema(schema, region, mode="points"):
 
 
 def cached_result(job, target, region, mode="points", selection_sha256=None):
+    """Return cached filter metadata if target and its .filter.json sidecar match the current inputs."""
     sidecar=target.with_suffix(".filter.json")
     if not target.is_file() or not sidecar.is_file():return None
     try:
@@ -171,6 +184,7 @@ def cached_result(job, target, region, mode="points", selection_sha256=None):
 
 
 def scan(source,batch_rows,expression,columns=None):
+    """Create a streaming PyArrow dataset scanner over source with row-group filtering."""
     options=ds.ParquetFragmentScanOptions(pre_buffer=False,use_buffered_stream=True,buffer_size=65536)
     return ds.dataset(str(source),format="parquet").scanner(columns=columns,filter=expression,
         batch_size=batch_rows,batch_readahead=2,fragment_readahead=1,use_threads=True,
@@ -229,6 +243,7 @@ def select_flights(jobs,region,out,batch_rows=100_000,refresh=False):
 
 
 def filter_file(job, target, region, batch_rows=100_000, refresh=False,selected_ids=None,selection_sha256=None):
+    """Stream and filter one cleaned track Parquet file by region or selected flight IDs."""
     source=Path(job["source"])
     if source.resolve()==target.resolve():raise ValueError("Output cannot replace source data")
     mode="full-flights" if selected_ids is not None else "points"
@@ -290,6 +305,7 @@ def filter_file(job, target, region, batch_rows=100_000, refresh=False,selected_
 
 @contextmanager
 def output_lock(root):
+    """Acquire an exclusive PID lockfile in root and remove it on context exit."""
     path=root/"filter.lock"
     try:handle=path.open("x")
     except FileExistsError:
@@ -307,6 +323,7 @@ def output_lock(root):
 
 
 def main(argv=None):
+    """Parse CLI arguments and run Sherlock geographic or full-flight filtering."""
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--month",required=True,help="YYYY-MM; selects source fileset dates, not point timestamps")
     parser.add_argument("--cleaned",type=Path,help="Folder containing cleaning_report.json; default cleaned/MONTH")

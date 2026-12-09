@@ -12,11 +12,13 @@ import pipeline_commands as commands
 
 class CommandRegistryTests(unittest.TestCase):
     def parser(self,argv):
+        """Build an ArgumentParser registered with pipeline_commands subcommands for argv."""
         parser=argparse.ArgumentParser()
         commands.register_commands(parser.add_subparsers(dest='command',required=True),argv)
         return parser
 
     def test_global_help_does_not_import_analysis_dependencies(self):
+        """Verify parsing --help lists registered subcommands without importing command modules."""
         with patch.object(commands,'import_module') as load:
             parser=self.parser(['--help'])
             with contextlib.redirect_stdout(io.StringIO()) as text, self.assertRaises(SystemExit) as result:
@@ -26,6 +28,7 @@ class CommandRegistryTests(unittest.TestCase):
         load.assert_not_called()
 
     def test_only_selected_command_registers_its_arguments(self):
+        """Verify register_commands imports only the selected subcommand module and binds its arguments."""
         module=Mock()
         module.add_arguments.side_effect=lambda parser:parser.add_argument('--input',required=True)
         with patch.object(commands,'import_module',return_value=module) as load:
@@ -35,6 +38,7 @@ class CommandRegistryTests(unittest.TestCase):
         self.assertEqual(args.input,'records')
 
     def test_dispatch_preserves_nondefault_entrypoint(self):
+        """Verify dispatch invokes the configured entrypoint function such as prepare instead of run."""
         module=Mock()
         with patch.object(commands,'import_module',return_value=module):
             args=argparse.Namespace(command='prepare-pacific-case-validation')
@@ -43,12 +47,14 @@ class CommandRegistryTests(unittest.TestCase):
         module.run.assert_not_called()
 
     def test_builtin_commands_are_left_to_the_unified_runner(self):
+        """Verify dispatch returns False for builtin commands without importing extension modules."""
         with patch.object(commands,'import_module') as load:
             self.assertFalse(commands.dispatch(argparse.Namespace(command='run')))
             self.assertFalse(commands.dispatch(argparse.Namespace(command='plan')))
         load.assert_not_called()
 
     def test_registry_names_are_unique_and_do_not_shadow_builtins(self):
+        """Verify registered command names are unique and exclude builtin runner command names."""
         self.assertEqual(len(commands.BY_NAME),len(commands.COMMANDS))
         self.assertFalse({'run','plan'}&set(commands.BY_NAME))
 

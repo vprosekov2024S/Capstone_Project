@@ -36,6 +36,7 @@ WC_MIN_LON, WC_MAX_LON = -128.0, -114.0
 
 
 def _haversine_km(lat1, lon1, lat2, lon2):
+    """Return great-circle surface distance in kilometers between two latitude/longitude points."""
     r = 6371.0088
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp = math.radians(lat2 - lat1)
@@ -184,6 +185,7 @@ def _process_day(task):
 
 
 def export_month(month: str, workers: int) -> Path:
+    """Extract 100 km Vandenberg-crossing flights and West Coast points for a month into Parquet and ZIP."""
     raw_root = SHERLOCK_ROOT / month / "raw"
     out_dir = OUT_ROOT / month / "routes_100km_vandenberg"
     daily_dir = out_dir / "daily"
@@ -244,6 +246,7 @@ def export_month(month: str, workers: int) -> Path:
 
 
 def main():
+    """Parse CLI arguments and export 100 km Vandenberg monthly tracks for requested months."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--months", nargs="+", default=["2026-06", "2026-08"])
     parser.add_argument("--workers", type=int, default=12)

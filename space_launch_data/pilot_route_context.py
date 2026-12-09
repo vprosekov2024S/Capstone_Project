@@ -51,6 +51,7 @@ def scheduled_retention(population, start, end, mapped):
 
 
 def run(args):
+    """Select the coverage-supported route pilot by structural support and compile surface and advisory context."""
     pilot=args.pilot.resolve()
     summary=json.loads((pilot/"summary.json").read_text())
     source=json.loads((pilot/"manifest.json").read_text())
@@ -123,6 +124,7 @@ def run(args):
         contexts[key]=(surface,traffic,hits)
     pairs=[]
     def block(key,r):
+        """Return observed scope rows for one window, aircraft type, and Pacific hour stratum."""
         f=members[members.window_id.eq(key)&members.aircraft_type.eq(r.aircraft_type)&members.pacific_hour.eq(r.pacific_hour)]
         return scopes[scopes.association_id.isin(f.association_id)]
     for r in retained.itertuples():

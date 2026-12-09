@@ -19,6 +19,7 @@ from memo_common import utc
 
 
 def study_fixture(root, control_count=4):
+    """Write synthetic windows, comparisons, and observations CSVs into root for launch-period tests."""
     windows, pairs, obs = [], [], []
     for event, date in [("e1", "2026-07-01T12:00Z"), ("e2", "2026-07-02T12:00Z")]:
         start = pd.Timestamp(date)
@@ -51,11 +52,13 @@ def study_fixture(root, control_count=4):
 
 
 def run_model(root, name="model", **kwargs):
+    """Run launch_periods.model against synthetic fixture CSVs under root with 100 bootstrap runs."""
     return lp.model(root / "windows.csv", root / "comparisons.csv", root / "observations.csv",
                     root / name, bootstrap_runs=100, **kwargs)
 
 
 def scenarios():
+    """Return a synthetic three-tier scenario DataFrame for prediction tests."""
     return pd.DataFrame([dict(scenario=name, year=2030, annual_launch_count=n,
         traffic_multiplier=1.2, launch_count_basis="team_assumption", source_or_assumption="SYNTHETIC assumption",
         traffic_basis="team_assumption", traffic_source_or_assumption="SYNTHETIC assumption")
@@ -64,6 +67,7 @@ def scenarios():
 
 class TrackTests(unittest.TestCase):
     def test_raw_measurement_runs_without_reviewed_cohort(self):
+        """Verify tracks.measure computes QC-filtered track metrics without cohort tables and feeds HTML reporting."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             f = self.frame()
@@ -81,16 +85,19 @@ class TrackTests(unittest.TestCase):
             self.assertIn('"scoped_tracks": 2', (root / "report" / "analysis.html").read_text().replace("&quot;", '"'))
 
     def frame(self, times=(0, 60, 120), category=1):
+        """Build a synthetic track DataFrame for given epoch seconds and point category."""
         return pd.DataFrame(dict(timestamp_utc=pd.to_datetime(times, unit="s", utc=True),
             longitude=np.linspace(-120, -119.9, len(times)), latitude=35, category=category))
 
     def test_distance_gap_never_becomes_complete_flight(self):
+        """Verify a time gap fails track_quality_ok and leaves total distance_km as None despite valid subsegments."""
         m = tracks.track_metrics(self.frame((0, 60, 600)))
         self.assertFalse(m["track_quality_ok"])
         self.assertIsNone(m["distance_km"])
         self.assertGreater(m["valid_segment_distance_km"], 0)
 
     def test_microsecond_timestamps_have_correct_duration(self):
+        """Verify microsecond-resolution UTC timestamps produce accurate observed_span_min."""
         f = self.frame()
         f.timestamp_utc = f.timestamp_utc.dt.as_unit("us")
         m = tracks.track_metrics(f)
@@ -98,9 +105,11 @@ class TrackTests(unittest.TestCase):
         self.assertAlmostEqual(m["observed_span_min"], 2)
 
     def test_predicted_categories_cannot_be_observations(self):
+        """Verify non-observed track category values fail track_quality_ok."""
         self.assertFalse(tracks.track_metrics(self.frame(category=2))["track_quality_ok"])
 
     def test_conflicts_fail_but_identical_duplicates_are_removed(self):
+        """Verify identical duplicate points pass QC while conflicting duplicate timestamps fail QC."""
         f = self.frame()
         self.assertTrue(tracks.track_metrics(pd.concat([f, f.iloc[[0]]]))["track_quality_ok"])
         other = f.iloc[[0]].copy()
@@ -108,6 +117,7 @@ class TrackTests(unittest.TestCase):
         self.assertFalse(tracks.track_metrics(pd.concat([f, other]))["track_quality_ok"])
 
     def test_prepare_joins_only_requested_tracks_and_preserves_missing(self):
+        """Verify tracks.prepare joins metrics for requested cohort tracks and keeps missing tracks as NaN distance."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             study_fixture(root)
@@ -125,6 +135,7 @@ class TrackTests(unittest.TestCase):
 
 class LaunchPeriodTests(unittest.TestCase):
     def test_route_mix_not_raw_totals_and_window_weighted_baseline(self):
+        """Verify lp.model computes route-mix and window-weighted baselines, placebo groups, and confidence intervals."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             study_fixture(root)
@@ -139,6 +150,7 @@ class LaunchPeriodTests(unittest.TestCase):
             self.assertTrue((events.distance_baseline_ci95_high_km <= 220).all())
 
     def test_three_controls_cannot_provide_three_control_placebos(self):
+        """Verify three control windows retain complete events while leaving zero evaluated four-window placebo groups."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             study_fixture(root, control_count=3)
@@ -147,6 +159,7 @@ class LaunchPeriodTests(unittest.TestCase):
             self.assertEqual(result["coverage"]["evaluated_placebo_groups"], 0)
 
     def test_two_windows_are_insufficient_even_with_many_flights(self):
+        """Verify having only two control windows yields zero retained complete events and NaN additional distances."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             study_fixture(root, control_count=2)
@@ -156,6 +169,7 @@ class LaunchPeriodTests(unittest.TestCase):
             self.assertTrue(events.additional_distance_km.isna().all())
 
     def test_one_unreviewed_control_removes_support(self):
+        """Verify marking one control window weather_reviewed=False eliminates retained complete events."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             study_fixture(root, control_count=3)
@@ -165,6 +179,7 @@ class LaunchPeriodTests(unittest.TestCase):
             self.assertEqual(run_model(root)["coverage"]["retained_complete_events"], 0)
 
     def test_unequal_duration_is_rejected(self):
+        """Verify a control window whose duration differs from its launch window is excluded from retained events."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             study_fixture(root, control_count=3)
@@ -175,6 +190,7 @@ class LaunchPeriodTests(unittest.TestCase):
             self.assertEqual(run_model(root)["coverage"]["retained_complete_events"], 0)
 
     def test_missing_tracks_do_not_count_as_zero_impact(self):
+        """Verify failing track QC marks the event as partial_cohort_estimate and ineligible for projection."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             study_fixture(root)
@@ -189,6 +205,7 @@ class LaunchPeriodTests(unittest.TestCase):
             self.assertEqual(events.loc["e1", "retained_flights"], 2)
 
     def test_duplicate_physical_flight_cannot_inflate_launch_count(self):
+        """Verify assigning the same physical_flight_id to multiple launch events raises ValueError."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             study_fixture(root)
@@ -199,6 +216,7 @@ class LaunchPeriodTests(unittest.TestCase):
                 run_model(root)
 
     def test_negative_distance_differences_are_retained(self):
+        """Verify shorter launch-window tracks preserve negative additional_distance_km values instead of clamping to zero."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             study_fixture(root)
@@ -210,6 +228,7 @@ class LaunchPeriodTests(unittest.TestCase):
             self.assertTrue(e.additional_distance_km.lt(0).all())
 
     def test_surveillance_span_does_not_become_direct_time(self):
+        """Verify observed_span_min is not substituted for direct_time_min when direct_time_reviewed is False."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             study_fixture(root)
@@ -221,6 +240,7 @@ class LaunchPeriodTests(unittest.TestCase):
             self.assertTrue(pd.read_csv(root / "model" / "historical_event_impacts.csv").additional_time_min.isna().all())
 
     def test_published_schedule_is_not_active_restriction(self):
+        """Verify launch windows with time_basis='published_notam' yield zero retained complete events."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             study_fixture(root)
@@ -232,24 +252,28 @@ class LaunchPeriodTests(unittest.TestCase):
 
 class PredictionTests(unittest.TestCase):
     def events(self, n=2):
+        """Build a synthetic DataFrame of n projection-eligible event impact rows."""
         return pd.DataFrame(dict(event_id=[str(i) for i in range(n)], projection_eligible=True,
             additional_distance_km=np.arange(1, n+1)*100,
             potentially_affected_flights=np.arange(1, n+1)*10,
             excess_flagged_flights=np.arange(1, n+1)*5))
 
     def test_joint_draws_preserve_distance_count_relationship(self):
+        """Verify joint_draws resamples event rows together so per-event ratios remain intact across draws."""
         e, metrics = prediction.historical_sample(self.events())
         a = prediction.joint_draws(e, metrics, 100, 1.3, 500, np.random.default_rng(12))
         np.testing.assert_allclose(a[:, 0], a[:, 1]*10)
         np.testing.assert_allclose(a[:, 1], a[:, 2]*2)
 
     def test_zero_launches_and_zero_traffic_give_zero(self):
+        """Verify joint_draws returns all zeros when either launch count or traffic multiplier is zero."""
         e, metrics = prediction.historical_sample(self.events())
         for launches, traffic in [(0, 1.2), (10, 0)]:
             a = prediction.joint_draws(e, metrics, launches, traffic, 100, np.random.default_rng(12))
             self.assertTrue((a == 0).all())
 
     def test_invalid_or_national_scenario_basis_is_rejected(self):
+        """Verify validate_scenarios rejects national_faa_forecast launch bases and fractional annual launch counts."""
         s = scenarios()
         s.loc[0, "launch_count_basis"] = "national_faa_forecast"
         with self.assertRaises(ValueError):
@@ -261,18 +285,21 @@ class PredictionTests(unittest.TestCase):
             prediction.validate_scenarios(s)
 
     def test_missing_metric_cannot_be_sampled_from_different_events(self):
+        """Verify historical_sample raises ValueError when a core distance metric contains NaN."""
         e = self.events()
         e.loc[0, "additional_distance_km"] = np.nan
         with self.assertRaises(ValueError):
             prediction.historical_sample(e)
 
     def test_incomplete_optional_time_is_omitted(self):
+        """Verify historical_sample drops additional_time_min when any event is missing it."""
         e = self.events()
         e["additional_time_min"] = [1, np.nan]
         _, metrics = prediction.historical_sample(e)
         self.assertNotIn("additional_time_min", metrics)
 
     def test_holdout_reports_historical_average_tie(self):
+        """Verify holdout compares simulation MAE against historical average and returns insufficient_events for small samples."""
         e, metrics = prediction.historical_sample(self.events(8))
         result, rows = prediction.holdout(e, metrics)
         self.assertEqual(result["simulation_expected_mae"], result["historical_average_mae"])
@@ -281,6 +308,7 @@ class PredictionTests(unittest.TestCase):
         self.assertEqual(prediction.holdout(self.events(), metrics)[0]["status"], "insufficient_events")
 
     def test_direct_time_preferred_and_fuel_is_not_counted_twice(self):
+        """Verify secondary_draws prefers reviewed direct time over speed conversion and preserves signed distance cost fallback."""
         assumption = dict(speed_km_per_min=10, fuel_us_gallons_per_minute=2,
             nonfuel_usd_per_minute=3, fuel_price_usd_per_gallon=4)
         extra, basis = prediction.secondary_draws(np.array([[100., 5.]]),
@@ -293,6 +321,7 @@ class PredictionTests(unittest.TestCase):
 
 class PipelineTests(unittest.TestCase):
     def test_templates_are_empty_and_never_overwritten(self):
+        """Verify memo_pipeline.initialize writes empty templates and refuses to overwrite an existing directory."""
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "inputs"
             pipeline.initialize(out)
@@ -301,6 +330,7 @@ class PipelineTests(unittest.TestCase):
                 pipeline.initialize(out)
 
     def test_end_to_end_model_prediction_sensitivity_report(self):
+        """Verify end-to-end model, prediction, sensitivity, and report runs without overwriting existing manifest outputs."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             study_fixture(root)
@@ -326,6 +356,7 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(before, (root / "predict" / "manifest.json").read_bytes())
 
     def test_control_proposals_preserve_local_clock_across_dst(self):
+        """Verify suggest_controls preserves the Pacific local hour across a DST boundary with weather_reviewed=False."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             study_fixture(root)
@@ -339,6 +370,7 @@ class PipelineTests(unittest.TestCase):
             self.assertFalse(c.loc[c.kind == "control", "weather_reviewed"].any())
 
     def test_naive_time_is_not_silently_utc(self):
+        """Verify memo_common.utc raises ValueError on timezone-naive timestamp strings."""
         with self.assertRaises(ValueError):
             utc("2026-07-01T12:00")
 

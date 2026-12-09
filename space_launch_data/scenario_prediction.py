@@ -15,6 +15,7 @@ COST_COLUMNS = ["assumption_id", "speed_km_per_min", "fuel_us_gallons_per_minute
 
 
 def historical_sample(events):
+    """Validate `events` and filter to `projection_eligible` rows with complete finite primary impact vectors."""
     require_columns(events, ["event_id", "projection_eligible", *PRIMARY_METRICS], "historical impacts")
     if events.event_id.fillna("").astype(str).str.strip().eq("").any() or events.event_id.duplicated().any():
         raise ValueError("Historical event IDs must be unique and nonempty")
@@ -35,6 +36,7 @@ def historical_sample(events):
 
 
 def validate_scenarios(scenarios):
+    """Validate sourced `low`, `expected`, and `high` launch counts and traffic multipliers for every modeled year."""
     require_columns(scenarios, SCENARIO_COLUMNS, "scenarios")
     if scenarios.empty or scenarios.duplicated(["scenario", "year"]).any():
         raise ValueError("Supply unique scenario/year rows")
@@ -97,6 +99,7 @@ def holdout(events, metrics, minimum_events=8):
 
 
 def validate_costs(costs):
+    """Validate distinct cost assumption IDs, non-fuel exclusivity, documented sources, finite rates, and positive speeds."""
     require_columns(costs, COST_COLUMNS, "cost assumptions")
     if costs.empty or costs.assumption_id.fillna("").eq("").any() or costs.assumption_id.duplicated().any():
         raise ValueError("Cost assumptions need distinct nonempty IDs")
@@ -115,6 +118,7 @@ def validate_costs(costs):
 
 
 def secondary_draws(draws, metrics, assumption):
+    """Convert simulated distance or reviewed direct time draws into secondary time, fuel gallon, and dollar cost arrays."""
     if "additional_time_min" in metrics:
         minutes = draws[:, metrics.index("additional_time_min")]
         basis = "reviewed_direct_time"
@@ -131,12 +135,14 @@ def secondary_draws(draws, metrics, assumption):
 
 
 def summary_row(values, **details):
+    """Compute mean, median, 5th percentile, and 95th percentile statistics for `values` merged with `details`."""
     low, median, high = np.quantile(values, [.05, .5, .95])
     return dict(**details, mean=float(np.mean(values)), median=float(median),
                 p05=float(low), p95=float(high))
 
 
 def predict(events_path, scenarios_path, out, *, costs_path=None, runs=10000, seed=2026):
+    """Run multinomial joint-event resampling across validated scenarios and optional cost assumptions, writing summaries and diagnostics."""
     if runs < 100:
         raise ValueError("Use at least 100 simulation runs")
     all_events = read_table(events_path)

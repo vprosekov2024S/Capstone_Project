@@ -21,6 +21,7 @@ from pacific_expanded_review import review_comparisons, source_review
 
 
 def scheduled_lax_anchor(frame):
+    """Derive scheduled LAX endpoint anchors, checking inbound scheduled arrivals against CRSArrTime."""
     f=frame.copy()
     departure=stamps(f.scheduled_departure_utc)
     duration=pd.to_numeric(f.CRSElapsedTime,errors='coerce')
@@ -42,6 +43,7 @@ def scheduled_lax_anchor(frame):
 
 
 def timing_review(members,segments):
+    """Check whether each measurable coastal segment overlaps its assigned planning or control clock window."""
     keys=['flight_key','variant']
     if segments.duplicated(keys).any():
         raise ValueError('Duplicate journey/variant measurement')
@@ -59,6 +61,7 @@ def timing_review(members,segments):
 
 
 def plot_comparisons(out,comparisons):
+    """Plot primary comparison status counts and signed descriptive differences for passing records."""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -92,6 +95,7 @@ def plot_comparisons(out,comparisons):
 
 
 def run(args):
+    """Run the scheduled-LAX-endpoint timing sensitivity while retaining original controls and gates."""
     prior=args.review.resolve();sources=args.sources.resolve();notices=args.notices.resolve()
     out=fresh_output(args.out,[prior,sources,notices])
     write_json(out/'selection_predeclaration.json',dict(recorded_utc=datetime.now(timezone.utc).isoformat(),
@@ -189,6 +193,7 @@ def run(args):
 
 
 def add_arguments(p):
+    """Register CLI arguments for the LAX-clock sensitivity review."""
     p.add_argument('--review',type=Path,required=True)
     p.add_argument('--sources',type=Path,required=True)
     p.add_argument('--notices',type=Path,default=Path('impact_modeling/expanded_notice_sources_2026-11-30'))

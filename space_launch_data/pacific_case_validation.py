@@ -20,6 +20,7 @@ from memo_tracks import segment_data, track_metrics
 
 
 def case_memberships(comparisons, members):
+    """Extract fixed target and three control memberships for primary comparisons passing the distance screen."""
     passed=comparisons[comparisons.variant.eq('exit_121W')&comparisons.status.eq('exploratory_segment_comparison')]
     rows=[]
     for case in passed.to_dict('records'):
@@ -37,6 +38,7 @@ def case_memberships(comparisons, members):
 
 
 def geometry_metrics(frame):
+    """Compute distance, gate chord, path excess, and sample-spacing diagnostics for an accepted clip."""
     metrics=track_metrics(frame)
     if not metrics['track_quality_ok']:raise ValueError('Geometry diagnostics require accepted observed clips')
     f,_,_,_,dt,km,speed,good=segment_data(frame)
@@ -52,6 +54,7 @@ def geometry_metrics(frame):
 
 
 def equal_date_decomposition(members, measurements):
+    """Decompose signed distance differences into gate-chord and path-excess parts using equal date weights."""
     if measurements.association_id.duplicated().any():raise ValueError('Duplicate source measurements')
     data=members.merge(measurements,on='association_id',validate='many_to_one')
     rows=[]
@@ -79,6 +82,7 @@ def equal_date_decomposition(members, measurements):
 
 
 def thinning_metrics(frame,step):
+    """Re-measure segment QC and distance after keeping every nth point plus endpoints as a sampling check."""
     if step not in [1,2,4]:raise ValueError('Use the declared 1/2/4 thinning factors')
     base=track_metrics(frame)
     if not base['track_quality_ok']:raise ValueError('Original clip is not accepted')
@@ -91,12 +95,14 @@ def thinning_metrics(frame,step):
 
 
 def gfs_cycles(start,end):
+    """Return the 6-hourly UTC GFS analysis cycles bracketing an observation interval."""
     start,end=pd.Timestamp(start),pd.Timestamp(end)
     if start.tzinfo is None or end.tzinfo is None or end<=start:raise ValueError('Positive aware observation interval required')
     return list(pd.date_range(start.floor('6h'),end.ceil('6h'),freq='6h'))
 
 
 def prepare(args):
+    """Prepare five-case memberships, geometry decomposition, sampling sensitivity, gate brackets, and requests."""
     review=args.review.resolve();out=fresh_output(args.out,[review,args.sources])
     comparisons=pd.read_csv(review/'fixed_control_comparisons.csv')
     members=case_memberships(comparisons,pd.read_parquet(review/'planning_window_memberships.parquet'))
@@ -175,6 +181,7 @@ def prepare(args):
 
 
 def add_arguments(p):
+    """Register CLI arguments for preparing five-case validation inputs."""
     p.add_argument('--review',type=Path,default=Path('impact_modeling/pacific_lax_clock_review_2026-11-30'))
     p.add_argument('--sources',type=Path,default=Path('impact_modeling/pacific_faa_context_complete_2026-11-30'))
     p.add_argument('--out',type=Path,required=True)

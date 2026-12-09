@@ -15,10 +15,12 @@ from table_output import TableWriter
 
 class MonthTests(unittest.TestCase):
     def test_daily_paths_calendar(self):
+        """Verify daily remote path formatting and invalid calendar day rejection."""
         self.assertEqual(m.remote_path('2026-07',8,'RD'),'/home/data/atac/SVDataPublic/RD/USA/2026/202607/20260708,')
         with self.assertRaises(ValueError):m.remote_path('2026-07',32,'IFF')
 
     def test_archive_traversal_rejected(self):
+        """Verify zip archive entries attempting path traversal raise SherlockError without extracting."""
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);archive=root/'data.zip'
             with zipfile.ZipFile(archive,'w') as z:z.writestr('../RD_USA_20260708_050000_86399.csv',b'x')
@@ -26,11 +28,13 @@ class MonthTests(unittest.TestCase):
             self.assertFalse((root/'RD_USA_20260708_050000_86399.csv').exists())
 
     def test_month_download_extract_both_outputs_and_resume(self):
+        """Verify monthly download extraction, Parquet/CSV generation, and resume caching on missing outputs."""
         import pyarrow.parquet as pq
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
             args=argparse.Namespace(month='2026-07',days=[8],csv_days=[8],products=['RD'],out=root,batch_rows=1)
             def fake_download(options):
+                """Write a synthetic RD zip archive and download manifest for the mocked download."""
                 options.out.mkdir(parents=True,exist_ok=True)
                 archive=options.out/'output.zip'
                 content=gzip.compress(b'Msn,tStartSecs,tStopSecs,AcId\n001,1783515600,1783515660,TEST\n')
@@ -55,6 +59,7 @@ class MonthTests(unittest.TestCase):
                 self.assertEqual(report['jobs']['08/RD']['status'],'complete')
 
     def test_both_point_outputs_geometry_only_in_parquet(self):
+        """Verify TableWriter writes geometry only to GeoParquet, omits it from CSV, and cleans up on exception."""
         import pyarrow.parquet as pq
         with tempfile.TemporaryDirectory() as d:
             args=argparse.Namespace(format='geoparquet',batch_rows=1,also_csv=True)

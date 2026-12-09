@@ -72,6 +72,7 @@ def observed_published_passage(population,windows,points,features):
 
 
 def corroboration(requests,alternatives,points):
+    """Search same-extract alternative flight scopes around rejected track links."""
     rows=[];candidates=[]
     for r in requests.to_dict('records'):
         other=alternatives[alternatives.flight_key.eq(r['flight_key'])&alternatives.association_id.ne(r['association_id'])]
@@ -88,11 +89,13 @@ def corroboration(requests,alternatives,points):
 
 
 def captured_text(path):
+    """Extract and unescape the <pre> advisory body text from a captured HTML file."""
     raw=Path(path).read_text(errors='replace');match=re.search(r'<pre\b[^>]*>(.*?)</pre>',raw,re.I|re.S)
     return html.unescape(re.sub(r'<[^>]*>','',match.group(1))) if match else None
 
 
 def fact_kind(line):
+    """Classify an advisory text line into a bounded operational-context category."""
     upper=line.upper()
     if re.search(r'\bLAX\b|\bHNL\b|HONOLULU',upper):return 'endpoint_context_calendar_applicability_unreviewed'
     if 'ALTRV' in upper:return 'regional_reservation_footprint_and_repetitions_unresolved'
@@ -103,6 +106,7 @@ def fact_kind(line):
 
 
 def advisory_review(root,windows,out):
+    """Extract text from captured advisories and associate context lines with study windows."""
     manifest=json.loads((root/'source_manifest.json').read_text());capture_rows=[];facts=[]
     folder=out/'advisory_text';folder.mkdir()
     for i,r in enumerate(manifest['records'],1):
@@ -129,6 +133,7 @@ def advisory_review(root,windows,out):
 
 
 def wind_context(samples):
+    """Compare target-date GFS wind vectors against fixed-control-date means by site and level."""
     from coastal_gfs import SITES,HOURS,PRESSURES
     wind=samples[samples.parameter.isin(['UGRD','VGRD'])].copy()
     if not wind.units.eq('m s**-1').all():raise ValueError('Unexpected wind units')
@@ -156,6 +161,7 @@ def wind_context(samples):
 
 
 def recompute_distances(population,windows,points,origin):
+    """Recompute coastal-segment distances, fixed-control comparisons, and endpoint separations."""
     if population.flight_key.duplicated().any():raise ValueError('Duplicate journey in fixed population')
     controls=windows[windows.kind.eq('control')].window_id.tolist()
     if len(controls)!=3 or len(set(controls))!=3:raise ValueError('Original three distinct controls required')
@@ -185,6 +191,7 @@ def recompute_distances(population,windows,points,origin):
 
 
 def common_coastal_anchors(cases,tokens,population,windows):
+    """Find common resolved coastal route-text tokens across each target and its fixed peers."""
     # Same fixed peers and predeclared coastal bounding box, not observed outcomes.
     selected=pd.DataFrame(cases);point_frame=pd.DataFrame(tokens,columns=['case_id','longitude','latitude','token'])
     controls=set(windows[windows.kind.eq('control')].window_id)

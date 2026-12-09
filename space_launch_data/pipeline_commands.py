@@ -53,6 +53,7 @@ def register_commands(subparsers, argv=None):
 
 
 def dispatch(args):
+    """Look up `args.command` in the registry and invoke its entrypoint, returning True if handled."""
     command = BY_NAME.get(args.command)
     if command is None:
         return False

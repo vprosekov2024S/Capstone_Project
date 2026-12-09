@@ -12,6 +12,7 @@ import collect as c
 
 
 def fixture_flight(**updates):
+    """Build a synthetic BTS flight row dictionary with optional field overrides."""
     row = dict(FlightDate='2025-01-01', Reporting_Airline='XX', Flight_Number_Reporting_Airline='1',
                Origin='JFK', Dest='LAX', CRSDepTime='0130', Cancelled='0', Diverted='0',
                AirTime='330', ActualElapsedTime='370', CRSElapsedTime='360', DepDelay='1500',
@@ -22,6 +23,7 @@ def fixture_flight(**updates):
 
 class TestProcessing(unittest.TestCase):
     def test_cross_midnight_and_more_than_day_delay(self):
+        """Verify normalize_flights handles cross-midnight local times, multi-day delays, and column renaming."""
         f = c.normalize_flights(pd.DataFrame([fixture_flight()]), {'JFK':'America/New_York'})
         self.assertEqual(f.iloc[0].scheduled_departure_pacific_date, '2024-12-31')
         self.assertEqual(str(f.iloc[0].actual_departure_utc_derived), '2025-01-02 07:30:00+00:00')
@@ -30,11 +32,13 @@ class TestProcessing(unittest.TestCase):
         self.assertNotIn('Distance', f.columns)
 
     def test_2400_and_invalid_clock(self):
+        """Verify 2400 rolls to midnight of the next day while invalid clock strings remain unresolved."""
         f = c.normalize_flights(pd.DataFrame([fixture_flight(CRSDepTime='2400'), fixture_flight(CRSDepTime='2360')]), {'JFK':'America/New_York'})
         self.assertEqual(str(f.iloc[0].scheduled_departure_utc), '2025-01-02 05:00:00+00:00')
         self.assertTrue(f.iloc[1].departure_time_unresolved)
 
     def test_dst_ambiguous_nonexistent_and_unknown_airport(self):
+        """Verify ambiguous DST, nonexistent DST, and unknown airport times are marked departure_time_unresolved."""
         rows = [fixture_flight(FlightDate='2025-11-02', CRSDepTime='0130'),
                 fixture_flight(FlightDate='2025-03-09', CRSDepTime='0230'),
                 fixture_flight(Origin='ZZZ')]
@@ -42,6 +46,7 @@ class TestProcessing(unittest.TestCase):
         self.assertTrue(f.departure_time_unresolved.all())
 
     def test_cancellation_and_diversion_not_zero_airtime(self):
+        """Verify cancelled and diverted flights retain NaN arrival/airtime and missing launch counts stay NaN."""
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             rows = [fixture_flight(Cancelled='1', AirTime='', ActualElapsedTime='', DepDelay=''),
@@ -56,6 +61,7 @@ class TestProcessing(unittest.TestCase):
             self.assertTrue(panel.completed_launch_attempts_on_date.isna().all())
 
     def test_duplicate_flights_stop_aggregation(self):
+        """Verify duplicate flight rows raise SourceError during panel aggregation."""
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             f = c.normalize_flights(pd.DataFrame([fixture_flight(), fixture_flight()]), {'JFK':'America/New_York'})
@@ -64,6 +70,7 @@ class TestProcessing(unittest.TestCase):
                 c.build_panel(out, None, False)
 
     def test_launch_time_not_falsely_called_actual(self):
+        """Verify launch_frame converts NET to Pacific date, sets completed_attempt, and leaves actual_launch_utc_verified NaN."""
         f = c.launch_frame([{'id':'1', 'net':'2025-01-02T02:00:00Z', 'status':{'id':3},
                              'pad':{'location':{'name':'Vandenberg'}}},
                             {'id':'2', 'net':'2025-01-03T02:00:00Z', 'status':{'id':2}}])
@@ -73,10 +80,12 @@ class TestProcessing(unittest.TestCase):
         self.assertTrue(f.actual_launch_utc_verified.isna().all())
 
     def test_months_cross_year(self):
+        """Verify months generator yields month tuples across a year boundary."""
         got = list(c.months(date(2024,12,31), date(2025,2,1)))
         self.assertEqual([a.month for a,b in got], [12,1,2])
 
     def test_pagination_count_and_next(self):
+        """Verify HTTP.pages aggregates paginated results and raises SourceError on count mismatch."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             pages = [root/'p0.json', root/'p1.json']
@@ -90,6 +99,7 @@ class TestProcessing(unittest.TestCase):
                 http.pages('x','locations/',{})
 
     def test_flights_local_zip_and_panel_integration(self):
+        """Verify collect_flights filters a local BTS zip archive and build_panel aggregates LAX-SEA without double counting."""
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); out=root/'out'; out.mkdir()
             archive=root/'On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_1.zip'
@@ -109,12 +119,14 @@ class TestProcessing(unittest.TestCase):
             self.assertTrue(panel.completed_launch_attempts_on_date.eq(1).all())
 
     def test_failed_month_discards_previously_parsed_chunks(self):
+        """Verify a chunk read failure discards partial monthly output and records failed coverage."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); out = root / 'out'; out.mkdir()
             archive = root / 'On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_1.zip'
             with zipfile.ZipFile(archive, 'w') as z:
                 z.writestr('flights.csv', 'placeholder')
             def chunks(*args, **kwargs):
+                """Yield one synthetic chunk before raising ValueError to simulate a malformed later chunk."""
                 yield pd.DataFrame([fixture_flight(FlightDate='2025-01-15', CRSDepTime='0800')])
                 raise ValueError('simulated malformed later chunk')
             with patch('collect.pd.read_csv', side_effect=chunks):
@@ -125,6 +137,7 @@ class TestProcessing(unittest.TestCase):
             self.assertEqual(pd.read_csv(out/'bts_month_coverage.csv').iloc[0]['status'], 'failed')
 
     def test_missing_weather_days_are_visible(self):
+        """Verify collect_weather records station-days without observations and leaves minimum visibility NaN."""
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); raw=root/'weather.csv'
             raw.write_text('station,valid,tmpf,sknt,gust,vsby\nLAX,2025-01-15 08:00,60,5,M,10\n')
@@ -136,6 +149,7 @@ class TestProcessing(unittest.TestCase):
             self.assertTrue(frame.loc[frame.weather_observation_count.eq(0),'visibility_miles_min'].isna().all())
 
     def test_cache_does_not_reuse_wrong_request(self):
+        """Verify HTTP.fetch reuses valid cached files by SHA-256 metadata and invalidates corrupted cache files."""
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); path=root/'test.txt'; path.write_text('data')
             c.write_json(root/'test.txt.meta.json',{'request':{'url':'https://example.com/a','parameters':{}},'sha256':c.digest(path)})

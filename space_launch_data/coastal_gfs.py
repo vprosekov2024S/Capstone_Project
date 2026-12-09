@@ -24,6 +24,7 @@ HOURS=['00','06','12']
 
 
 def indexed_ranges(text):
+    """Parse a GRIB2 index file and return contiguous byte ranges for requested f000 fields."""
     rows=[]
     for line in text.splitlines():
         parts=line.split(':')
@@ -41,6 +42,7 @@ def indexed_ranges(text):
 
 
 def range_bytes(response,start,end):
+    """Validate HTTP 206 byte-range headers and return bounded GRIB2 bytes."""
     expected=f'bytes {start}-{end}/'
     if response.status!=206 or not response.headers.get('Content-Range','').startswith(expected):
         raise ValueError('Server did not honor exact byte range; full-file download refused')
@@ -50,6 +52,7 @@ def range_bytes(response,start,end):
 
 
 def decode(path,day,hour,expected_parameters,expected_level):
+    """Decode requested GRIB2 messages and sample nearest grid cells at fixed sites."""
     import eccodes as ec
     rows=[];parameters=[]
     with path.open('rb') as stream:
@@ -81,6 +84,7 @@ def decode(path,day,hour,expected_parameters,expected_level):
 
 
 def run(args):
+    """Fetch bounded GFS analysis byte ranges for study dates and export fixed-site samples."""
     out=fresh_output(args.out);records=[];jobs=[]
     for day in DAYS:
         for hour in HOURS:
@@ -92,6 +96,7 @@ def run(args):
             except Exception as e:records.append(dict(day=day,hour=hour,url=url+'.idx',status='unavailable',error=str(e)[:200]))
     samples=[]
     def fetch(job):
+        """Download and decode one GRIB2 byte range for a study date, hour, and level group."""
         day,hour,url,r=job;path=out/'raw'/f'{day}_{hour}'/(r['label']+'.grib2')
         try:
             request=Request(url,headers={'Range':f"bytes={r['start']}-{r['end']}",'User-Agent':'Capstone-Research/1.0'})

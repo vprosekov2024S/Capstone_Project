@@ -153,6 +153,7 @@ def qc_distance_km(lat: np.ndarray, lon: np.ndarray, ts_sec: np.ndarray) -> tupl
 
 def _load_window_flights(month: str, start_utc: pd.Timestamp, end_utc: pd.Timestamp, cache: dict,
                          filtered_root: Path = FILTERED_ROOT) -> pd.DataFrame:
+    """Load flights within 100 km of Vandenberg during [start_utc, end_utc) and classify corridors."""
     daily_dir = filtered_root / month / "routes_100km_vandenberg" / "daily"
     days = sorted({
         start_utc.strftime("%Y%m%d"),
@@ -215,6 +216,7 @@ def _load_window_flights(month: str, start_utc: pd.Timestamp, end_utc: pd.Timest
 
 
 def run_multi_route_test(out_dir: Path = DEFAULT_OUT):
+    """Run the multi-corridor 100 km presence and non-launch weekday placebo comparison."""
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 

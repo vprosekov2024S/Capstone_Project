@@ -24,6 +24,7 @@ CELL_COLUMNS = ['analysis_utc', 'site', 'pressure_or_level', 'parameter', 'value
 
 
 def attach_segments(members, segments):
+    """Join original segment distances and endpoints onto memberships while checking unique source IDs."""
     keys = ['flight_key', 'variant']
     if segments.duplicated(keys).any() or members.duplicated(MEMBER_KEY).any():
         raise ValueError('Ambiguous segment or repeated window membership')
@@ -194,6 +195,7 @@ def member_evidence(members, tracks, features, complete_cycles, warning_days, ra
 
 
 def enrich_cases(cases, dates, links, evidence):
+    """Aggregate member-level coastal, weather, surface, retention, and polygon-hit flags onto primary cases."""
     if evidence.duplicated(MEMBER_KEY).any():
         raise ValueError('Duplicate evidence membership')
     joined=links.merge(evidence,on=MEMBER_KEY+['association_id','role'],how='left',validate='many_to_one',indicator=True)
@@ -226,6 +228,7 @@ def enrich_cases(cases, dates, links, evidence):
 
 
 def run(args):
+    """Run the June/August primary cohort audit across all 223 target records and fixed control-date slots."""
     review,tracks_root,boundaries,sources=args.review.resolve(),args.tracks.resolve(),args.boundaries.resolve(),args.case_sources.resolve()
     inputs=[review/name for name in ['fixed_control_comparisons.csv','planning_window_memberships.parquet',
         'all_calendar_control_candidates.csv','selected_plan_windows.csv','fixed_peer_surface_comparisons.csv',
@@ -332,6 +335,7 @@ def run(args):
 
 
 def report(out,summary,cohort):
+    """Plot cohort status counts and write the HTML audit summary for all primary comparisons."""
     import matplotlib.pyplot as plt
     labels={'missing_target_or_fixed_peer_segment':'Target or control segment missing',
         'missing_fixed_aircraft_hour_control':'Fixed control peers missing',
@@ -368,6 +372,7 @@ def report(out,summary,cohort):
 
 
 def add_arguments(parser):
+    """Register CLI arguments for the full Pacific cohort evidence audit."""
     for name in ['review','tracks','boundaries','case-sources','out']:
         parser.add_argument('--'+name,type=Path,required=True)
 

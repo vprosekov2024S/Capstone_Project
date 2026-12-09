@@ -44,14 +44,19 @@ def fetch(url,path,max_bytes,expected_size=None,expected_sha=None):
 class Joined:
     """Read split tar parts as one seekable local stream, without extraction paths."""
     def __init__(self,paths):
+        """Open split archive part files and record their byte sizes at stream offset zero."""
         self.streams=[Path(p).open('rb') for p in paths];self.sizes=[Path(p).stat().st_size for p in paths];self.position=0
-    def tell(self):return self.position
+    def tell(self):
+        """Return the current byte offset in the joined stream."""
+        return self.position
     def seek(self,offset,whence=0):
+        """Move the virtual read cursor relative to the start, current offset, or stream end."""
         if whence not in (0,1,2):raise ValueError('Invalid seek origin')
         position=offset if whence==0 else self.position+offset if whence==1 else sum(self.sizes)+offset
         if position<0:raise ValueError('Negative archive offset')
         self.position=position;return position
     def read(self,size=-1):
+        """Read up to size bytes sequentially across the underlying archive part streams."""
         remaining=sum(self.sizes)-self.position if size<0 else size;pieces=[];offset=self.position
         for stream,length in zip(self.streams,self.sizes):
             if offset>=length:offset-=length;continue
@@ -59,10 +64,12 @@ class Joined:
             if not remaining:break
         return b''.join(pieces)
     def close(self):
+        """Close all underlying archive part file streams."""
         for stream in self.streams:stream.close()
 
 
 def run(args):
+    """Download public ADS-B docs, direct traces, and optional release assets into a manifest-tracked output directory."""
     out=fresh_output(args.out);raw=out/'raw';raw.mkdir();records=[];direct=[];direct_traces=[]
     release_tag=getattr(args,'release',RELEASE)
     if release_tag not in [RELEASE,'v2026.07.14-planes-readsb-staging-0']:raise ValueError('Only the two predeclared July 14 release snapshots are supported')
@@ -93,6 +100,7 @@ def run(args):
             release=json.loads((raw/'release.json').read_text());assets=sorted([a for a in release['assets'] if '.tar' in a['name']],key=lambda a:a['name'])
             if not assets or sum(a['size'] for a in assets)>4_200_000_000:raise ValueError('Release exceeds the 4.2GB case-study cap or lacks tar parts')
             def download(a):
+                """Validate and download a single tar release asset with expected size and SHA-256 checks."""
                 if Path(a['name']).name!=a['name']:raise ValueError('Invalid release asset basename')
                 sha=a.get('digest','');sha=sha.removeprefix('sha256:') if sha.startswith('sha256:') else None
                 print('Downloading public asset: '+a['name'],flush=True)

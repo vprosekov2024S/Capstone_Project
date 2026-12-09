@@ -12,6 +12,7 @@ import pacific_gate_placebo as pgp
 
 class PacificGatePlaceboTests(unittest.TestCase):
     def _sample_cohort(self):
+        """Build synthetic member evidence and fixed control slot fixtures for 121W gate-crossing tests."""
         slots = pd.DataFrame([
             {"case_id": "c1", "control_window_id": "w1", "control_pacific_date": "2026-06-10"},
             {"case_id": "c1", "control_window_id": "w2", "control_pacific_date": "2026-06-17"},
@@ -48,6 +49,7 @@ class PacificGatePlaceboTests(unittest.TestCase):
         return members, slots
 
     def test_equal_date_weighting_and_missing_control_slot_preservation(self):
+        """Verify equal-date 121W averaging, missing slot preservation, unresolved status filtering, and False causal flags."""
         members, slots = self._sample_cohort()
         cases, placebos = pgp.compute_case_gate_comparisons(members, slots)
         c1 = cases[cases.case_id == "c1"].iloc[0]
@@ -72,6 +74,7 @@ class PacificGatePlaceboTests(unittest.TestCase):
         self.assertEqual(cases_filtered[cases_filtered.case_id == "c1"].iloc[0]["status"], "target_identity_clock_or_route_unresolved")
 
     def test_end_to_end_runner_writes_outputs_and_unverified_flags(self):
+        """Verify run_gate_placebo writes the placebo figure, counts complete cases, and keeps activation unverified."""
         members, slots = self._sample_cohort()
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)

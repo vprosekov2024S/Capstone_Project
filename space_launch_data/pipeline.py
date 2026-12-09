@@ -27,18 +27,24 @@ STAGES=["collect_public","collect_tracks","clean","restrictions","select_routes"
         "historical_model","sensitivity","prediction"]
 
 
-def now():return datetime.now(timezone.utc).isoformat()
+def now():
+    """Return the current UTC timestamp formatted as an ISO-8601 string."""
+    return datetime.now(timezone.utc).isoformat()
 
 
-def fingerprint(value):return hashlib.sha256(json.dumps(value,sort_keys=True,default=str).encode()).hexdigest()
+def fingerprint(value):
+    """Return a deterministic SHA-256 hex digest of JSON-serialized `value`."""
+    return hashlib.sha256(json.dumps(value,sort_keys=True,default=str).encode()).hexdigest()
 
 
 def file_id(path):
+    """Return file metadata for `path`, hashing content with SHA-256 for files up to 16 MiB."""
     path=Path(path)
     return identity(path,content_hash=path.stat().st_size<=16*1024**2)
 
 
 def matches_identity(record,path=None):
+    """Return True when `path` exists with matching byte size and either SHA-256 digest or mtime_ns."""
     p=Path(path or record["path"])
     if not p.is_file():return False
     stat=p.stat()
@@ -49,10 +55,12 @@ def matches_identity(record,path=None):
 
 
 def load_config(path):
+    """Load and validate a schema-v1 pipeline configuration JSON file, rejecting secrets and invalid stage settings."""
     path=Path(path).resolve();c=json.loads(path.read_text())
     allowed={"schema_version","workspace_root","month","airports","existing","restrictions","collection","cleaning","selection","research","settings"}
     if set(c)-allowed:raise ValueError("Unknown configuration fields: "+", ".join(sorted(set(c)-allowed)))
     def reject_secrets(x):
+        """Recursively reject configuration keys matching token, cookie, password, API key, auth, or secret patterns."""
         if isinstance(x,dict):
             for k,v in x.items():
                 if re.search(r"token|cookie|password|api_key|authorization|secret",k,re.I):
@@ -85,6 +93,7 @@ def load_config(path):
 
 
 def configured_path(c,section,key,required=True):
+    """Resolve a path configured at `c[section][key]` relative to `workspace_root`, raising if required and missing."""
     value=c.get(section,{}).get(key)
     if not value:
         if required:raise ValueError(f"Configure {section}.{key}")
@@ -93,6 +102,7 @@ def configured_path(c,section,key,required=True):
 
 
 def snapshot(folder):
+    """Return `file_id` metadata records for all files under `folder` excluding `log.txt`."""
     return [file_id(p) for p in sorted(Path(folder).rglob("*")) if p.is_file() and p.name!="log.txt"]
 
 
@@ -101,6 +111,7 @@ class StageError(RuntimeError):pass
 
 @contextmanager
 def run_lock(root):
+    """Acquire an exclusive `pipeline.lock` PID file under `root` (reaping dead PIDs) and unlink it on exit."""
     lock=root/"pipeline.lock"
     try:
         f=lock.open("x")
@@ -118,6 +129,7 @@ def run_lock(root):
 
 class Runner:
     def __init__(self,root,config,resume=False,retry_incomplete=False):
+        """Initialize or resume a pipeline run directory, verifying config fingerprint and recording runtime metadata."""
         self.root=Path(root).resolve();self.config=config;self.retry_incomplete=retry_incomplete
         self.root.mkdir(parents=True,exist_ok=True)
         self.path=self.root/"pipeline_state.json"
@@ -133,9 +145,11 @@ class Runner:
         self.state["runtime"]=self.runtime
 
     def save(self):
+        """Atomically persist `self.state` to `pipeline_state.json` via a temporary file."""
         temp=self.path.with_suffix(".tmp");write_json(temp,self.state);temp.replace(self.path)
 
     def stage(self,name,action,inputs=(),settings=None):
+        """Run or resume a fingerprinted stage, recording inputs, timings, output snapshots, and failures."""
         ids=[file_id(p) for p in sorted(set(Path(p).resolve() for p in inputs)) if p.is_file()]
         signature=fingerprint(dict(inputs=ids,settings=settings or {},code=self.code,runtime=self.runtime))
         old=self.state["stages"].get(name)
@@ -164,6 +178,7 @@ class Runner:
         return row
 
     def command(self,folder,script,args,accepted=(0,)):
+        """Execute a stage script in a new process group with timeout handling, logging stdout/stderr to `log.txt`."""
         command=[sys.executable,str(HERE/script),*[str(v) for v in args]]
         write_json(folder/"command.json",dict(argv=command,credentials="Environment only; values are not recorded"))
         timeout=self.config.get("settings",{}).get("stage_timeout_seconds",3600)
@@ -180,13 +195,16 @@ class Runner:
         return code
 
     def blocked(self,name,reason,inputs=()):
+        """Record a blocked pipeline stage with `blocked.json` and explanatory notes."""
         def action(out):
+            """Write `blocked.json` with the blocking reason and return a blocked stage status dict."""
             write_json(out/"blocked.json",dict(reason=reason))
             return dict(status="blocked",notes=[reason])
         return self.stage(name,action,inputs,dict(reason=reason))
 
 
 def cleaned_files(root):
+    """Validate `cleaning_report.json` outputs, row counts, and source file profiles under `root`."""
     report=json.loads((Path(root)/"cleaning_report.json").read_text())
     files=[]
     for item in report.get("files",{}).values():
@@ -204,6 +222,7 @@ def cleaned_files(root):
 
 
 def clean_table(root,kind):
+    """Return the unique completed cleaned Parquet path of `kind` from `cleaning_report.json`."""
     report=json.loads((Path(root)/"cleaning_report.json").read_text())
     rows=[r for r in report["files"].values() if r.get("kind")==kind and r.get("status","").startswith("complete")]
     if len(rows)!=1:raise ValueError(f"Expected one cleaned {kind} table")
@@ -211,6 +230,7 @@ def clean_table(root,kind):
 
 
 def route_files(root):
+    """Validate a completed `route_filter_report.json` export and return the report plus track and header paths."""
     report=json.loads((Path(root)/"route_filter_report.json").read_text())
     if not report.get("status","").startswith("export_complete"):raise ValueError("Route export is not complete")
     tracks=[];headers=[]
@@ -268,6 +288,7 @@ def research_readiness(paths):
 
 
 def execute(config,out,resume=False,retry_incomplete=False):
+    """Orchestrate collection, cleaning, restrictions, route selection, QC, candidates, and gated research stages."""
     runner=Runner(out,config,resume,retry_incomplete);c=config;existing=c.get("existing",{})
     month=c["month"];airport_args=["--airports",*c["airports"]]
     paths={k:configured_path(c,"research",k,False) for k in ["windows","comparisons","cohorts","scenarios","costs"]}
@@ -278,6 +299,7 @@ def execute(config,out,resume=False,retry_incomplete=False):
         try:
             public_source=configured_path(c,"existing","collection_run",False)
             def collect_public(folder):
+                """Reuse an existing public collection run or run `collect.py` for non-Sherlock datasets."""
                 if c["collection"]["mode"]=="existing":
                     if not public_source or not (public_source/"coverage_report.json").is_file():raise ValueError("Configure existing collection_run")
                     write_json(folder/"collection_source.json",dict(source=identity(public_source/"coverage_report.json"),network_used=False))
@@ -300,6 +322,7 @@ def execute(config,out,resume=False,retry_incomplete=False):
             enabled=c["collection"].get("sherlock_enabled",False)
             credentials=bool(os.environ.get("SHERLOCK_COOKIE") or os.environ.get("SHERLOCK_TOKEN"))
             def collect_tracks(folder):
+                """Reuse an existing Sherlock archive, block if unconfigured/unauthenticated, or run `download_month.py`."""
                 if not enabled:
                     if not raw_root or not (raw_root/month/"month_report.json").is_file():
                         write_json(folder/"blocked.json",dict(reason="No supplied track archive or enabled acquisition"))
@@ -318,6 +341,7 @@ def execute(config,out,resume=False,retry_incomplete=False):
             base_clean=configured_path(c,"existing","cleaned",False)
             base_files=cleaned_files(base_clean)[1] if base_clean and base_clean.is_dir() else []
             def clean(folder):
+                """Reuse existing cleaned tables, refresh public tables, or run `clean_data.py` across all sources."""
                 mode=c["cleaning"]["mode"]
                 if mode=="reuse":
                     if not base_clean:raise ValueError("Configure existing.cleaned")
@@ -351,6 +375,7 @@ def execute(config,out,resume=False,retry_incomplete=False):
             supporting={name:clean_table(clean_root,name) for name in ["flights","airports","weather_observations"]}
             restriction_root=configured_path(c,"restrictions","root")
             def restrictions(folder):
+                """Copy the restriction catalog, optionally rebuild saved July archives, and validate GeoJSON properties."""
                 target=folder/"catalog"
                 shutil.copytree(restriction_root,target)
                 if c["restrictions"]["mode"]=="rebuild_saved_july":
@@ -369,6 +394,7 @@ def execute(config,out,resume=False,retry_incomplete=False):
             if old_routes:
                 _,ts,hs=route_files(old_routes);route_inputs += [old_routes/"route_filter_report.json",old_routes/"selected_flights.parquet",*ts,*hs]
             def select(folder):
+                """Reuse an existing route export or run `filter_sherlock_routes.py` for the configured month and radius."""
                 if c["selection"]["mode"]=="reuse":
                     if not old_routes:raise ValueError("Configure existing.route_export")
                     report,tracks,headers=route_files(old_routes)
@@ -382,6 +408,7 @@ def execute(config,out,resume=False,retry_incomplete=False):
             selected=runner.stage("select_routes",select,route_inputs,c["selection"]);route_root=Path(selected["artifact"])
             _,tracks,headers=route_files(route_root)
             def measured(folder):
+                """Reuse a verified measurement cache or invoke `memo_pipeline.py measure` on selected tracks."""
                 cache=configured_path(c,"existing","measurement",False)
                 options=[p for p in sorted(folder.parent.glob("attempt_*/data"),reverse=True) if p!=folder/"data"]+([cache] if cache else [])
                 for cache in options:
@@ -394,6 +421,7 @@ def execute(config,out,resume=False,retry_incomplete=False):
             measure_root=Path(measurement["artifact"])
             critical=[measure_root/"track_metrics.parquet",supporting["airports"],route_root/"selected_flights.parquet"]
             def diagnose(folder):
+                """Reuse a verified diagnosis cache or invoke `diagnose_tracks.py` on measurement and cohort inputs."""
                 cache=configured_path(c,"existing","diagnosis",False)
                 options=[p for p in sorted(folder.parent.glob("attempt_*/data"),reverse=True) if p!=folder/"data"]+([cache] if cache else [])
                 for cache in options:
@@ -406,6 +434,7 @@ def execute(config,out,resume=False,retry_incomplete=False):
             diagnosed=runner.stage("diagnose",diagnose,[measure_root/"manifest.json",*critical,*tracks])
             diagnose_root=Path(diagnosed["artifact"])
             def candidates(folder):
+                """Run `build_cohort_candidates.py` to link observed scopes with BTS records and propose comparison candidates."""
                 runner.command(folder,"build_cohort_candidates.py",["--route-export",route_root,"--diagnosis",diagnose_root,
                     "--bts",supporting["flights"],"--airports",supporting["airports"],"--weather",supporting["weather_observations"],
                     "--restrictions",catalog,"--out",folder/"data"])
@@ -413,6 +442,7 @@ def execute(config,out,resume=False,retry_incomplete=False):
             candidate=runner.stage("cohort_candidates",candidates,[diagnose_root/"flight_diagnostics.parquet",diagnose_root/"contiguous_blocks.parquet",catalog,*supporting.values(),*tracks,*headers])
             candidate_root=Path(candidate["artifact"])
             def prepare_candidates(folder):
+                """Run `memo_pipeline.py prepare` on candidate airborne track points and cohort memberships."""
                 runner.command(folder,"memo_pipeline.py",["prepare","--tracks",candidate_root/"airborne_track_points.parquet",
                     "--cohort",candidate_root/"flight_cohorts.csv","--out",folder/"data"])
                 return dict(artifact=folder/"data")
@@ -421,6 +451,7 @@ def execute(config,out,resume=False,retry_incomplete=False):
             # Review's original standalone contract locates prepared/observations.csv
             # under its preparation folder. A small explicit bundle keeps stages immutable.
             def compare(folder):
+                """Bundle candidate outputs and run `review_comparisons.py` for descriptive comparison diagnostics."""
                 bundle=folder/"input_bundle";bundle.mkdir()
                 for name in ["window_candidates.csv","comparison_candidates.csv","flight_scope_review.csv","launch_route_time_support.csv"]:
                     shutil.copy2(candidate_root/name,bundle/name)
@@ -433,6 +464,7 @@ def execute(config,out,resume=False,retry_incomplete=False):
             runner.stage("comparison_review",compare,review_inputs)
             problems=research_readiness(paths)
             def gate(folder):
+                """Write `readiness.json` and gate downstream research modeling until reviewed inputs pass `research_readiness`."""
                 write_json(folder/"readiness.json",dict(ready=not problems,missing_evidence=problems,
                     note="Generated candidate review flags are never promoted automatically"))
                 return dict(status="blocked" if problems else "complete",notes=problems)
@@ -443,6 +475,7 @@ def execute(config,out,resume=False,retry_incomplete=False):
             else:
                 research_tracks=[(Path(c["workspace_root"])/p).resolve() for p in c.get("research",{}).get("track_paths",[])] or [candidate_root/"airborne_track_points.parquet"]
                 def research_prepare(folder):
+                    """Run `memo_pipeline.py prepare` on reviewed research cohort inputs and configured track files."""
                     runner.command(folder,"memo_pipeline.py",["prepare","--tracks",*research_tracks,
                         "--cohort",paths["cohorts"],"--out",folder/"data"])
                     return dict(artifact=folder/"data")
@@ -451,6 +484,7 @@ def execute(config,out,resume=False,retry_incomplete=False):
                 args=["--windows",paths["windows"],"--comparisons",paths["comparisons"],"--observations",ro,
                     "--bootstrap-runs",s.get("bootstrap_runs",2000),"--seed",s.get("seed",2026)]
                 def historical(folder):
+                    """Run `memo_pipeline.py model` on reviewed windows, comparisons, and prepared research observations."""
                     runner.command(folder,"memo_pipeline.py",["model",*args,"--out",folder/"data"])
                     return dict(artifact=folder/"data")
                 model=runner.stage("historical_model",historical,[paths["windows"],paths["comparisons"],ro],s)
@@ -460,6 +494,7 @@ def execute(config,out,resume=False,retry_incomplete=False):
                     runner.blocked("prediction","No complete eligible historical events")
                 else:
                     def sensitivity(folder):
+                        """Run `memo_pipeline.py sensitivity` across alternative matching configurations."""
                         runner.command(folder,"memo_pipeline.py",["sensitivity",*args,"--out",folder/"data"])
                         return dict(artifact=folder/"data")
                     runner.stage("sensitivity",sensitivity,[paths["windows"],paths["comparisons"],ro],s)
@@ -468,6 +503,7 @@ def execute(config,out,resume=False,retry_incomplete=False):
                         runner.blocked("prediction","Need at least two projection-eligible events and sourced low/expected/high scenarios",[model_root/"historical_event_impacts.csv"])
                     else:
                         def prediction(folder):
+                            """Run `memo_pipeline.py predict` using projection-eligible historical events, scenarios, and optional costs."""
                             options=["predict","--events",model_root/"historical_event_impacts.csv","--scenarios",scenarios,
                                 "--runs",s.get("simulation_runs",10000),"--seed",s.get("seed",2026),"--out",folder/"data"]
                             if paths["costs"] and paths["costs"].is_file() and not pd.read_csv(paths["costs"]).empty:options += ["--costs",paths["costs"]]
@@ -483,8 +519,10 @@ def execute(config,out,resume=False,retry_incomplete=False):
 
 
 def render_report(runner):
+    """Render the pipeline `index.html` stage summary dashboard and write `summary.json` from `runner.state`."""
     root=runner.root;state=runner.state
     def link(path,label):
+        """Return a relative HTML link under `root`, or an escaped external-source label if outside `root`."""
         p=Path(path)
         try:relative=p.relative_to(root)
         except ValueError:return html.escape(label)+" (external source; see provenance)"
@@ -529,6 +567,7 @@ def render_report(runner):
 
 
 def main(argv=None):
+    """Parse `plan`, `run`, and optional subcommands, execute the selected command, and return the exit code."""
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest="command",required=True)
     for command in ["plan","run"]:
         a=sub.add_parser(command);a.add_argument("--config",type=Path,required=True)

@@ -25,6 +25,7 @@ FOCUS=['2026-07-13|UA|2390|LAX|HNL|1845','2026-07-13|DL|443|LAX|HNL|1837']
 
 
 def route_evolution(frame,callsign):
+    """Track chronological normalized Field-10 route-text versions and timestamp conflicts for a callsign."""
     f=frame.copy();f['timestamp_utc']=pd.to_datetime(f.timestamp_utc,utc=True,format='mixed')
     f=f.sort_values(['timestamp_utc','raw_line']);f['normalized_route_key']=f.route.map(route_key)
     f['exact_callsign_route_available']=f.callsign.eq(callsign)&f.category.astype(str).isin(['1','4'])&f.normalized_route_key.notna()
@@ -42,6 +43,7 @@ def route_evolution(frame,callsign):
 
 
 def rich_points(scopes,points):
+    """Join altitude, ground speed, source, and track status from cleaned tracks onto case points."""
     rows=[]
     for path,group in scopes.groupby('track_path'):
         columns=['flight_id','timestamp_utc','latitude','longitude','altitude_ft','ground_speed_knots','source','track_status','category','source_file','fltKey']
@@ -59,6 +61,7 @@ def rich_points(scopes,points):
 
 
 def point_lineage(frame,raw_paths):
+    """Match case track points back to line numbers in preserved raw IFF type-3 excerpts."""
     lookup={}
     for path in raw_paths:
         source_name=path.name.replace('.lines.txt','.csv.gz')
@@ -79,6 +82,7 @@ def point_lineage(frame,raw_paths):
 
 
 def mission_evidence(study):
+    """Extract Starlink 15-14 status lines, release-keyword contexts, and primary/backup plan envelopes."""
     capture=pd.read_csv(study/'advisory_capture_review.csv');rows=[];search=[];envelopes=[]
     for r in capture.itertuples():
         if not str(r.issued_utc).startswith(('2026-07-13','2026-07-14')) or not is_true(r.raw_text_available):continue
@@ -116,6 +120,7 @@ def published_bars(envelopes,blocks):
 
 
 def run(args):
+    """Build the two-flight diagnostic case study with lineage, route evolution, timelines, and ADS-B checks."""
     inputs=[args.study/'summary.json',args.study/'observed_published_intersecting_links.csv',args.study/'published_component_blocks.geojson',
         args.study/'advisory_capture_review.csv',args.coastal/'national_window_population.csv',args.coastal/'national_observed_points.parquet',
         args.coastal/'missing_coastal_track_requests.csv',args.coastal/'fixed_windows.csv',args.plans/'all_route_messages.csv',
@@ -160,6 +165,7 @@ def run(args):
         selected_messages=history[history.callsign.eq(call)&history.category.astype(str).isin(['1','4'])]
         latest=snapshot(selected_messages,first);pre=snapshot(selected_messages,pd.Timestamp(window.start_utc))
         def event(label,time,end=None,basis='',source_ref=''):
+            """Append one UTC/Pacific timeline entry with explicit time basis and unverified activation flag."""
             when=pd.Timestamp(time);timeline.append(dict(flight_key=key,callsign=call,label=label,start_utc=when,end_utc=pd.Timestamp(end) if end is not None else None,
                 start_pacific=when.tz_convert('America/Los_Angeles').isoformat(),end_pacific=pd.Timestamp(end).tz_convert('America/Los_Angeles').isoformat() if end is not None else None,
                 time_basis=basis,source_reference=source_ref,actual_activation_verified=False))
@@ -235,6 +241,7 @@ def run(args):
 
 
 def plot_cases(out,summary,rich,links,args,adsb_frames,histories,blocks,bars):
+    """Render annotated case maps and the combined chronological timeline for both diagnostic cases."""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -294,6 +301,7 @@ def plot_cases(out,summary,rich,links,args,adsb_frames,histories,blocks,bars):
 
 
 def write_report(out,summary,cases,availability,compared):
+    """Write the HTML two-flight case-study report summarizing timelines, route text, and ADS-B checks."""
     body='<h1>UAL2390 and DAL443: two diagnostic case studies</h1><p>Selected after published-footprint overlaps were found. All sixteen original journeys and three control dates remain in the parent study. This is a case illustration, not a causal sample or distance-impact estimate.</p>'
     body+='<img src="case_timeline.png" alt="Case chronology with distinct time bases"><p>At 01:32 UTC, the FAA published that the rocket “has launched”; the accepted-link overlaps follow about 39–42 minutes later. That publication does not establish the actual liftoff timestamp or Area A reopening. Published A/B end times and the broader mission-plan envelope remain separate. The chart shows the primary attempt; the next-day backup remains in the envelope and event ledgers. All 42 original component/time blocks remain in the GeoJSON export.</p>'
     for r in cases.itertuples():
@@ -314,6 +322,7 @@ def write_report(out,summary,cases,availability,compared):
 
 
 def add_arguments(p):
+    """Register CLI arguments for the two-flight diagnostic case study."""
     root=Path(__file__).resolve().parents[1]
     defaults=dict(study='impact_modeling/coastal_study_2026-11-17',coastal='impact_modeling/coastal_lax_hnl_complete_2026-11-16',
         plans='impact_modeling/coastal_plan_routes_2026-11-16_complete',pilot='impact_modeling/pilot_lax_hnl_national_2026-11-16',

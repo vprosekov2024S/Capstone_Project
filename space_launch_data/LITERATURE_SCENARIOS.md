@@ -1,9 +1,15 @@
 # Literature-Based 1-, 3-, and 5-Year Impact Estimation Scenarios
 
-Latest verified output: `../impact_modeling/literature_scenarios_verified_2026-12-01/`
+Latest verified output: `../impact_modeling/literature_scenarios_verified_2026-12-02/`
 (`report_summary.md`, `horizon_summary_1_3_5yr.csv`, `scenario_matrix.csv`,
 `annual_in_1_3_5yr_estimates.png`, `cumulative_1_3_5yr_estimates.png`,
-`past_launch_accuracy.png`, `summary.json`).
+`past_launch_accuracy.png`, `past_launch_accuracy.json`, `summary.json`).
+
+## June–August 2026 Empirical Grounding (All 3 Months)
+
+- **Cadence:** June–August 2026 had **23 launches (92/yr annualized)**, directly matching the 2027 Expected projection (**91/yr**); Jan–Nov 2026 YTD (**81.8/yr** Falcon) matches the **82/yr** Low/EIS baseline.
+- **Corridor exposure:** June+August 100 km checks show overland SoCal/CA routes stayed flat (**~0%**) while Outbound → Hawaii dropped **−57.3%** (and shifted **123.1 km** at `121°W`, `p = 0.0004`), empirically supporting why Vandenberg sits closer to **Low (4/launch) – Medium (14/launch)** than the East Coast **36/launch** upper bound.
+- **3-Month FAA `ZLA` NOTAM Audit (23/23 launches):** **15/23 (65%)** cancelled early (Jun `5/8`, Jul `5/8`, Aug `5/7`; avg **1.8 hrs** cut off a **4.0 hr** average ZLA window, ~29% fewer total published-window hours across all 23 launches) and **8/23 (35%)** expired. `actual_activation_verified` remains `false`.
 
 ## Purpose
 

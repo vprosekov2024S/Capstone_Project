@@ -14,6 +14,7 @@ from memo_tracks import track_metrics
 
 class CandidateTests(unittest.TestCase):
     def fixtures(self):
+        """Construct synthetic header, diagnosis, block, BTS, and carrier-code DataFrames for association tests."""
         header=pd.DataFrame([dict(flight_id="a",callsign="SWA0012",origin_iata=None,estimated_origin_iata="AAA",
             destination_iata="BBB",estimated_destination_iata="BBB",aircraft_type="B738")])
         diagnosis=pd.DataFrame([dict(flight_id="a",route_origin=None,recomputed_pass=False,
@@ -27,6 +28,7 @@ class CandidateTests(unittest.TestCase):
         return header,diagnosis,blocks,bts,codes
 
     def test_estimated_route_requires_independent_time_overlapping_match(self):
+        """Verify estimated origin associations succeed on strict time overlap and reject boundary-touching intervals."""
         audit,pairs,matches=associate(*self.fixtures())
         self.assertEqual(len(matches),1)
         self.assertEqual(matches.iloc[0].origin_evidence,"estimated")
@@ -37,6 +39,7 @@ class CandidateTests(unittest.TestCase):
         self.assertEqual(len(associate(*args)[2]),0)  # Exact end/start is not overlap.
 
     def test_two_matching_records_are_not_resolved_arbitrarily(self):
+        """Verify multiple matching BTS rows produce ambiguous_bts_records and zero selected matches."""
         args=list(self.fixtures());args[3]=pd.concat([args[3],args[3]],ignore_index=True)
         audit,pairs,matches=associate(*args)
         self.assertEqual(len(matches),0)
@@ -44,10 +47,12 @@ class CandidateTests(unittest.TestCase):
         self.assertEqual(audit.iloc[0].identity_status,"ambiguous_bts_records")
 
     def test_callsign_suffix_letters_are_not_silently_stripped(self):
+        """Verify callsigns with trailing letters do not match numeric BTS flight numbers."""
         args=list(self.fixtures());args[0]["callsign"]="SWA12A"
         self.assertEqual(len(associate(*args)[2]),0)
 
     def test_raw_bts_clocks_check_derived_utc_in_airport_timezone(self):
+        """Verify raw_clock_checks validates derived UTC times against airport timezones and rejects invalid clocks."""
         match=dict(candidate_origin="AAA",candidate_destination="BBB",WheelsOff="2400",WheelsOn="0100",
             wheels_off_utc_derived=pd.Timestamp("2026-07-02T07:00Z"),wheels_on_utc_derived=pd.Timestamp("2026-07-02T08:00Z"))
         airports={"AAA":dict(tz="America/Los_Angeles"),"BBB":dict(tz="America/Los_Angeles")}
@@ -58,6 +63,7 @@ class CandidateTests(unittest.TestCase):
         self.assertIsNone(raw_clock_minutes("1260"))
 
     def test_airborne_trimming_removes_only_independently_bounded_ground_gap(self):
+        """Verify clipping to the airborne window passes QC when pre-takeoff gaps are excluded and fails on airborne gaps."""
         t=pd.Timestamp("2026-07-01T10:00Z")
         frame=pd.DataFrame(dict(timestamp_utc=[t+pd.Timedelta(seconds=s) for s in [-600,0,60,120]],
             longitude=[0.,0.,.005,.01],latitude=0.,category=1))
@@ -72,6 +78,7 @@ class CandidateTests(unittest.TestCase):
         self.assertFalse(track_metrics(broken)["track_quality_ok"])
 
     def test_partial_boundary_coverage_fails_even_when_distance_passes(self):
+        """Verify scope_evidence fails the airborne scope screen when track coverage starts too late after wheels-off."""
         t=pd.Timestamp("2026-07-01T10:00Z")
         frame=pd.DataFrame(dict(timestamp_utc=pd.date_range(t,periods=3,freq="60s"),longitude=[0.,.005,.01],latitude=0.,category=1))
         match=dict(wheels_off_utc_derived=t-pd.Timedelta(seconds=121),wheels_on_utc_derived=frame.timestamp_utc.max(),
@@ -80,13 +87,16 @@ class CandidateTests(unittest.TestCase):
         self.assertFalse(scope_evidence(frame,track_metrics(frame),match,{"AAA":dict(lon=0,lat=0),"BBB":dict(lon=.01,lat=0)})["airborne_scope_screen_pass"])
 
     def feature(self,start,end,event="event",identifier="block",launch_day=True):
+        """Build a synthetic archived notice feature dictionary for window candidate tests."""
         return dict(properties=dict(start_utc=start,end_utc=end,event_id=event,window_id=identifier,
             overlaps_catalog_launch_pacific_day=launch_day,source="archived-notice"))
 
     def spans(self):
+        """Return a single-row DataFrame covering the full synthetic study source bounds."""
         return pd.DataFrame([dict(start_utc=pd.Timestamp("2026-05-01T00:00Z"),end_utc=pd.Timestamp("2026-10-01T00:00Z"))])
 
     def test_disjoint_blocks_never_become_one_envelope(self):
+        """Verify union_slices preserves disjoint notice blocks as separate non-overlapping intervals."""
         f=[self.feature("2026-07-07T06:08Z","2026-07-07T08:31Z"),
            self.feature("2026-07-07T10:01Z","2026-07-07T11:10Z",identifier="remote")]
         slices=union_slices(f)
@@ -94,6 +104,7 @@ class CandidateTests(unittest.TestCase):
         self.assertLess(slices[0][1],slices[1][0])
 
     def test_backup_notice_excludes_control_and_does_not_shift_dates(self):
+        """Verify overlapping backup notices mark control candidates ineligible without shifting dates or verifying timing."""
         features=[self.feature("2026-07-07T06:08Z","2026-07-07T08:31Z"),
             self.feature("2026-07-14T08:40Z","2026-07-14T09:00Z",event="other",identifier="backup",launch_day=False)]
         windows,proposals=window_candidates(features,self.spans(),weeks=1)
@@ -105,11 +116,13 @@ class CandidateTests(unittest.TestCase):
         self.assertTrue((windows.timing_verified==False).all())
 
     def test_source_bounds_do_not_bridge_missing_day(self):
+        """Verify within_source_bounds returns False when an interval spans a missing day between source spans."""
         spans=pd.DataFrame([dict(start_utc=pd.Timestamp("2026-07-01T05:00Z"),end_utc=pd.Timestamp("2026-07-02T05:00Z")),
             dict(start_utc=pd.Timestamp("2026-07-03T05:00Z"),end_utc=pd.Timestamp("2026-07-04T05:00Z"))])
         self.assertFalse(within_source_bounds(pd.Timestamp("2026-07-02T04:00Z"),pd.Timestamp("2026-07-03T06:00Z"),spans))
 
     def test_duplicate_scope_selection_uses_coverage_not_distance(self):
+        """Verify choose_scopes selects the scope with tighter airborne endpoint coverage rather than shorter distance."""
         _,_,matches=associate(*self.fixtures())
         matches=pd.concat([matches,matches.assign(flight_id="b")],ignore_index=True)
         metrics=pd.DataFrame([dict(flight_id="a",airborne_scope_screen_pass=True,start_after_wheels_off_seconds=10.,
@@ -119,6 +132,7 @@ class CandidateTests(unittest.TestCase):
         self.assertEqual(selected.loc[selected.selected_scope_for_bts_key,"flight_id"].tolist(),["a"])
 
     def test_time_strata_do_not_count_different_hours_as_supported_controls(self):
+        """Verify support_table requires observed source bounds and drops mismatched-hour controls when time_strata is enabled."""
         rows=[];windows=[];links=[]
         for i,day in enumerate([1,8,15,22]):
             wid="w"+str(i)
@@ -135,6 +149,7 @@ class CandidateTests(unittest.TestCase):
         self.assertEqual(support_table(cohort,windows,links,time_strata=True).iloc[0].candidate_control_dates,0)
 
     def test_membership_is_broad_airborne_overlap_and_approves_no_review(self):
+        """Verify memberships includes overlapping airborne scopes using window start as reference time with all review flags false."""
         t=pd.Timestamp("2026-07-01T14:00Z")
         scope=pd.DataFrame([dict(candidate_scope_eligible=True,flight_id="a",flight_key="physical-a",candidate_origin="AAA",
             candidate_destination="BBB",aircraft_type="B738",airborne_observed_start_utc=t-pd.Timedelta(minutes=10),

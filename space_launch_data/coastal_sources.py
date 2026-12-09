@@ -14,6 +14,7 @@ from memo_common import fresh_output, identity, write_json
 
 
 def acquire(args):
+    """Download public NASR cycle archives, ATCSCC form, and GFS index manifests."""
     out=fresh_output(args.out);records=[];failures=[]
     if getattr(args,'reuse',None):shutil.copytree(args.reuse/'raw',out/'raw')
     jobs=[]
@@ -26,6 +27,7 @@ def acquire(args):
     for day in ['20260707','20260714','20260721','20260728']:
         jobs.append((f'gfs/{day}_00_f000.idx',f'https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.{day}/00/atmos/gfs.t00z.pgrb2.0p25.f000.idx','text'))
     def fetch(job):
+        """Fetch one source URL into the output raw directory and return its manifest record."""
         name,url,kind=job;http=HTTP(out/'raw',timeout_seconds=45,attempts=2)
         try:
             path=http.fetch(name,url,kind=kind)

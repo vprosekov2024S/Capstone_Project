@@ -26,6 +26,7 @@ FIELDS=['latitude','longitude','ground_speed_knots','category','source','track_s
 
 
 def raw_point(row):
+    """Parse an IFF type-3 CSV row into timestamp, coordinates, ground speed, category, source, and track status."""
     if len(row)<22 or row[0]!='3':raise ValueError('Expected full IFF type-3 row')
     return dict(timestamp_utc=pd.Timestamp(utc(row[1])),latitude=float(row[9]),longitude=float(row[10]),
         ground_speed_knots=float(row[16]) if row[16] not in ['', '?', '-99'] else None,
@@ -66,6 +67,7 @@ def extract_raw(path,keys,target):
 
 
 def rich_context(path,requests):
+    """Query enriched track points from `path` for each requested `source_flight_id` within its `[a, b]` UTC window."""
     schema=pq.read_schema(path)
     if not {'flight_id','timestamp_utc',*FIELDS}<=set(schema.names):raise ValueError('Missing enriched source fields')
     db=duckdb.connect()
@@ -78,6 +80,7 @@ def rich_context(path,requests):
 
 
 def point_at(frame,time,longitude,latitude):
+    """Return the single enriched track row in `frame` matching `time`, `longitude`, and `latitude`."""
     q=frame[pd.to_datetime(frame.timestamp_utc,utc=True).eq(pd.Timestamp(time))&
         np.isclose(frame.longitude,longitude,rtol=0,atol=1e-8)&np.isclose(frame.latitude,latitude,rtol=0,atol=1e-8)]
     if len(q)!=1:raise ValueError('Expected one enriched point for the rejected-link endpoint')
@@ -85,6 +88,7 @@ def point_at(frame,time,longitude,latitude):
 
 
 def pair_metrics(before,after):
+    """Compute elapsed seconds, geodesic implied speed in knots, and source/status transitions across a rejected point pair."""
     dt=(pd.Timestamp(after['timestamp_utc'])-pd.Timestamp(before['timestamp_utc'])).total_seconds()
     if dt<=0:raise ValueError('Rejected-link points must have increasing timestamps')
     meters=GEOD.inv(before['longitude'],before['latitude'],after['longitude'],after['latitude'])[2]
@@ -95,6 +99,7 @@ def pair_metrics(before,after):
 
 
 def run(args):
+    """Trace rejected coastal speed links across raw IFF, imported, and cleaned tables and write audit outputs and plots."""
     root=Path(__file__).resolve().parents[1]
     missing=args.coastal/'missing_coastal_track_requests.csv';scope=args.pilot/'scope_review.csv'
     state_path=args.run/'pipeline_state.json';state=json.loads(state_path.read_text())
@@ -181,6 +186,7 @@ def run(args):
 
 
 def plot_context(out,points,requests):
+    """Plot observed segment implied speeds around each rejected link against the 750-knot QC threshold."""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -200,6 +206,7 @@ def plot_context(out,points,requests):
 
 
 def add_arguments(p):
+    """Register CLI arguments for pipeline run directory, pilot directory, coastal feasibility directory, and output path."""
     p.add_argument('--run',type=Path,required=True);p.add_argument('--pilot',type=Path,required=True);p.add_argument('--coastal',type=Path,required=True);p.add_argument('--out',type=Path,required=True)
 
 

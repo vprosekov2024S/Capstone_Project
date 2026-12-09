@@ -16,6 +16,7 @@ from scenario_prediction import COST_COLUMNS, SCENARIO_COLUMNS, predict
 
 
 def initialize(out):
+    """Create empty CSV review and scenario input templates in `out` without overwriting existing files."""
     out = Path(out)
     tables = {"windows.csv": WINDOW_COLUMNS, "comparisons.csv": COMPARISON_COLUMNS,
               "flight_cohorts.csv": COHORT_COLUMNS, "forecast_scenarios.csv": SCENARIO_COLUMNS,
@@ -29,6 +30,7 @@ def initialize(out):
 
 
 def audit(project, out):
+    """Inventory cleaned Parquet metadata, manual inputs, prior EDA gaps, and launch candidates without estimating impacts."""
     project = Path(project).resolve()
     if not (project / "collect.py").exists():
         raise ValueError("--project must name the space_launch_data folder")
@@ -99,6 +101,7 @@ def audit(project, out):
 
 
 def suggest_controls(windows_path, out, weeks=8, guard_minutes=120):
+    """Propose unreviewed same-Pacific-weekday comparison windows within `weeks` while excluding guarded launch overlaps."""
     if weeks < 2 or guard_minutes < 0:
         raise ValueError("Use at least two nearby weeks and a nonnegative guard")
     windows = read_table(windows_path)
@@ -140,6 +143,7 @@ def suggest_controls(windows_path, out, weeks=8, guard_minutes=120):
 
 
 def sensitivity(windows_path, comparisons_path, observations_path, out, seed=2026, bootstrap_runs=2000):
+    """Run `model` across four matching-horizon, hour-block, and guard-minute variants and tabulate retained support."""
     out = fresh_output(out, [windows_path, comparisons_path, observations_path])
     configurations = [dict(name="base", max_days=56, hour_block=2, guard_minutes=120),
                       dict(name="nearby_weeks", max_days=28, hour_block=2, guard_minutes=120),
@@ -164,11 +168,13 @@ def sensitivity(windows_path, comparisons_path, observations_path, out, seed=202
 
 
 def write_html(path, title, body):
+    """Wrap HTML `body` in a styled standalone document with escaped `title` and write it to `path`."""
     css = "body{font:16px/1.6 system-ui,sans-serif;max-width:1100px;margin:40px auto;padding:0 24px;color:#203343}h1{line-height:1.2}h2{margin-top:32px}table{border-collapse:collapse;font-size:13px;display:block;overflow-x:auto}td,th{padding:8px 12px;border-bottom:1px solid #dce5ec;text-align:right}th{background:#eaf1f6}li{margin:7px 0}"
     Path(path).write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + html.escape(title) + '</title><style>' + css + '</style></head><body>' + body + '</body></html>')
 
 
 def report(inputs, out):
+    """Render an HTML analysis report and provenance index from completed stage directories in `inputs`."""
     inputs = [Path(p).resolve() for p in inputs]
     out = fresh_output(out, inputs)
     body = "<h1>Space launch impacts: reproducible analysis</h1><p>Launch-period associations and conditional future scenarios.</p>"
@@ -200,6 +206,7 @@ def report(inputs, out):
 
 
 def main(argv=None):
+    """Parse CLI subcommands for the TM2/TM3 memo pipeline, execute the requested stage, and print JSON output."""
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("init", help="Create empty review/scenario input templates")

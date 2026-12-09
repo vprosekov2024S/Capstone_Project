@@ -25,6 +25,7 @@ VERSION = "1.2"
 
 
 def json_default(value):
+    """Serialize timestamps, dates, NumPy scalars, and Path objects for JSON output."""
     if isinstance(value, (datetime, pd.Timestamp)): return value.isoformat()
     if hasattr(value, "isoformat"): return value.isoformat()
     if isinstance(value, np.generic): return value.item()
@@ -33,10 +34,12 @@ def json_default(value):
 
 
 def write_json(path, value):
+    """Write value as formatted JSON to path without allowing NaN values."""
     path.write_text(json.dumps(value, indent=2, default=json_default, allow_nan=False)+"\n")
 
 
 def month_days(month):
+    """Return the daily DatetimeIndex spanning the YYYY-MM month."""
     start = pd.Timestamp(month + "-01")
     return pd.date_range(start, start + pd.offsets.MonthEnd(0))
 
@@ -71,6 +74,7 @@ def inventory(root, report):
 
 
 def read_table(files, name, columns=None):
+    """Read a validated non-Sherlock Parquet table, verifying requested columns exist."""
     item = files.get("non_sherlock/"+name)
     if item is None: return None
     path = item["resolved_path"]
@@ -82,6 +86,7 @@ def read_table(files, name, columns=None):
 
 
 def flight_cohort(frame, days):
+    """Filter BTS flights to the study month days, validate flight keys, and compute delay flags."""
     frame = frame.copy()
     frame["date"] = pd.to_datetime(frame.scheduled_departure_pacific_date).dt.normalize()
     frame = frame.loc[frame.date.isin(days)].copy()
@@ -97,6 +102,7 @@ def flight_cohort(frame, days):
 
 
 def daily_summary(flights, days):
+    """Aggregate daily arrival delay, cancellation, and diversion metrics reindexed over days."""
     daily = flights.groupby("date").agg(
         flight_records=("flight_key", "size"), delay_observations=("arrival_delay", "count"),
         mean_arrival_delay=("arrival_delay", "mean"), median_arrival_delay=("arrival_delay", "median"),
@@ -109,6 +115,7 @@ def daily_summary(flights, days):
 
 
 def style():
+    """Apply consistent Matplotlib typography, grid, and color styling for EDA figures."""
     plt.rcParams.update({"font.family":"DejaVu Sans", "font.size":11,
         "axes.titlesize":16, "axes.titleweight":"bold", "axes.labelsize":11,
         "axes.spines.top":False, "axes.spines.right":False,
@@ -118,18 +125,21 @@ def style():
 
 
 def date_axis(ax, days):
+    """Format the x-axis of ax with month-day ticks spanning the study month."""
     ax.set_xlim(days[0]-pd.Timedelta(hours=12), days[-1]+pd.Timedelta(hours=12))
     ax.xaxis.set_major_locator(mdates.DayLocator(interval=3))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %d"))
 
 
 def launch_marks(ax, dates):
+    """Shade launch calendar NET dates as vertical context bands on ax."""
     for day in dates:
         ax.axvspan(day-pd.Timedelta(hours=5), day+pd.Timedelta(hours=5),
                    color=LAUNCH_COLOR, alpha=.13, linewidth=0)
 
 
 def sherlock_exclusion_marks(ax, dates):
+    """Shade and label excluded Sherlock fileset dates on ax."""
     for day in dates:
         ax.axvspan(day-pd.Timedelta(hours=12),day+pd.Timedelta(hours=12),
                    color="#8A929C",alpha=.18,linewidth=0)
@@ -139,10 +149,12 @@ def sherlock_exclusion_marks(ax, dates):
 
 class Figures:
     def __init__(self, out, month):
+        """Initialize the figure output directory and figure metadata list."""
         self.out, self.month, self.items = out, month, []
         (out/"figures").mkdir(parents=True, exist_ok=True)
 
     def save(self, fig, slug, caption):
+        """Annotate fig with caption, save PNG/SVG outputs, and record figure metadata."""
         fig.text(.055, .026, caption, fontsize=9, color="#445465", va="bottom")
         fig.tight_layout(rect=(.02,.10,.99,.98))
         for suffix in ("png", "svg"):
@@ -154,6 +166,7 @@ class Figures:
 
 
 def non_sherlock_eda(files, report, days, airports, figures, tables, summary, notes, include_net_comparisons=True):
+    """Run descriptive EDA and generate tables and plots for BTS flights, weather, fuel, and launch calendar."""
     columns = ["flight_key","scheduled_departure_pacific_date","scheduled_departure_pacific_hour",
         "Origin","Dest","Reporting_Airline","Cancelled","Diverted","completed_nondiverted",
         "ArrDelay","DepDelay","AirTime","ActualElapsedTime","CRSElapsedTime",
@@ -352,6 +365,7 @@ def non_sherlock_eda(files, report, days, airports, figures, tables, summary, no
 
 
 def sherlock_eda(files, report, days, airports, figures, tables, summary, notes, event_counts, excluded_days=()):
+    """Summarize available cleaned Sherlock record counts, airport headers, aircraft types, and optional EV labels."""
     excluded_dates=pd.DatetimeIndex([day for day in days if day.day in set(excluded_days)])
     summary["excluded_sherlock_fileset_dates"]=[day.date().isoformat() for day in excluded_dates]
     if len(excluded_dates):
@@ -382,6 +396,7 @@ def sherlock_eda(files, report, days, airports, figures, tables, summary, notes,
             for batch in pq.ParquetFile(path).iter_batches(batch_size=100_000,columns=cols):
                 frame=batch.to_pandas()
                 def norm(col):
+                    """Return an uppercase stripped string Series for col with airport ICAO aliases normalized."""
                     return frame[col].astype("string").str.strip().str.upper().replace(aliases) if col in frame else pd.Series(pd.NA,index=frame.index,dtype="string")
                 origin,dest=norm("origin"),norm("destination")
                 listed=origin.isin(airports)|dest.isin(airports)
@@ -446,6 +461,7 @@ def sherlock_eda(files, report, days, airports, figures, tables, summary, notes,
 
 
 def make_report(out, summary, notes, figures):
+    """Render Markdown and HTML descriptive EDA reports linking generated figures and notes."""
     findings=[]
     if "sherlock_routes" in summary:
         data=summary["sherlock_routes"]
@@ -485,6 +501,7 @@ body{font:17px/1.6 system-ui,sans-serif;color:#203248;background:#eef2f6;margin:
 
 
 def gap_note(gap):
+    """Format a human-readable coverage-gap note from a cleaning report gap entry."""
     source=gap.get("source","Unknown source")
     if source=="sherlock":
         return f"Sherlock {gap.get('job','')}: {gap.get('details','coverage unavailable')}. This is a coverage gap, not zero activity."
@@ -500,6 +517,7 @@ def gap_note(gap):
 
 
 def main(argv=None):
+    """Parse CLI arguments and run descriptive EDA for a cleaned monthly dataset or route export."""
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--month",default="2026-07")
     parser.add_argument("--cleaned",type=Path,help="Folder containing cleaning_report.json; default cleaned/MONTH")

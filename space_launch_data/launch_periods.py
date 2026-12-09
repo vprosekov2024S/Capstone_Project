@@ -21,6 +21,7 @@ METRICS = ["additional_distance_km", "potentially_affected_flights", "excess_fla
 
 
 def validate_inputs(windows, comparisons, observations):
+    """Validate window, comparison, and observation tables, physical-flight isolation, and field/reference-time usability."""
     require_columns(windows, WINDOW_COLUMNS, "windows")
     require_columns(comparisons, COMPARISON_COLUMNS, "comparisons")
     require_columns(observations, COHORT_COLUMNS + MEASUREMENT_COLUMNS, "observations")
@@ -92,10 +93,12 @@ def validate_inputs(windows, comparisons, observations):
 
 
 def window_reviewed(window):
+    """Return True when all required review flags on `window` are true and a nonempty `review_source` is present."""
     return all(is_true(window[c]) for c in WINDOW_REVIEWS) and bool(str(window["review_source"]).strip())
 
 
 def comparison_reason(launch, control, all_launches, max_days, guard_minutes):
+    """Evaluate a launch/control window pair for review, duration, Pacific weekday/clock alignment, horizon, and guarded overlaps."""
     if not window_reviewed(control):
         return "control_review_incomplete"
     if (control["end"] - control["start"]) != (launch["end"] - launch["start"]):
@@ -113,6 +116,7 @@ def comparison_reason(launch, control, all_launches, max_days, guard_minutes):
 
 
 def endpoints_comparable(target, controls, tolerance_km):
+    """Return True when all target and control start/end coordinates fall within `tolerance_km` of the target anchor endpoints."""
     geod = Geod(ellps="WGS84")
     union = pd.concat([target, controls])
     for prefix in ["start", "end"]:
@@ -151,6 +155,7 @@ def group_result(target, controls, ids):
 def model(windows_path, comparisons_path, observations_path, out, *, seed=2026,
           bootstrap_runs=2000, min_controls=3, max_days=56, hour_block=2,
           guard_minutes=120, endpoint_tolerance_km=10):
+    """Run equal-window-weighted launch-period comparisons with stratification, window-cluster bootstraps, and leave-one-out placebos."""
     if min_controls < 3 or bootstrap_runs < 100 or max_days < 7 or hour_block not in [1, 2, 3, 4, 6]:
         raise ValueError("Require >=3 controls, >=100 bootstrap draws, >=7 matching days and a valid hour block")
     finite_number(guard_minutes, "guard_minutes", minimum=0)
@@ -295,6 +300,7 @@ def model(windows_path, comparisons_path, observations_path, out, *, seed=2026,
 
 
 def group_result_columns():
+    """Return the ordered list of metric column names returned by `group_result`."""
     return ["mean_launch_distance_km", "mean_baseline_distance_km", "mean_additional_distance_km",
             "additional_distance_km", "baseline_p95_distance_km", "potentially_affected_flights",
             "launch_flagged_share", "baseline_flagged_share", "excess_flagged_flights", "additional_time_min"]

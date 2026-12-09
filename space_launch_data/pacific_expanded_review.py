@@ -26,6 +26,7 @@ from review_comparisons import weather_sample, surface_comparison
 
 
 def identifier(*values):
+    """Return a 24-character deterministic SHA-256 hex identifier from pipe-joined values."""
     return hashlib.sha256('|'.join(map(str, values)).encode()).hexdigest()[:24]
 
 
@@ -95,6 +96,7 @@ def arrival_segment(frame, airport, meridian=-121., radius_km=75):
 
 
 def mission_token(name):
+    """Build a case-insensitive regex matching the declared Starlink, NROL, or USSF mission identifier."""
     starlink = re.search(r'Starlink Group (\d+-\d+)', name, re.I)
     other = re.search(r'\b(NROL|USSF)[ -](\d+)\b', name, re.I)
     if starlink:
@@ -123,6 +125,7 @@ def plan_intervals(text, event, issued, url, source_path):
             try:
                 date = pd.Timestamp(pd.to_datetime(day, format='%m/%d/%y')).tz_localize('UTC')
                 def clock(value):
+                    """Parse a four-digit HHMM plan clock string into a validated UTC timedelta."""
                     hour, minute = divmod(int(value), 100)
                     if minute >= 60 or hour > 24 or (hour == 24 and minute):
                         raise ValueError('Invalid plan clock')
@@ -141,6 +144,7 @@ def plan_intervals(text, event, issued, url, source_path):
 
 
 def select_plan_windows(history, events):
+    """Select the latest pre-start published planning interval matching each event's catalog Pacific date."""
     chosen = []
     for event in events.to_dict('records'):
         x = history[history.event_id.eq(event['launch_id'])].copy()
@@ -159,6 +163,7 @@ def select_plan_windows(history, events):
 
 
 def fixed_dates(day, count=3):
+    """Choose the count nearest same-month same-weekday calendar control dates before inspecting outcomes."""
     day = pd.Timestamp(day)
     dates = pd.date_range(day.replace(day=1), day+pd.offsets.MonthEnd(0))
     peers = [d for d in dates if d.dayofweek == day.dayofweek and d != day]
@@ -169,6 +174,7 @@ def fixed_dates(day, count=3):
 
 
 def shift_window(start, end, day):
+    """Shift a UTC planning interval onto a control Pacific date while keeping local start and duration."""
     local = pd.Timestamp(start).tz_convert(PACIFIC)
     target = pd.Timestamp(day+' '+local.strftime('%H:%M:%S'), tz=PACIFIC).tz_convert('UTC')
     return target, target+(pd.Timestamp(end)-pd.Timestamp(start))
@@ -189,6 +195,7 @@ def safe_fixed_comparison(target, controls, control_ids):
 
 
 def month_matching(month, filtered, clean, codes, out):
+    """Match monthly BTS LAX-Hawaii records with Sherlock headers, check raw clocks, and extract coastal segments."""
     population = pd.read_parquet(filtered/'bts_route_population.parquet')
     population['bts_key_unique'] = ~population.flight_key.duplicated(keep=False)
     for field in ['wheels_off_utc_derived','wheels_on_utc_derived','scheduled_departure_utc']:
@@ -314,6 +321,7 @@ def month_matching(month, filtered, clean, codes, out):
 
 
 def source_review(events, source_root, notice_root, out):
+    """Parse FAA ATCSCC planning intervals, select target windows, and copy recovered boundary inputs."""
     manifest_path = source_root/'source_manifest.json'; source_manifest = json.loads(manifest_path.read_text())
     history = []
     for record in source_manifest['records']:
@@ -352,6 +360,7 @@ def source_review(events, source_root, notice_root, out):
 
 def review_comparisons(events, windows, population, segments, weather, source_manifest, out,
                        anchor_column='scheduled_departure_utc', anchor_basis='BTS scheduled departure'):
+    """Run fixed three-date descriptive segment comparisons and endpoint surface diagnostics across windows."""
     segments = segments.copy()
     segments['cohort_anchor_utc'] = stamps(segments[anchor_column])
     segments['departure_pacific_hour'] = segments.pacific_hour
@@ -361,6 +370,7 @@ def review_comparisons(events, windows, population, segments, weather, source_ma
     launch_days = set(events.pacific_date)
     sample_cache = {}
     def sample(row, side):
+        """Return cached endpoint surface weather observations around derived wheels-off or wheels-on time."""
         station = row['Origin'] if side=='origin' else row['Dest']
         clock = row['wheels_off_utc_derived'] if side=='origin' else row['wheels_on_utc_derived']
         key = (row['flight_key'],side)
@@ -437,6 +447,7 @@ def review_comparisons(events, windows, population, segments, weather, source_ma
 
 
 def make_report(out, summary, populations, segments, comparisons, land):
+    """Plot June/August candidate coverage and measurement gates and write the HTML progress report."""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -479,6 +490,7 @@ def make_report(out, summary, populations, segments, comparisons, land):
 
 
 def run(args):
+    """Orchestrate June/August flight matching, FAA plan selection, fixed-date comparisons, and reporting."""
     config_path = args.config.resolve(); config = json.loads(config_path.read_text()); root = config_path.parents[2]
     prep = root/config['preparation_run']; state_path = prep/'pipeline_state.json'; state = json.loads(state_path.read_text())
     launch_path = root/config['launch_collection']/'launches.parquet'
@@ -537,6 +549,7 @@ def run(args):
 
 
 def add_arguments(p):
+    """Register CLI arguments for the expanded June/August Pacific review."""
     p.add_argument('--config',type=Path,default=Path(__file__).parent/'pipeline_configs/pacific_expanded_review.json')
     p.add_argument('--sources',type=Path,required=True)
     p.add_argument('--notices',type=Path,default=Path('impact_modeling/expanded_notice_sources_2026-11-30'))

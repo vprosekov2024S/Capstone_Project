@@ -20,16 +20,19 @@ COLORS={"A":"#c25258","B":"#be8925","C":"#785cac","UNLABELLED":"#347d85"}
 
 
 def day_features(all_features,event_id):
+    """Return restriction features for event_id overlapping the catalog Pacific launch day."""
     return [f for f in all_features if f["properties"]["event_id"]==event_id and f["properties"]["overlaps_catalog_launch_pacific_day"]]
 
 
 def map_groups(features):
+    """Split restriction features into West Coast local polygons and remote North Pacific polygons."""
     remote=[f for f in features if shape(f["geometry"]).bounds[0]<-140]
     local=[f for f in features if f not in remote]
     return local,remote
 
 
 def enclosing_bounds(features,base):
+    """Expand base map bounds by 0.5 degrees around all polygons in features."""
     if not features:return base
     bounds=np.asarray([shape(f["geometry"]).bounds for f in features])
     return (min(base[0],bounds[:,0].min()-.5),min(base[1],bounds[:,1].min()-.5),
@@ -37,6 +40,7 @@ def enclosing_bounds(features,base):
 
 
 def timeline_extent(features,date):
+    """Return 4-hour-aligned Pacific hour bounds covering all component blocks for date."""
     midnight=pd.Timestamp(date).tz_localize(PACIFIC)
     starts=[(utc(f["properties"]["start_utc"])-midnight).total_seconds()/3600 for f in features]
     ends=[(utc(f["properties"]["end_utc"])-midnight).total_seconds()/3600 for f in features]
@@ -44,6 +48,7 @@ def timeline_extent(features,date):
 
 
 def draw_map(ax,event,features,small=False):
+    """Draw published notice polygons, coastal landmarks, and any North Pacific inset for an event."""
     short=event["launch_name"].split(" | ")[-1].replace("Starlink Group ","Starlink ").replace(" (Dedicated SSO Rideshare)","").replace("SDA Tranche 1 Transport Layer E","SDA T1TL-E")
     local,remote=map_groups(features)
     basemap(ax,enclosing_bounds(local,(-125,26.9,-114.4,38.7)),event["launch_pacific_date"][5:]+" Pacific · "+short if small else "Published boundary polygons")
@@ -78,6 +83,7 @@ def draw_map(ax,event,features,small=False):
 
 
 def block_labels(features):
+    """Format concise UTC time-window and altitude labels sorted by component area."""
     lines=[]
     for f in sorted(features,key=lambda f:f["properties"]["area"]):
         p=f["properties"];a,b=utc(p["start_utc"]),utc(p["end_utc"])
@@ -88,6 +94,7 @@ def block_labels(features):
 
 
 def render(root,out):
+    """Render the July restriction catalog overview, per-launch figures, and HTML report."""
     root=Path(root)
     events=pd.read_csv(root/"launch_boundary_coverage.csv",keep_default_na=False).to_dict("records")
     all_features=json.loads((root/"restriction_windows.geojson").read_text())["features"]

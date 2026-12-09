@@ -11,6 +11,7 @@ from reportlab.lib.styles import ParagraphStyle
 
 
 def build(source,output):
+    """Build the two-page plain-language sponsor update PDF."""
     if output.exists():raise ValueError('Use a fresh PDF output path')
     data=json.loads((source/'brief_data.json').read_text());root=Path(__file__).resolve().parents[1]
     fonts=next((root/'.venv/lib').glob('python*/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf')).parent
@@ -20,15 +21,18 @@ def build(source,output):
     c.setTitle('Space Launch Study - Simple Sponsor Update');c.setAuthor('Capstone Project')
     ink=HexColor('#213e50');teal=HexColor('#008979');muted=HexColor('#58717f')
     def text(value,x,y,width,size=12,bold=False,color=ink):
+        """Wrap and draw a styled paragraph at (x, y)."""
         p=Paragraph(value,ParagraphStyle('simple',fontName='SimpleBold' if bold else 'Simple',fontSize=size,leading=size*1.35,textColor=color))
         _,height=p.wrap(width,1000);p.drawOn(c,x,y-height)
     def header(title,page):
+        """Draw the page header banner, divider line, and source footer."""
         text('SPONSOR UPDATE | NOVEMBER 17, 2026',36,582,720,9,bold=True,color=teal)
         text(title,36,560,720,25,bold=True)
         c.setStrokeColor(HexColor('#d8e4e9'));c.line(36,42,756,42)
         text('July 2026 study | Sources: coastal review and two-flight case review, November 17, 2026',36,32,690,7.5,color=muted)
         c.setFont('Simple',8);c.setFillColor(muted);c.drawRightString(756,22,str(page))
     def question(label,value,x,y,width,height=81):
+        """Draw a rounded callout box with a sponsor question."""
         c.setFillColor(HexColor('#edf5f5'));c.roundRect(x,y,width,height,7,stroke=0,fill=1)
         text(label,x+13,y+height-10,width-26,9,bold=True,color=teal)
         text(value,x+13,y+height-28,width-26,12)

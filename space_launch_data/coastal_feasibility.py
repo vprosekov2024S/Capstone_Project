@@ -90,6 +90,7 @@ def fixed_comparison(target,controls,control_ids):
 
 
 def run(args):
+    """Run national-population coastal-segment feasibility and write audit artifacts."""
     state_path=args.run.resolve()/'pipeline_state.json';state=json.loads(state_path.read_text())
     candidate=Path(state['stages']['cohort_candidates']['artifact'])
     clean=Path(state['stages']['clean']['artifact'])/'cleaning_report.json'
@@ -219,6 +220,7 @@ def run(args):
 
 
 def plot_report(out,members,tracks,clips,features,windows):
+    """Plot observed LAX-HNL coastal tracks, 121W segments, and published notice polygons."""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -245,6 +247,7 @@ def plot_report(out,members,tracks,clips,features,windows):
 
 
 def add_arguments(p):
+    """Register CLI arguments for the coastal-segment feasibility command."""
     p.add_argument('--run',type=Path,required=True);p.add_argument('--pilot',type=Path,required=True);p.add_argument('--out',type=Path,required=True)
 
 

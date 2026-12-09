@@ -16,6 +16,7 @@ from memo_common import PACIFIC, fresh_output, identity, write_json
 
 
 def launch_calendar(frame):
+    """Deduplicate catalog launch records and derive Pacific/UTC calendar fields."""
     fields = ['launch_id', 'name', 'status_id', 'net_utc']
     f = frame[fields].drop_duplicates().copy()
     if f.launch_id.isna().any() or f.launch_id.duplicated().any():
@@ -33,6 +34,7 @@ def launch_calendar(frame):
 
 
 def month_counts(frame, months, source_complete):
+    """Summarize completed catalog launch counts and distinct Pacific days per month."""
     rows = []
     for month in months:
         f = frame[frame.pacific_month.eq(month) & frame.completed_catalog_status]
@@ -81,6 +83,7 @@ def coverage_design(frame, month):
 
 
 def run(args):
+    """Build adjacent-month launch calendars, predeclare track samples, and report readiness."""
     launch_run = args.launch_run.resolve()
     coverage_path = launch_run/'coverage_report.json'
     coverage = json.loads(coverage_path.read_text())
@@ -170,6 +173,7 @@ def run(args):
 
 
 def add_arguments(p):
+    """Register CLI arguments for the timeframe expansion readiness command."""
     p.add_argument('--launch-run', type=Path, required=True)
     p.add_argument('--collection-run', type=Path)
     p.add_argument('--track-report', type=Path)

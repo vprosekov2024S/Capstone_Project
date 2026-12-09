@@ -79,6 +79,7 @@ def scheduled_memberships(population, scopes, windows):
 
 
 def comparison_support(members, windows, proposals):
+    """Count launch journeys and distinct candidate control windows per aircraft type and Pacific hour stratum."""
     proposals = proposals[proposals.candidate_comparison_eligible.map(is_true)]
     rows = []
     if members.empty:
@@ -99,6 +100,7 @@ def comparison_support(members, windows, proposals):
 
 
 def run(args):
+    """Audit a directed BTS route against national surveillance headers/tracks and summarize candidate support."""
     state_path = args.run.resolve()/"pipeline_state.json"
     state = json.loads(state_path.read_text())
     artifact = lambda key: Path(state["stages"][key]["artifact"])
@@ -160,6 +162,7 @@ def run(args):
         print(f"Extracted national source {i}/{pairs.track_path.nunique()}", flush=True)
     lookup = pairs.set_index("association_id").to_dict("index")
     def measured(aid, frame):
+        """Evaluate track QC and airport/offshore scope evidence for one candidate association."""
         return scope_evidence(frame, track_metrics(frame), lookup[aid], airports)
     metrics = measure_selected(point_paths, None, out, 120, 750, on_track=measured).rename(columns={"flight_id":"association_id"})
     metrics.to_parquet(out/"scope_metrics.parquet", index=False)
@@ -212,6 +215,7 @@ def run(args):
 
 
 def write_report(out, summary, population, support):
+    """Plot population audit status counts and render the HTML national-route pilot report."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt

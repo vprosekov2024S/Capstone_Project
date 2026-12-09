@@ -17,6 +17,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 
 
 def build(source,output):
+    """Build the multi-page progress review PDF from JSON and map artifacts."""
     if output.exists():raise ValueError('Use a fresh PDF output path')
     d=json.loads((source/'progress.json').read_text())
     output.parent.mkdir(parents=True,exist_ok=True)
@@ -34,8 +35,11 @@ def build(source,output):
         styles[name].textColor=colors.HexColor('#14556a');styles[name].spaceAfter=10
     p=lambda text,style='Body':Paragraph(text,styles[style])
     story=[]
-    def add(text,style='Body'):story.append(p(text,style))
+    def add(text,style='Body'):
+        """Append a styled Paragraph block to the report story."""
+        story.append(p(text,style))
     def table(headers,rows,widths,small=True):
+        """Append a styled ReportLab table and trailing spacer to the story."""
         data=[[p(escape(str(x)),'SmallText' if small else 'Body') for x in row] for row in [headers,*rows]]
         t=Table(data,colWidths=widths,repeatRows=1,hAlign='LEFT')
         t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#e0eef2')),('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),8),('RIGHTPADDING',(0,0),(-1,-1),8),('TOPPADDING',(0,0),(-1,-1),7),('BOTTOMPADDING',(0,0),(-1,-1),7),('LINEBELOW',(0,0),(-1,-1),.3,colors.HexColor('#c8d6da'))]))
@@ -90,6 +94,7 @@ def build(source,output):
     add('Local source reports:<br/>[1] impact_modeling/pipeline_july_2026_complete_2026-11-05/summary.json<br/>[2] impact_modeling/launch_effects_review_2026-11-10/summary.json<br/>[3] impact_modeling/circling_review_2026-11-11/summary.json and its comparison, episode, scope and observed-point files.<br/>[4] Memo sources listed on page 2; exact archive/PDF identities are in provenance.json.<br/>[5] Current active-suite output: test_results.txt in the HTML report folder.','SmallText')
     add('The report reuses existing evidence; it does not claim a fresh data acquisition, original FAA authentication, complete affected-flight coverage or a verified forecast. Earlier dated outputs and source tracks remain intact.','SmallText')
     def footer(canvas,doc):
+        """Draw the page footer rule, label, and page number."""
         canvas.setStrokeColor(colors.HexColor('#c8d6da'));canvas.line(54,42,558,42)
         canvas.setFont('ReportSans',8);canvas.setFillColor(colors.HexColor('#526b78'))
         canvas.drawString(54,29,'CNA capstone | Progress review | November 16, 2026')

@@ -55,6 +55,7 @@ def mission_matches(text, launch_name):
 
 
 def build(root):
+    """Build an explicitly incomplete July 2026 restriction catalog, GeoJSON windows, and provenance artifacts from saved notice archives."""
     root=Path(root)
     inventory=json.loads((root/"source_inventory.json").read_text())
     extra=secondary_records(root)

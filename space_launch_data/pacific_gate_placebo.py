@@ -200,6 +200,7 @@ def stratified_mission_permutation(members: pd.DataFrame, slots: pd.DataFrame, c
         mission_cases.setdefault(ev, []).append((lats, dists))
 
     def _stats_for_choice(choice_by_ev: dict) -> tuple[float, float, float]:
+        """Compute mean signed 121W shift, absolute shift, and unscreened distance diff for one date choice."""
         signed_kms, abs_kms, dist_diffs = [], [], []
         for ev, items in mission_cases.items():
             idx = choice_by_ev[ev]
@@ -264,6 +265,7 @@ def stratified_mission_permutation(members: pd.DataFrame, slots: pd.DataFrame, c
 
 
 def _plot_gate_and_placebo(complete: pd.DataFrame, placebos: pd.DataFrame, perm: dict, out_png: Path) -> None:
+    """Plot launch-day versus non-launch placebo 121W shifts and the mission-clustered permutation null."""
     fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.9), constrained_layout=True)
 
     # Panel A: Launch-day vs Non-launch Control-Placebo distribution of signed 121W latitude shifts
@@ -304,6 +306,7 @@ def _plot_gate_and_placebo(complete: pd.DataFrame, placebos: pd.DataFrame, perm:
 
 
 def run_gate_placebo(cohort_dir, out, *, runs: int = 5000, seed: int = 2026):
+    """Run 121W gate-crossing comparisons, leave-one-control-out placebos, permutation tests, and outputs."""
     cohort_path = Path(cohort_dir)
     members_path = cohort_path / "case_member_evidence.csv"
     slots_path = cohort_path / "all_fixed_control_dates.csv"
@@ -352,6 +355,7 @@ def run_gate_placebo(cohort_dir, out, *, runs: int = 5000, seed: int = 2026):
 
 
 def add_arguments(parser):
+    """Register CLI arguments for the 121W gate-crossing and placebo/permutation pipeline command."""
     parser.add_argument("--cohort", required=True, help="Directory containing case_member_evidence.csv and all_fixed_control_dates.csv")
     parser.add_argument("--out", required=True, help="Fresh output directory")
     parser.add_argument("--runs", type=int, default=5000, help="Permutation & bootstrap iterations")
@@ -359,10 +363,12 @@ def add_arguments(parser):
 
 
 def run(args):
+    """Invoke run_gate_placebo from parsed CLI arguments."""
     return run_gate_placebo(args.cohort, args.out, runs=args.runs, seed=args.seed)
 
 
 def main():
+    """Parse CLI arguments and run the 121W gate-crossing placebo/permutation workflow."""
     parser = argparse.ArgumentParser(description="Run 121W gate-crossing & placebo/permutation tests on LAX-Hawaii cohort")
     add_arguments(parser)
     run(parser.parse_args())

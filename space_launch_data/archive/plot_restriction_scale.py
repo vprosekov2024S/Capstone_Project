@@ -21,6 +21,7 @@ GEOD=Geod(ellps="WGS84")
 
 
 def dimensions(geometry):
+    """Return enclosing rectangle length, width, and geodesic area (km, km, km^2)."""
     center=geometry.centroid
     projection=Transformer.from_crs("EPSG:4326",f"+proj=aeqd +lat_0={center.y} +lon_0={center.x} +datum=WGS84 +units=m",always_xy=True)
     rectangle=transform(projection.transform,geometry).minimum_rotated_rectangle
@@ -30,6 +31,7 @@ def dimensions(geometry):
 
 
 def run(args):
+    """Export polygon dimensions and plot July 13 restriction component closeups."""
     out=fresh_output(args.out,[args.restrictions,args.land])
     features=json.loads(args.restrictions.read_text())["features"]
     rows=[]

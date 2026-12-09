@@ -13,6 +13,7 @@ import literature_scenarios as lit
 
 class LiteratureScenariosTests(unittest.TestCase):
     def test_multiyear_inputs_produce_1_3_5yr_horizons_and_unapproved_causal_flag(self):
+        """Verify estimate_from_literature outputs 1/3/5-year scenario matrices, figures, and unapproved Vandenberg causal flags."""
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "lit_out"
             result = lit.estimate_from_literature(lit.DEFAULT_BLOCKS, lit.DEFAULT_SCENARIOS, out)
@@ -46,6 +47,7 @@ class LiteratureScenariosTests(unittest.TestCase):
             self.assertEqual(summary["horizons_years"], [1, 3, 5])
 
     def test_past_launch_accuracy_audit_on_synthetic_records(self):
+        """Verify analyze_past_launches tallies VSFB launches, checks NET containment in FAA plans, and leaves activation unverified."""
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
             pd.DataFrame([
@@ -69,18 +71,21 @@ class LiteratureScenariosTests(unittest.TestCase):
             self.assertFalse(acc["actual_activation_verified"])
 
     def test_rejects_non_monotonic_impact_tiers(self):
+        """Verify validate_impact_blocks raises ValueError when medium affected flights exceed high tier values."""
         blocks = pd.read_csv(lit.DEFAULT_BLOCKS)
         blocks.loc[blocks.impact_tier == "medium", "affected_flights_per_launch"] = 50
         with self.assertRaisesRegex(ValueError, "must increase from low to medium to high"):
             lit.validate_impact_blocks(blocks)
 
     def test_rejects_missing_citation(self):
+        """Verify validate_impact_blocks raises ValueError when a tier citation is blank."""
         blocks = pd.read_csv(lit.DEFAULT_BLOCKS)
         blocks.loc[blocks.impact_tier == "low", "citation"] = "   "
         with self.assertRaisesRegex(ValueError, "requires citation"):
             lit.validate_impact_blocks(blocks)
 
     def test_rejects_nm_km_mismatch(self):
+        """Verify validate_impact_blocks raises ValueError when kilometer and nautical-mile distance fields disagree."""
         blocks = pd.read_csv(lit.DEFAULT_BLOCKS)
         blocks.loc[blocks.impact_tier == "high", "extra_distance_km_per_flight"] = 200.0
         with self.assertRaisesRegex(ValueError, "Distance km/NM mismatch"):

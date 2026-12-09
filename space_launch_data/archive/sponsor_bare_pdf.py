@@ -9,6 +9,7 @@ from reportlab.lib.styles import ParagraphStyle
 
 
 def build(source,output):
+    """Build a minimal four-page PDF pairing chart PNGs with plain-language questions."""
     if output.exists():raise ValueError('Use a fresh PDF output path')
     root=Path(__file__).resolve().parents[1]
     fonts=next((root/'.venv/lib').glob('python*/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf')).parent
@@ -36,6 +37,7 @@ def build(source,output):
     c.setTitle('Space launch study - graphs and questions')
     c.setSubject('Source: coastal and two-flight case reviews, November 17, 2026. Published-window diagnostics; no causal estimate.')
     def text(value,y,size=12,bold=False):
+        """Wrap and draw a left-aligned paragraph at vertical position y."""
         p=Paragraph(value,ParagraphStyle('plain',fontName='PlainBold' if bold else 'Plain',fontSize=size,leading=size*1.4))
         _,height=p.wrap(720,1000);p.drawOn(c,36,y-height)
     for index,(title,image,description,question) in enumerate(pages):

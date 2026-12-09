@@ -35,7 +35,7 @@ LAND_GEOJSON = REPO / "output" / "figures" / "west_coast_routes" / "source" / "n
 CASE05_COMP = REPO / "impact_modeling" / "pacific_case_studies_2026-12-01" / "final" / "case_05" / "components.geojson"
 CASE05_MEMBERS = REPO / "impact_modeling" / "pacific_case_studies_2026-12-01" / "final" / "case_05" / "case_members.csv"
 AUG_OBS_PTS = REPO / "impact_modeling" / "pacific_expanded_review_2026-11-30" / "2026-08" / "observed_segment_points.parquet"
-LIT_DIR = REPO / "impact_modeling" / "literature_scenarios_verified_2026-12-01"
+LIT_DIR = REPO / "impact_modeling" / "literature_scenarios_verified_2026-12-02"
 GATE_DIR = REPO / "impact_modeling" / "pacific_gate_placebo_final_2026-12-01"
 MULTI_DIR = REPO / "impact_modeling" / "other_routes_impact_verified_2026-12-01"
 OUT_DIR = REPO / "impact_modeling" / "simple_story_figures_verified_2026-12-01"
@@ -57,6 +57,7 @@ plt.rcParams.update({
 
 
 def _clean(ax):
+    """Hide top/right/left spines and gridlines on a figure axis."""
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.spines["left"].set_visible(False)
@@ -64,6 +65,7 @@ def _clean(ax):
 
 
 def _draw_land(ax):
+    """Draw Natural Earth coastline polygons onto the map axis."""
     data = json.loads(LAND_GEOJSON.read_text(encoding="utf-8"))
     for feat in data.get("features", []):
         geom = feat.get("geometry") or {}
@@ -76,6 +78,7 @@ def _draw_land(ax):
 
 
 def _draw_coastal_zones(ax):
+    """Overlay published coastal hazard-area polygons (north of 28N) onto the map axis."""
     data = json.loads(CASE05_COMP.read_text(encoding="utf-8"))
     for feat in data.get("features", []):
         geom = feat.get("geometry") or {}
@@ -89,6 +92,7 @@ def _draw_coastal_zones(ax):
 
 
 def fig01_rocket_surge(out: Path):
+    """Plot historical Vandenberg orbital launch counts alongside future EIS scenarios."""
     years_past = [2021, 2022, 2023, 2024, 2025, 2026]
     vals_past = [6, 16, 30, 47, 64, 84]  # Orbital launches (2025=64, 2026=~84 annualized from 77 Jan-Nov in past_launches.csv)
 
@@ -134,6 +138,7 @@ def fig01_rocket_surge(out: Path):
 
 
 def fig02_where_they_meet(out: Path):
+    """Plot the LAX-Hawaii corridor crossing published coastal rocket hazard zones."""
     fig, ax = plt.subplots(figsize=(10.5, 5.8), constrained_layout=True)
     ax.set_facecolor(OCEAN)
     _draw_land(ax)
@@ -180,6 +185,7 @@ def fig02_where_they_meet(out: Path):
 
 
 def fig03_how_we_test(out: Path):
+    """Render a three-step diagram of the matched launch-period and placebo methodology."""
     fig, ax = plt.subplots(figsize=(11.0, 4.4), constrained_layout=True)
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 42)
@@ -207,6 +213,7 @@ def fig03_how_we_test(out: Path):
 
 
 def fig04_what_we_found_in_data(out: Path):
+    """Plot the exact status breakdown of all 223 June-August primary target records."""
     cats = [
         "Missing/stopped coastal segment\n(>120s gap or >750 kt jump)",
         "Missing matched control flight\non at least 1 of 3 control dates",
@@ -243,29 +250,30 @@ def fig04_what_we_found_in_data(out: Path):
 
 
 def fig05_timing_gap(out: Path):
+    """Plot published ZLA CARF window composition and early-cancellation vs. expiry counts."""
     fig, axes = plt.subplots(1, 2, figsize=(11.6, 4.6), constrained_layout=True)
 
     _clean(axes[0])
     axes[0].set_yticks([])
     axes[0].set_xticks([0, 60, 120, 180, 240])
     axes[0].set_xticklabels(["0 hr", "1 hr", "2 hrs", "3 hrs", "4 hrs"], fontsize=10)
-    axes[0].barh([0], [89], color=BLUE, height=0.45)
-    axes[0].barh([0], [160], left=[89], color=AMBER, height=0.45)
-    axes[0].text(44.5, 0, "89 min\nBefore catalog\nlaunch time", ha="center", va="center", color="white", fontsize=10.2, fontweight="bold")
-    axes[0].text(169, 0, "160 min (64% of avg window)\nAfter catalog launch time\n(net_utc; release unconfirmed)", ha="center", va="center", color="#222222", fontsize=10.2, fontweight="bold")
+    axes[0].barh([0], [108.2], color=BLUE, height=0.45)
+    axes[0].barh([0], [133.4], left=[108.2], color=AMBER, height=0.45)
+    axes[0].text(54.1, 0, "108 min\nBefore catalog\nlaunch time", ha="center", va="center", color="white", fontsize=10.2, fontweight="bold")
+    axes[0].text(174.9, 0, "133 min (55% of avg window)\nAfter catalog launch time\n(net_utc; release unconfirmed)", ha="center", va="center", color="#222222", fontsize=10.2, fontweight="bold")
     axes[0].set_ylim(-0.6, 0.6)
-    axes[0].set_xlim(0, 265)
-    axes[0].set_title("Avg June/Aug FAA Planning Window (4.1 hrs)", fontsize=11.5, fontweight="bold", color=NAVY)
+    axes[0].set_xlim(0, 255)
+    axes[0].set_title("Avg Jun/Aug ZLA CARF Window (15 Launches, 4.0 hrs)", fontsize=11.0, fontweight="bold", color=NAVY)
 
     _clean(axes[1])
     axes[1].set_yticks([])
-    b = axes[1].bar(["Notice Cancelled Early\n(5–82 min after sched. time)", "Notice Expired at\nPublished End"], [5, 3], color=[GREEN, RED], width=0.5)
-    for bar, v in zip(b, [5, 3]):
-        axes[1].text(bar.get_x() + bar.get_width()/2, v + 0.18, f"{v} of 8\nlaunches", ha="center", va="bottom",
+    b = axes[1].bar(["Notice Cancelled Early\n(Jun 5/8, Jul 5/8, Aug 5/7)", "Notice Expired at\nPublished End"], [15, 8], color=[GREEN, RED], width=0.5)
+    for bar, v in zip(b, [15, 8]):
+        axes[1].text(bar.get_x() + bar.get_width()/2, v + 0.4, f"{v} of 23\n({v/23*100:.0f}%)", ha="center", va="bottom",
                      fontsize=11, fontweight="bold", color="#222222")
-    axes[1].set_ylim(0, 6.5)
+    axes[1].set_ylim(0, 19.0)
     axes[1].tick_params(axis="x", labelsize=10)
-    axes[1].set_title("July ZLA FAA NOTAM Archive Check (TM4)", fontsize=11.5, fontweight="bold", color=NAVY)
+    axes[1].set_title("Full Jun–Aug ZLA FAA NOTAM Archive Audit", fontsize=11.2, fontweight="bold", color=NAVY)
 
     fig.suptitle("5. The Timing Gap: Published Validity ≠ Confirmed Active Closure", fontsize=15, fontweight="bold", color=NAVY, x=0.01, ha="left")
     fig.text(0.01, -0.02, "Catalog launch times (net_utc) are not verified liftoff times, and NOTAM cancellation times do not confirm exact operational airspace release.",
@@ -384,6 +392,7 @@ def fig07_gate_and_multiroute_tests(out: Path):
 
 
 def fig08_future_flights_in_1_3_5_years(out: Path):
+    """Plot 1-, 3-, and 5-year literature-and-assumption estimates of affected flights and miles."""
     df = pd.read_csv(LIT_DIR / "horizon_summary_1_3_5yr.csv")
     h_vals = [1, 3, 5]
     x = np.arange(len(h_vals))
@@ -482,6 +491,7 @@ def fig09_scenario_sensitivity(out: Path):
 
 
 def main():
+    """Generate all nine plain-English story figures into OUT_DIR."""
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fig01_rocket_surge(OUT_DIR)
     fig02_where_rockets_meet_planes = fig02_where_they_meet

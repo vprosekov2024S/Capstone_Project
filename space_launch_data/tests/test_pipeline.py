@@ -24,17 +24,20 @@ from memo_tracks import COHORT_COLUMNS
 
 class PipelineTests(unittest.TestCase):
     def config(self,root):
+        """Return a minimal valid pipeline configuration dictionary rooted at the given directory."""
         return dict(schema_version=1,workspace_root=str(root),month="2026-07",airports=["LAX","SFO"],
             existing={},collection=dict(mode="existing"),cleaning=dict(mode="reuse"),selection=dict(mode="reuse"),
             restrictions=dict(mode="rebuild_saved_july",root="archives"),research={},settings={})
 
     def test_configuration_paths_are_relative_to_config_location(self):
+        """Verify load_config resolves relative paths against the configuration file's parent directory."""
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);directory=root/"configs";directory.mkdir();cfg=self.config(root);cfg["workspace_root"]=".."
             source=directory/"run.json";source.write_text(json.dumps(cfg))
             self.assertEqual(p.load_config(source)["workspace_root"],str(root))
 
     def test_configuration_rejects_embedded_secrets_and_wrong_month_adapter(self):
+        """Verify load_config rejects embedded API keys and unsupported month configurations."""
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);source=root/"run.json";cfg=self.config(root)
             cfg["collection"]["api_key"]="never-write-me";source.write_text(json.dumps(cfg))
@@ -43,9 +46,12 @@ class PipelineTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"July"):p.load_config(source)
 
     def test_resume_reuses_complete_stage_and_invalidates_changed_input_content(self):
+        """Verify Runner.stage skips unchanged inputs on resume and re-runs when input content changes despite preserved mtime."""
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);source=root/"input.txt";source.write_text("aaaa");calls=[]
-            def action(out):calls.append(out);(out/"answer.txt").write_text("derived")
+            def action(out):
+                """Record the output directory and write a derived test file."""
+                calls.append(out);(out/"answer.txt").write_text("derived")
             config=self.config(root);run=root/"run"
             a=p.Runner(run,config);a.stage("test",action,[source])
             b=p.Runner(run,config,resume=True);b.stage("test",action,[source]);self.assertEqual(len(calls),1)
@@ -53,9 +59,12 @@ class PipelineTests(unittest.TestCase):
             c=p.Runner(run,config,resume=True);c.stage("test",action,[source]);self.assertEqual(len(calls),2)
 
     def test_corrupt_output_is_not_a_successful_checkpoint(self):
+        """Verify Runner.stage detects modified stage output via checksum and re-executes the stage."""
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);run=p.Runner(root/"run",self.config(root));calls=[]
-            def action(out):calls.append(out);(out/"data.txt").write_text("good")
+            def action(out):
+                """Record the output directory and write a clean stage output file."""
+                calls.append(out);(out/"data.txt").write_text("good")
             old=run.stage("test",action);output=Path(old["folder"])/"data.txt";stamp=output.stat().st_mtime_ns
             output.write_text("evil");os.utime(output,ns=(stamp,stamp))
             run.stage("test",action)
@@ -63,9 +72,12 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual((calls[-1]/"data.txt").read_text(),"good")
 
     def test_failed_stage_retries_in_a_fresh_attempt_and_preserves_error(self):
+        """Verify a failed stage saves error.txt and subsequent runs retry in a fresh attempt folder."""
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);runner=p.Runner(root/"run",self.config(root))
-            def failure(out):raise p.StageError("intentional test failure")
+            def failure(out):
+                """Raise StageError to simulate a failing pipeline stage."""
+                raise p.StageError("intentional test failure")
             with self.assertRaises(p.StageError):runner.stage("test",failure)
             first=Path(runner.state["stages"]["test"]["folder"])
             self.assertEqual(runner.state["stages"]["test"]["status"],"failed")
@@ -74,6 +86,7 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(runner.state["stages"]["test"]["attempt"],2)
 
     def test_expected_missing_evidence_is_blocked_without_raising(self):
+        """Verify Runner.blocked records blocked status and writes blocked.json without raising an exception."""
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);runner=p.Runner(root/"run",self.config(root))
             row=runner.blocked("historical_model","No actual activation evidence")
@@ -81,12 +94,14 @@ class PipelineTests(unittest.TestCase):
             self.assertTrue((Path(row["folder"])/"blocked.json").is_file())
 
     def test_changed_config_cannot_resume_a_different_study(self):
+        """Verify resuming a run directory with a changed configuration raises ValueError."""
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);config=self.config(root);runner=p.Runner(root/"run",config);runner.save()
             other={**config,"month":"2026-08"}
             with self.assertRaisesRegex(ValueError,"Configuration changed"):p.Runner(root/"run",other,resume=True)
 
     def test_creating_resume_runner_does_not_overwrite_active_state_before_lock(self):
+        """Verify instantiating a resume Runner while locked does not mutate state and nested locks fail."""
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);config=self.config(root);run=root/"run"
             runner=p.Runner(run,config);runner.save();before=(run/"pipeline_state.json").read_bytes()
@@ -97,6 +112,7 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual((run/"pipeline_state.json").read_bytes(),before)
 
     def test_evidence_gate_never_promotes_published_times_or_false_review_flags(self):
+        """Verify research_readiness rejects published NOTAM times and False review flags and passes only when verified."""
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);paths={k:root/(k+".csv") for k in ["windows","comparisons","cohorts"]}
             w={c:"source" for c in WINDOW_COLUMNS};w.update(window_id="launch",event_id="e",kind="launch",time_basis="published_notam")
@@ -118,6 +134,7 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(p.research_readiness(paths),[])
 
     def test_empty_review_templates_report_all_missing_tables(self):
+        """Verify research_readiness reports blocking reasons for all three empty review tables."""
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);paths={}
             for name,cols in [("windows",WINDOW_COLUMNS),("comparisons",COMPARISON_COLUMNS),("cohorts",COHORT_COLUMNS)]:
@@ -125,6 +142,7 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(len(p.research_readiness(paths)),3)
 
     def test_one_attempt_network_failure_is_bounded_and_keeps_no_partial_file(self):
+        """Verify collect.HTTP stops after one attempt on URLError and leaves no .part file behind."""
         with tempfile.TemporaryDirectory() as tmp,patch.object(collect,"urlopen",side_effect=URLError("offline")) as request,patch.object(collect.time,"sleep"):
             http=collect.HTTP(Path(tmp),timeout_seconds=7,attempts=1)
             with self.assertRaises(collect.SourceError):http.fetch("weather.csv","https://example.org/weather",kind="csv")
@@ -133,6 +151,7 @@ class PipelineTests(unittest.TestCase):
             self.assertFalse((Path(tmp)/"weather.csv.part").exists())
 
     def test_command_timeout_stops_its_process_group_and_saves_safe_argv(self):
+        """Verify Runner.command terminates the process group on timeout, writes command.json, and raises StageError."""
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);config=self.config(root);config["settings"]["stage_timeout_seconds"]=1
             runner=p.Runner(root/"run",config);folder=runner.root/"test";folder.mkdir()
@@ -143,6 +162,7 @@ class PipelineTests(unittest.TestCase):
             self.assertTrue((folder/"command.json").is_file())
 
     def test_large_file_identity_does_not_claim_content_hashing(self):
+        """Verify file_id omits sha256 and records a metadata-only identity note for large files."""
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"track.parquet"
             with path.open("wb") as f:f.truncate(17*1024**2)
@@ -151,6 +171,7 @@ class PipelineTests(unittest.TestCase):
             self.assertIn("not been hashed",record["identity_note"])
 
     def test_request_cache_collision_preserves_both_responses_and_relocated_paths(self):
+        """Verify HTTP cache separates distinct parameter queries sharing a filename and reuses both offline."""
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);old=root/"weather.csv";old.write_bytes(b"first")
             collect.write_json(old.with_suffix(".csv.meta.json"),dict(request=dict(url="https://example.org/weather",parameters=dict(station="LAX")),
@@ -166,6 +187,7 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(http.records[-1]["path"],str(old.resolve()))
 
     def test_refresh_keeps_previous_raw_response_snapshot(self):
+        """Verify HTTP refresh archives the prior response under snapshots/ before overwriting."""
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);old=root/"weather.csv";old.write_bytes(b"first")
             collect.write_json(old.with_suffix(".csv.meta.json"),dict(request=dict(url="https://example.org/weather",parameters={}),sha256=collect.digest(old)))
@@ -176,12 +198,14 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(len(snapshots),1);self.assertEqual(snapshots[0].read_bytes(),b"first")
 
     def test_noninteractive_sherlock_never_prompts_when_session_is_missing(self):
+        """Verify non-interactive download_month.run raises SherlockError without invoking getpass."""
         with tempfile.TemporaryDirectory() as tmp:
             args=SimpleNamespace(month="2026-07",out=Path(tmp),workers=1,arrow_threads=1,days=[11],products=["IFF"],csv_days=[],non_interactive=True)
             with patch.dict(os.environ,{"SHERLOCK_COOKIE":"","SHERLOCK_TOKEN":""}),patch.object(download_month.getpass,"getpass",side_effect=AssertionError("interactive prompt")):
                 with self.assertRaises(download_month.sherlock.SherlockError):download_month.run(args)
 
     def test_reviewed_inputs_dispatch_full_model_sensitivity_and_prediction_chain(self):
+        """Verify pipeline.execute runs prepare, model, sensitivity, and predict in order when synthetic review flags pass."""
         # This is orchestration-only synthetic data. Numerical model behavior is
         # exercised separately by the launch-period and prediction test suites.
         with tempfile.TemporaryDirectory() as tmp:
@@ -215,11 +239,13 @@ class PipelineTests(unittest.TestCase):
                       "measure":"measure","diagnose":"diagnose","cohort_candidates":"candidate","prepare_candidates":"prepared","comparison_review":"review"}
             original=p.Runner.stage;calls=[]
             def stage(runner,name,action,inputs=(),settings=None):
+                """Stub upstream stages with synthetic artifacts while delegating downstream stages to Runner.stage."""
                 if name not in upstream:return original(runner,name,action,inputs,settings)
                 folder=runner.root/"stages"/name;folder.mkdir(parents=True,exist_ok=True)
                 row=dict(name=name,status="complete",folder=str(folder),artifact=str(folders[upstream[name]]))
                 runner.state["stages"][name]=row;return row
             def command(runner,folder,script,args,accepted=(0,)):
+                """Record invoked subcommand names and write minimal expected synthetic output files."""
                 calls.append(args[0]);target=Path(args[args.index("--out")+1]);target.mkdir()
                 if args[0]=="prepare":pd.DataFrame([cohort]).to_csv(target/"observations.csv",index=False)
                 elif args[0]=="model":

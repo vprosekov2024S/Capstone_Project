@@ -32,6 +32,7 @@ def route_key(text):
 
 
 def parse_plan(row):
+    """Parse a raw IFF type-4 flight-plan CSV record into normalized fields and a UTC timestamp."""
     if len(row)<18 or row[0]!='4':raise ValueError('Expected IFF type-4 plan record')
     when=utc(row[1])
     if not when:raise ValueError('Invalid plan message UTC time')
@@ -73,6 +74,7 @@ def snapshot(messages,cutoff):
 
 
 def raw_excerpt(path,keys,target):
+    """Extract raw IFF type-4 plan lines for numeric flight keys from a gzip file via ripgrep."""
     keys=sorted(set(str(k) for k in keys))
     if not keys or not all(re.fullmatch(r'\d+',k) for k in keys):raise ValueError('Numeric flight keys required')
     with target.open('wb') as stream:
@@ -91,7 +93,10 @@ PLAN_FIELDS=['timestamp_utc','callsign','aircraft_type','origin','destination','
 
 
 def record_counter(frame):
-    def normalize(value):return '' if value is None or pd.isna(value) else str(value)
+    """Count normalized plan-field tuples across a dataframe for raw-to-cleaned roundtrip checks."""
+    def normalize(value):
+        """Convert missing values to empty string and non-missing values to text."""
+        return '' if value is None or pd.isna(value) else str(value)
     return Counter(tuple(normalize(pd.Timestamp(r[k]).tz_convert('UTC')) if k=='timestamp_utc' else normalize(r[k]) for k in PLAN_FIELDS) for r in frame.to_dict('records'))
 
 
@@ -102,6 +107,7 @@ def expected_cleaned_counter(imported):
 
 
 def callsign_messages(messages,callsign):
+    """Return a copy of plan messages matching the specified callsign."""
     return messages[messages.callsign.eq(callsign)].copy()
 
 
@@ -124,6 +130,7 @@ def window_timing(off,on,start,end,clock_consistent):
 
 
 def extract_cleaned(path,ids):
+    """Query cleaned parquet flight-plan records matching the requested flight IDs via DuckDB."""
     if not {'flight_id',*PLAN_FIELDS}<=set(pq.read_schema(path).names):raise ValueError('Missing plan fields')
     db=duckdb.connect()
     try:
@@ -133,6 +140,7 @@ def extract_cleaned(path,ids):
 
 
 def run(args):
+    """Audit raw, imported, and cleaned Field-10 flight-plan messages, snapshots, and timing."""
     root=Path(__file__).resolve().parents[1]
     pop_path=args.coastal/'national_window_population.csv';window_path=args.coastal/'fixed_windows.csv'
     scope_path=args.pilot/'scope_review.csv';state_path=args.run/'pipeline_state.json'
@@ -246,6 +254,7 @@ def run(args):
 
 
 def fixed_peer_text(snapshots,control_ids):
+    """Compare target route-key snapshots against same-aircraft/hour peers across the three fixed controls."""
     if len(control_ids)!=3 or len(set(control_ids))!=3:raise ValueError('Original three distinct control dates required')
     rows=[]
     for basis,block in snapshots.groupby('snapshot_basis'):
@@ -266,6 +275,7 @@ def fixed_peer_text(snapshots,control_ids):
 
 
 def plot_timeline(out,messages,selected,windows):
+    """Plot recorded route-message receipt times, derived wheels-off markers, and published intervals."""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -289,6 +299,7 @@ def plot_timeline(out,messages,selected,windows):
 
 
 def add_arguments(p):
+    """Register CLI arguments for the recorded flight-plan route review."""
     for name in ['run','pilot','coastal','evidence','format-reference','out']:p.add_argument('--'+name,type=Path,required=True)
 
 

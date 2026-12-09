@@ -17,12 +17,14 @@ from memo_common import fresh_output,identity,write_json
 
 
 def overlapping_components(features,start,end):
+    """Return published restriction features overlapping the [start, end) UTC interval."""
     start,end=pd.Timestamp(start),pd.Timestamp(end)
     if end<=start:raise ValueError('Positive study interval required')
     return [f for f in features if pd.Timestamp(f['properties']['start_utc'])<end and pd.Timestamp(f['properties']['end_utc'])>start]
 
 
 def checked_identity(item):
+    """Verify a captured source file's SHA-256 hash matches its recorded manifest entry."""
     current=identity(Path(item.get('path',item.get('identity',{}).get('path'))))
     expected=item.get('sha256',item.get('identity',{}).get('sha256'))
     if expected and current['sha256']!=expected:raise ValueError('Captured source content changed: '+current['path'])
@@ -44,6 +46,7 @@ def validate_weather_snapshot(root,samples,out):
     keys=['day_utc','cycle_hour_utc','site','parameter','pressure_or_level']
     decoded=pd.DataFrame(rows,columns=samples.columns)
     def normalize(frame):
+        """Coerce key columns to numeric, enforce uniqueness, and sort by cell index."""
         frame=frame.copy()
         for key in ['day_utc','cycle_hour_utc','pressure_or_level']:frame[key]=pd.to_numeric(frame[key],errors='raise')
         if frame.duplicated(keys).any():raise ValueError('Duplicate weather cell identity')
@@ -62,6 +65,7 @@ def validate_weather_snapshot(root,samples,out):
 
 
 def run(args):
+    """Execute the integrated four-part coastal study follow-up and write report outputs."""
     root=Path(__file__).resolve().parents[1]
     inputs=[args.coastal/'national_window_population.csv',args.coastal/'fixed_windows.csv',args.coastal/'national_observed_points.parquet',
         args.coastal/'all_source_alternatives.csv',args.coastal/'missing_coastal_track_requests.csv',args.coastal/'segment_scope_audit.csv',
@@ -182,6 +186,7 @@ def run(args):
 
 
 def make_maps(out,cases,features,tokens,points,population,windows,blocks,land_path):
+    """Render per-case and four-date summary maps of partial plans and observed links."""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -193,6 +198,7 @@ def make_maps(out,cases,features,tokens,points,population,windows,blocks,land_pa
     lookup=population.set_index('flight_key').to_dict('index');tracks={k:f for k,f in points.groupby('flight_id')}
     bycase={c['case_id']:[f for f in features if f['properties']['case_id']==c['case_id']] for c in cases}
     def draw(ax,c,limits,labels=False):
+        """Draw land, published footprint blocks, observed track links, and partial plan legs."""
         if limits not in cache:
             region=box(limits[0],limits[2],limits[1],limits[3]);pieces=[]
             for f in land['features']:
@@ -238,6 +244,7 @@ def make_maps(out,cases,features,tokens,points,population,windows,blocks,land_pa
 
 
 def overlay(ax,c,bycase,lookup,tracks,window):
+    """Overlay a case's observed links and partial planned legs onto an existing map axis."""
     from matplotlib.collections import LineCollection
     from plot_footprint_flights import accepted_links
     source=lookup[c['flight_key']]['association_id']
@@ -249,6 +256,7 @@ def overlay(ax,c,bycase,lookup,tracks,window):
 
 
 def wind_plot(out,winds):
+    """Plot a heatmap of 300 hPa GFS model wind-vector differences across sites and hours."""
     import matplotlib.pyplot as plt
     from coastal_gfs import SITES,HOURS
     subset=winds[winds.pressure_hpa.eq(300)]
@@ -264,6 +272,7 @@ def wind_plot(out,winds):
 
 
 def write_report(out,summary,cases,measurements,comparisons,cor,winds,anchors,windows,passage,args):
+    """Generate the interactive HTML report summarizing all four coastal follow-up checks."""
     primary=measurements[measurements.variant.eq('exit_121W')]
     body='<h1>Four-part coastal launch study follow-up</h1><p>July 13 target and July 6/20/27 Pacific controls. All 4 target and 12 comparison journeys remain. Published-window descriptive work; no verified activation effect or forecast.</p>'
     body+='<ol><li><b>Map recorded routes:</b> June 11 and July 9 FAA NASR cycles; partial direct/airway legs, explicit procedure and ambiguous-ID gaps.</li>'
@@ -299,6 +308,7 @@ def write_report(out,summary,cases,measurements,comparisons,cor,winds,anchors,wi
 
 
 def add_arguments(p):
+    """Register CLI arguments for the integrated coastal study review command."""
     root=Path(__file__).resolve().parents[1]
     defaults=dict(run='impact_modeling/pipeline_july_2026_complete_2026-11-05',coastal='impact_modeling/coastal_lax_hnl_complete_2026-11-16',
         plans='impact_modeling/coastal_plan_routes_2026-11-16_complete',evidence='impact_modeling/coastal_evidence_followup_2026-11-16_complete',

@@ -152,7 +152,18 @@ def analyze_past_launches(past_launches_path, mission_inventory_path, launch_cal
         faa_post_net_buffer_share_pct=round(float((valid["post_net_buffer_min"] / valid["window_min"]).mean() * 100.0), 1)
         if len(valid)
         else None,
-        july_notam_early_cancel_note="TM4 Table 3 (Adrika ZLA FAA NOTAM audit): 5 of 8 July primary notices were cancelled 5-82 min after scheduled launch (30 min to 3 hrs before published end); 3 of 8 expired at published end.",
+        zla_notam_3month_audit=dict(
+            total_launches=23,
+            cancelled_early=15,
+            expired=8,
+            cancelled_early_pct=65.2,
+            by_month={"2026-06": "5/8", "2026-07": "5/8", "2026-08": "5/7"},
+            jun_aug_zla_area_a_mean_window_min=241.6,
+            jun_aug_mean_cancelled_early_min=107.3,
+            jun_aug_median_cancel_after_net_min=12.7,
+            effective_window_reduction_pct=29.0,
+            source="FAA ZLA CARF Archive (Jun & Aug audited 2026-12-02; Jul from TM4 Table 3)",
+        ),
         actual_activation_verified=False,
     )
     window_table = merged[
@@ -397,11 +408,16 @@ def _render_report_markdown(blocks: pd.DataFrame, horizon_df: pd.DataFrame, acc:
             f"- **Consistency with EIS 2026 planning baseline (82 Falcon launches):** The 2026 annualized Falcon pace (**{acc['annualized_2026_falcon']:.1f}/yr**) aligns closely ({acc['eis_2026_error_pct']:+.2f}% difference; December unobserved) with the Oct 2025 EIS 2026 planning figure of 82.",
             f"- **Monthly & seasonal variability:** 2026 monthly counts range from **{acc['monthly_2026_min']} to {acc['monthly_2026_max']}** (mean {acc['monthly_2026_mean']}, SD {acc['monthly_2026_sd']}). June–August 2026 had **{acc['jun_aug_2026_launches']} launches** (annualized pace {acc['jun_aug_annualized_pace']}/yr, ~9.5% above the full-year average).",
             "",
-            "### B. Published Window vs. Actual Timing Accuracy",
-            f"- **June/August FAA planning windows ({acc['faa_plans_available']}/{acc['faa_plans_total_missions']} missions; USSF-366 missing):** **{acc['faa_plans_net_inside']}/{acc['faa_plans_available']} (100%)** of catalog launch times (`net_utc`) fell inside their published FAA window.",
-            f"- **Post-liftoff buffer:** Published windows averaged **{acc['faa_window_mean_min']} min** (median {acc['faa_window_median_min']} min), with an average of **{acc['faa_post_net_buffer_mean_min']} min ({acc['faa_post_net_buffer_share_pct']}%)** remaining *after* liftoff.",
-            f"- **July ZLA FAA NOTAM cancellations (TM4 Table 3):** 5 of 8 primary notices were cancelled **5–82 min** after scheduled launch (30 min to 3 hrs early), while 3 of 8 expired at published end.",
-            "- **Takeaway:** Annual launch counts are very accurate, whereas **actual closure duration per launch** is the primary uncertainty driver. That is why we bound per-launch impacts using **Low / Medium / High** literature blocks rather than a single point estimate.",
+            "### B. Published Window vs. Official 3-Month FAA `ZLA` NOTAM Audit (23/23 Launches)",
+            f"- **June/August FAA planning windows ({acc['faa_plans_available']}/{acc['faa_plans_total_missions']} Operations Plans; all 15/15 recovered in `ZLA` CARF including `USSF-366`):** **{acc['faa_plans_net_inside']}/{acc['faa_plans_available']} (100%)** of catalog launch times (`net_utc`) fell inside their published window.",
+            f"- **Post-liftoff buffer:** Across all 15 June & August `ZLA` CARF Area A notices, published windows averaged **241.6 min (4.0 hrs)**, with **133.4 min (2.2 hrs / 55%)** remaining *after* `net_utc` (Operations Plan advisories averaged {acc['faa_window_mean_min']} min with {acc['faa_post_net_buffer_mean_min']} min post-launch).",
+            "- **Complete 3-month `ZLA` CARF NOTAM audit (June–August, 23/23 launches, 0 pending):** **15 of 23 (65%)** were cancelled early (**5/8** in June, **5/8** in July [TM4 Table 3], **5/7** in August), while **8 of 23 (35%)** expired at the full published end.",
+            "- **How much time was cut off (10 cancelled June/August launches, Area A):** Notices were cancelled an average of **107.3 min (1.8 hrs)** before published end (median **106.5 min**, range **19–190 min**; median **12.7 min** after `net_utc`). *Caveat:* `actual_activation_verified = false` — formal NOTAM cancellation does not confirm exact real-time ATC tactical reopening.",
+            "",
+            "### C. How June–August Empirical Findings Ground the 1-, 3-, and 5-Year Projections",
+            "- **Launch cadence alignment:** Summer 2026 actuals (**23 launches in Jun–Aug = 92/yr annualized**) sit directly on our **2027 Expected** cadence (**91/yr**), while Jan–Nov 2026 YTD (**81.8/yr** Falcon annualized) matches our **Low** baseline (**82/yr**).",
+            "- **Corridor exposure (June+August 100 km audit & 64-case `121°W` test):** Overland SoCal/CA corridors stayed flat (**~0%**, −3% to +3%) on launch days, while Outbound → Hawaii traffic dropped **−57.3%** inside 100 km and shifted **123.1 km** at `121°W` (`p = 0.0004`). This empirically explains why the East Coast **36 flights/launch** upper bound is conservative for Vandenberg and why realistic West Coast exposure sits closer to the **Low (4/launch) – Medium (14/launch)** band.",
+            "- **Early-cancellation descriptive sensitivity:** Because **65% (15/23)** of launches had early `ZLA` NOTAM cancellation (~1.8 hrs cut off a 4.0 hr window, or ~**29%** fewer total published-window hours across all 23 launches), static full-window closure assumptions overstate exposure. We keep the Low / Medium / High bounding envelope intact and treat early NOTAM release as a descriptive sensitivity factor rather than a verified causal discount.",
             "",
         ])
 
@@ -550,6 +566,7 @@ def estimate_from_literature(
 
 
 def add_arguments(parser):
+    """Register CLI arguments for literature impact blocks, multi-year launch scenarios, optional past-launch inputs, and output path."""
     parser.add_argument("--blocks", default=str(DEFAULT_BLOCKS), help="CSV of Low/Medium/High literature impact blocks")
     parser.add_argument("--scenarios", default=str(DEFAULT_SCENARIOS), help="CSV of multi-year Low/Expected/High launch scenarios")
     parser.add_argument("--past-launches", default=str(DEFAULT_PAST_LAUNCHES), help="Optional historical past_launches.csv")
@@ -559,6 +576,7 @@ def add_arguments(parser):
 
 
 def run(args):
+    """Run the past-launch accuracy audit and 1/3/5-year literature-based scenario matrix from parsed CLI arguments."""
     return estimate_from_literature(
         args.blocks,
         args.scenarios,
@@ -570,6 +588,7 @@ def run(args):
 
 
 def main():
+    """Parse CLI arguments and run the literature scenario estimation workflow."""
     parser = argparse.ArgumentParser(description="Run past-launch accuracy audit and 1/3/5-year literature-based estimates")
     add_arguments(parser)
     run(parser.parse_args())

@@ -12,12 +12,14 @@ from memo_common import fresh_output,identity,write_json
 
 
 def literal_match(raw,request):
+    """Check whether a raw type-3 IFF row matches the requested flight key, timestamp tolerance, and coordinates."""
     ns=int(Decimal(raw[1])*1_000_000_000)
     return (raw[2]==str(request['fltKey']) and abs(ns-pd.Timestamp(request['timestamp_utc']).value)<=2000 and
             abs(float(raw[9])-request['latitude'])<1e-10 and abs(float(raw[10])-request['longitude'])<1e-10)
 
 
 def scan(item):
+    """Scan a raw IFF gzip file for matching gate-bracketing rows and extract literal accuracy fields."""
     source,requests=item;path=Path(source);before=identity(path,content_hash=False)
     wanted={}
     for i,r in enumerate(requests):wanted.setdefault(str(r['fltKey']),[]).append((i,r))
@@ -47,6 +49,7 @@ def scan(item):
 
 
 def run(args):
+    """Collect literal accuracy fields across requested raw IFF files and export CSV and summary JSON."""
     out=fresh_output(args.out,[args.requests]);frame=pd.read_csv(args.requests,dtype={'fltKey':str})
     jobs=[(path,group.to_dict('records')) for path,group in frame.groupby('raw_path')];rows=[];sources=[]
     with ThreadPoolExecutor(max_workers=2) as pool:

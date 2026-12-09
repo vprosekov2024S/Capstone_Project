@@ -24,6 +24,7 @@ PRESSURES=[250,300,500,700]
 
 
 def decode(path,cycle,parameters,level,*,sites=None):
+    """Decode nearest-grid GFS GRIB2 model fields at declared sites for a single analysis cycle and level."""
     import eccodes as ec
     rows=[];found=[]
     with path.open('rb') as stream:
@@ -53,6 +54,7 @@ def decode(path,cycle,parameters,level,*,sites=None):
 
 
 def collect(args):
+    """Fetch declared GFS byte-range slices and bounded IEM SIGMET/CWA advisories for requested case cycles."""
     case=args.case.resolve();out=fresh_output(args.out,[case]);requests=pd.read_csv(case/'gfs_cycle_requests.csv')
     cycles=sorted(pd.to_datetime(requests.analysis_utc,utc=True).unique())
     records=[];jobs=[]
@@ -66,6 +68,7 @@ def collect(args):
         except Exception as exc:records.append(dict(status='unavailable',url=url+'.idx',analysis_utc=cycle,error=f'{type(exc).__name__}: {str(exc)[:180]}'))
     samples=[]
     def fetch(job):
+        """Download and decode one GFS GRIB2 byte-range slice into model sample rows."""
         cycle,url,chunk=job;path=out/'raw/gfs'/cycle.strftime('%Y%m%d_%H')/(chunk['label']+'.grib2');path.parent.mkdir(parents=True,exist_ok=True)
         try:
             request=Request(url,headers={'Range':f"bytes={chunk['start']}-{chunk['end']}",'User-Agent':'Capstone-Research/1.0'})
@@ -85,6 +88,7 @@ def collect(args):
     weather=[]
     days=sorted(set(pd.to_datetime(requests.analysis_utc,utc=True).dt.strftime('%Y-%m-%d')))
     def advisory(job):
+        """Fetch one daily IEM SIGMET or CWA KML advisory file using a one-day lookback window."""
         day,kind=job;http=HTTP(out/'raw',timeout_seconds=40,attempts=2)
         start=pd.Timestamp(day,tz='UTC')-pd.Timedelta(days=1);end=pd.Timestamp(day,tz='UTC')+pd.Timedelta(days=1)
         url='https://mesonet.agron.iastate.edu/cgi-bin/request/gis/'+kind+'.py'

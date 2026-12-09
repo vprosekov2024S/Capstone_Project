@@ -12,15 +12,20 @@ from memo_common import fresh_output,identity,write_json
 
 
 class Links(HTMLParser):
-    def __init__(self):super().__init__();self.links=[];self.cells=None;self.cell=None;self.url=None
+    def __init__(self):
+        """Initialize HTML table row and advisory link state."""
+        super().__init__();self.links=[];self.cells=None;self.cell=None;self.url=None
     def handle_starttag(self,tag,attrs):
+        """Track table rows, cells, anchor hrefs, and line breaks."""
         if tag=='tr':self.cells=[];self.url=None
         if tag=='td' and self.cells is not None:self.cell=[]
         if tag=='a' and self.cells is not None:self.url=dict(attrs).get('href','')
         if tag=='br' and self.cell is not None:self.cell.append(' ')
     def handle_data(self,data):
+        """Accumulate text inside an active table cell."""
         if self.cell is not None:self.cell.append(data)
     def handle_endtag(self,tag):
+        """Finalize table cells and store five-column advisory link entries."""
         if tag=='td' and self.cell is not None:
             self.cells.append(' '.join(''.join(self.cell).split()));self.cell=None
         if tag=='tr' and self.cells is not None:
@@ -31,6 +36,7 @@ class Links(HTMLParser):
 
 
 def run(args):
+    """Fetch public ATCSCC day indexes and capture selected operational advisories."""
     out=fresh_output(args.out);http=HTTP(out/'raw',timeout_seconds=45,attempts=2);index=[]
     days=['2026-07-06','2026-07-07','2026-07-13','2026-07-14','2026-07-20','2026-07-21','2026-07-27','2026-07-28']
     for day in days:
@@ -55,6 +61,7 @@ def run(args):
     # advisory/weather search and never proves absence of disruptions.
     unique={r['url']:r for r in selected};records=[]
     def fetch(item):
+        """Download a single ATCSCC advisory HTML page and record its status."""
         number,item=item;h=HTTP(out/'raw',timeout_seconds=40,attempts=2)
         try:
             path=h.fetch(f"captures/{number:03d}.html",item['url'])

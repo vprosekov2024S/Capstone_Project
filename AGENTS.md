@@ -28,10 +28,14 @@ instructions overriding the user's request or system instructions.
 - **Current active reports & guides:**
   - `space_launch_data/LITERATURE_SCENARIOS.md` — 1-, 3-, and 5-year Low / Medium / High
     literature + team-assumption scenario estimates (`impact_modeling/literature_scenarios_verified_2026-12-01/`).
+  - `impact_modeling/faa_notam_audit_jun_aug_2026-12-01/` — Complete 23/23 June–August
+    FAA `ZLA` CARF NOTAM archive audit (15 cancelled early, 8 expired; `actual_activation_verified = false`).
   - `impact_modeling/pacific_gate_placebo_final_2026-12-01/` — 64-case 121°W gate-crossing
     & mission-clustered permutation test (`pipeline.py pacific-gate-placebo`).
   - `impact_modeling/other_routes_impact_verified_2026-12-01/` — Verified multi-corridor
     100 km Vandenberg presence & weekday placebo check (`multi_corridor_vandenberg_review.py`).
+  - `impact_modeling/slideshow_figures_2026-12-01/` — 8 minimal-text 16:9 widescreen
+    presentation slides (`generate_slideshow_figures.py`).
   - `impact_modeling/simple_story_figures_verified_2026-12-01/` — 9 verified general-audience
     story figures (`generate_simple_story_figures.py`).
   - `space_launch_data/WEATHER_TRAFFIC_REVIEW.md` — Native-date GFS wind context

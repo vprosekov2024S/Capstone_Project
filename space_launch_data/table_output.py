@@ -8,6 +8,7 @@ from pathlib import Path
 
 class TableWriter:
     def __init__(self, directory, name, fields, args, spatial=False):
+        """Initialize a staged CSV or Parquet/GeoParquet writer and optional companion CSV output."""
         self.format=getattr(args,'format','csv')
         self.batch_rows=getattr(args,'batch_rows',100000)
         self.fields=list(fields)
@@ -45,9 +46,11 @@ class TableWriter:
                 self.extra_writer.writeheader()
 
     def writeheader(self):
+        """Retain DictWriter compatibility as a no-op since headers are written on initialization."""
         pass
 
     def writerow(self,row):
+        """Write one row to CSV or buffer a typed/WKB-encoded Parquet record, flushing on batch limit."""
         if self.extra_csv:self.extra_writer.writerow(row)
         if self.format=='csv':
             self.writer.writerow(row)
@@ -69,16 +72,21 @@ class TableWriter:
         self.rows+=1
 
     def writerows(self,rows):
+        """Write an iterable of row dictionaries sequentially via `writerow`."""
         for row in rows:self.writerow(row)
 
     def flush(self):
+        """Write buffered records as a Parquet row group and clear the buffer."""
         if self.buffer:
             self.writer.write_table(self.pa.Table.from_pylist(self.buffer,schema=self.schema),row_group_size=self.batch_rows)
             self.buffer.clear()
 
-    def __enter__(self):return self
+    def __enter__(self):
+        """Return the writer instance upon entering a context manager."""
+        return self
 
     def __exit__(self,typ,value,tb):
+        """Flush buffered Parquet rows on success, close streams, and atomically promote or discard `.part` files."""
         try:
             if typ is None and self.format!='csv':self.flush()
         finally:

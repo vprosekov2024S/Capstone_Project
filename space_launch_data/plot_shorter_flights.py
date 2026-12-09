@@ -56,6 +56,7 @@ def individual_differences(memberships,cases):
 
 
 def boundaries(ax,features):
+    """Draw each unique published component polygon once onto the map axis."""
     # Repeated blocks of the same source component are shown once, without any hull/fill between pieces.
     for c in mission_components(features):
         polygon=shape(c["geometry"])
@@ -63,11 +64,13 @@ def boundaries(ax,features):
 
 
 def route_lines(ax,tracks,ids,color,width,alpha):
+    """Add accepted observed track link collections for the given flight IDs onto ax."""
     for fid in sorted(set(ids)):
         ax.add_collection(LineCollection(accepted_links(tracks[fid]),colors=color,linewidths=width,alpha=alpha,zorder=4 if color==TARGET else 3))
 
 
 def overview(out,name,features,shorter,peers,tracks,land,title):
+    """Plot a two-panel Pacific and West Coast overview of shorter-target and peer tracks."""
     fig,axes=plt.subplots(1,2,figsize=(15,9),layout="constrained",gridspec_kw={"width_ratios":[1.1,1]})
     bounds=[(-174,-115.5,25.5,45.5),(-126,-116.3,26.5,40)]
     for ax,limits in zip(axes,bounds):
@@ -85,6 +88,7 @@ def overview(out,name,features,shorter,peers,tracks,land,title):
 
 
 def draw_flight(out,row,peers,tracks,features,airports,land):
+    """Plot one shorter target flight's route map and matched control distance comparison."""
     fig,axes=plt.subplots(1,2,figsize=(13,6.5),layout="constrained",gridspec_kw={"width_ratios":[1.3,1]})
     coords=pd.concat([tracks[fid] for fid in set([row["flight_id"],*peers.flight_id.tolist()])])
     limits=(float(coords.longitude.min())-.3,float(coords.longitude.max())+.3,float(coords.latitude.min())-.3,float(coords.latitude.max())+.3)
@@ -115,6 +119,7 @@ def draw_flight(out,row,peers,tracks,features,airports,land):
 
 
 def bar_plot(out,shorter):
+    """Plot a horizontal bar chart of observed distance below matched baseline per target."""
     fig,ax=plt.subplots(figsize=(12,max(6,len(shorter)*.34)),layout="constrained")
     labels=[f"{r.callsign} · {r.origin}→{r.destination} · {r.date[5:]}" for r in shorter.itertuples()]
     values=-shorter.signed_difference_km.to_numpy()
@@ -126,6 +131,7 @@ def bar_plot(out,shorter):
 
 
 def run(args):
+    """Generate maps, bar charts, CSVs, and HTML report for targets below matched baselines."""
     state_path=args.run.resolve()/"pipeline_state.json";state=json.loads(state_path.read_text())
     restriction_path=Path(state["stages"]["restrictions"]["artifact"])/"restriction_windows.geojson"
     clean_path=Path(state["stages"]["clean"]["artifact"])/"cleaning_report.json"
@@ -180,6 +186,7 @@ def run(args):
 
 
 def write_page(out,shorter,summary,features):
+    """Write an interactive HTML report with date selector and per-flight route disclosures."""
     dates=sorted({f["properties"]["launch_pacific_date"] for f in features})
     options="<option value='all'>All July dates together</option>"+"".join(f"<option value='{d}'>{d}</option>" for d in dates)
     body="<h1>All recovered boundaries + flights with shorter observed routes</h1>"

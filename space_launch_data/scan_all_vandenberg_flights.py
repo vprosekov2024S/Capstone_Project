@@ -41,6 +41,7 @@ INTL_PACIFIC = {"HKG", "VHHH", "HND", "RJTT", "NRT", "RJAA", "ICN", "RKSI", "TPE
 
 
 def _haversine_km(lat1, lon1, lat2, lon2):
+    """Return great-circle surface distance in kilometers between two latitude/longitude points."""
     r = 6371.0088
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dp = math.radians(lat2 - lat1)
@@ -50,6 +51,7 @@ def _haversine_km(lat1, lon1, lat2, lon2):
 
 
 def _find_iff_gz(day_str: str) -> Path | None:
+    """Locate the extracted raw national IFF .csv.gz archive for a YYYYMMDD date string."""
     month = f"{day_str[:4]}-{day_str[4:6]}"
     base = SHERLOCK_ROOT / month / "raw" / day_str / "IFF" / "extracted"
     if not base.is_dir():
@@ -59,6 +61,7 @@ def _find_iff_gz(day_str: str) -> Path | None:
 
 
 def _scan_one_file(task):
+    """Stream one IFF .csv.gz file and collect flight matches within 100 km or recovered launch polygons."""
     gz_path, windows, poly_specs = task
     polys = [(ps["label"], ps["start_ep"], ps["end_ep"], shape(ps["geom"])) for ps in poly_specs]
     min_ep = min(w["start_ep"] for w in windows)
@@ -170,6 +173,7 @@ def _scan_one_file(task):
 
 
 def _classify_flight(row) -> str:
+    """Assign a broad geographic corridor label from a flight's origin and destination codes."""
     o = str(row.get("origin", "")).upper().strip()
     d = str(row.get("destination", "")).upper().strip()
     if o in HAWAII_CODES or d in HAWAII_CODES:
@@ -191,6 +195,7 @@ def _classify_flight(row) -> str:
 
 
 def main():
+    """Scan June/August raw IFF archives across published launch planning windows and write corridor summaries."""
     parser = argparse.ArgumentParser(description="Scan ALL June/August flights near Vandenberg during launch windows.")
     parser.add_argument("--out", default=str(DEFAULT_OUT))
     parser.add_argument("--workers", type=int, default=12)

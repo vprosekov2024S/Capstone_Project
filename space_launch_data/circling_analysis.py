@@ -21,6 +21,7 @@ GATE_VARIANTS=[(75,150),(75,100),(75,200),(100,150)]
 
 
 def checked_track(frame):
+    """Validate that a track passes link QC with no invalid or conflicting points."""
     f,invalid,_,conflicts,dt,km,speed,good=segment_data(frame)
     if len(f)<3 or invalid or conflicts or not good.all():
         raise ValueError("Circling analysis requires a QC-passing observed scope; never bridge gaps")
@@ -65,6 +66,7 @@ def circle_candidates(frame,turn_degrees=300,min_minutes=2,max_minutes=12,closur
 
 
 def _point(f,i,fraction):
+    """Interpolate a point along accepted link i at the given geodesic fraction."""
     a,b=f.iloc[i],f.iloc[i+1]
     az,_,meters=GEOD.inv(a.longitude,a.latitude,b.longitude,b.latitude)
     lon,lat,_=GEOD.fwd(a.longitude,a.latitude,az,meters*fraction)
@@ -79,6 +81,7 @@ def first_radius_crossing(f,center,radius_km,outward,after=0.):
         lower=max(0.,after-i)
         if lower>=1:continue
         def distance(q):
+            """Compute geodesic distance in km from interpolated link position q to center."""
             p=_point(f,i,q)
             return GEOD.inv(p["longitude"],p["latitude"],lon,lat)[2]/1000
         d0,d1=distance(lower),distance(1.)
@@ -122,6 +125,7 @@ def corridor_scope(frame,origin,destination,departure_km=75,arrival_km=150):
     if end["position"]<=start["position"]:return dict(status="crossing_order_invalid"),None
     cumulative=np.r_[0,np.cumsum(km)]
     def along(p):
+        """Return cumulative track distance in km at fractional point index p."""
         i=min(int(p["position"]),len(km)-1);fraction=p["position"]-i
         return cumulative[i]+fraction*km[i]
     distance=along(end)-along(start)
@@ -148,6 +152,7 @@ def compare_target(row,peers,metrics,value_column):
 
 
 def run(args):
+    """Compute circling diagnostics and fixed airport-gate sensitivity outputs."""
     state_path=args.run.resolve()/"pipeline_state.json";state=json.loads(state_path.read_text())
     clean=Path(state["stages"]["clean"]["artifact"])/"cleaning_report.json"
     airports_path=next(Path(r["output"]) for r in json.loads(clean.read_text())["files"].values() if r.get("kind")=="airports")
@@ -252,6 +257,7 @@ def run(args):
 
 
 def plot_example(out,row,peers,tracks,corridors,episodes,results,variant,features,land):
+    """Plot the SKW6330 route map, circling candidates, and gate-sensitivity bars."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -297,6 +303,7 @@ def plot_example(out,row,peers,tracks,corridors,episodes,results,variant,feature
 
 
 def plot_sensitivity(out,results,variant):
+    """Scatter-plot raw whole-scope vs. fixed-gate distance differences for all targets."""
     import matplotlib.pyplot as plt
     d=results[results.variant.eq(variant)&results.fixed_membership_complete].copy()
     fig,ax=plt.subplots(figsize=(8,7),layout="constrained")
@@ -311,6 +318,7 @@ def plot_sensitivity(out,results,variant):
 
 
 def write_page(out,summary,example,results,episodes):
+    """Write the HTML summary report for circling diagnostics and gate sensitivity."""
     s=summary
     body="<h1>Circling and consistent route segments</h1>"
     body+="<p><b>The earlier shorter-flight charts were unadjusted comparisons.</b> This review measures candidate circling and "
@@ -350,6 +358,7 @@ def write_page(out,summary,example,results,episodes):
 
 
 def add_arguments(p):
+    """Register CLI arguments for the circling and fixed-gate sensitivity command."""
     root=Path(__file__).resolve().parents[1]
     p.add_argument("--run",type=Path,required=True);p.add_argument("--diagnosis",type=Path,required=True);p.add_argument("--out",type=Path,required=True)
     p.add_argument("--land",type=Path,default=root/"output/figures/west_coast_routes/source/ne_50m_land.geojson")

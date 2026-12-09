@@ -25,6 +25,7 @@ class FileCoverageError(sherlock.SherlockError):
 
 
 def remote_path(month, day, product):
+    """Build the Sherlock portal remote directory path for a given month, day, and product."""
     first = date.fromisoformat(month + '-01')
     stamp = first.replace(day=day).strftime('%Y%m%d')
     return f'/home/data/atac/SVDataPublic/{product}/USA/{first:%Y}/{first:%Y%m}/{stamp},'
@@ -68,12 +69,14 @@ def extract_data(archive, destination, product, stamp):
 
 
 def save_state(path, state):
+    """Atomically write monthly acquisition state JSON via a temporary .part file."""
     partial = path.with_suffix('.json.part')
     partial.write_text(json.dumps(state, indent=2), encoding='utf-8')
     partial.replace(path)
 
 
 def completed(item, require_csv=None, selection_signature=None):
+    """Return True if a day/product job has a verified import report and intact output files."""
     if item.get('status') not in ('complete','complete_with_quarantine'):
         return False
     previous_selection = item.get('import_selection_signature')
@@ -101,6 +104,7 @@ def completed(item, require_csv=None, selection_signature=None):
 
 
 def worker_setup(arrow_threads):
+    """Initialize a pool worker by ignoring SIGINT, scrubbing credentials, and capping Arrow threads."""
     signal.signal(signal.SIGINT, signal.SIG_IGN)  # Parent handles Ctrl+C and stops the pool.
     # Workers need only local files, never NASA session credentials.
     os.environ.pop('SHERLOCK_COOKIE', None)
@@ -111,6 +115,7 @@ def worker_setup(arrow_threads):
 
 
 def convert_job(archive, destination, product, stamp, parse_args):
+    """Extract matching daily Sherlock files from archive, handle empty/gap archives, and run sherlock.parse."""
     print(f'{stamp} {product}: extracting / processing in PID {os.getpid()}', flush=True)
     if zipfile.is_zipfile(archive):
         with zipfile.ZipFile(archive) as z:
@@ -134,6 +139,7 @@ def convert_job(archive, destination, product, stamp, parse_args):
 
 
 def cached_archive(folder, remote):
+    """Return the cached local archive path if download_manifest.json matches remote and byte size."""
     manifest_path = folder / 'download_manifest.json'
     if manifest_path.is_file():
         manifest = json.loads(manifest_path.read_text())
@@ -147,6 +153,7 @@ def cached_archive(folder, remote):
 
 
 def candidate_signature(population, carrier_codes):
+    """Compute a SHA-256 signature over the optional candidate population, carrier map, and filter script."""
     if not population:
         return None
     import hashlib
@@ -155,6 +162,7 @@ def candidate_signature(population, carrier_codes):
 
 
 def run(args):
+    """Coordinate monthly Sherlock downloads, preflight session check, and parallel local Parquet conversion."""
     first = date.fromisoformat(args.month + '-01')
     import pyarrow  # Fail before downloading if dependencies are missing.
     workers = getattr(args, 'workers', 1)
@@ -225,6 +233,7 @@ def run(args):
                                                     initargs=(arrow_threads,)) if workers > 1 else None
     pending = {}
     def drain(block=False):
+        """Collect finished worker results into state, optionally blocking until at least one job completes."""
         while pending:
             ready = [key for key, result in pending.items() if result.ready()]
             if ready:
@@ -333,6 +342,7 @@ def run(args):
 
 
 def main():
+    """Parse CLI arguments, validate day/thread options, and run monthly Sherlock acquisition."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--month', required=True, help='YYYY-MM, e.g. 2026-07')
     p.add_argument('--cookie-clipboard',action='store_true',help='Read the Cookie VALUE locally with wl-paste before workers start; avoids terminal paste limits')

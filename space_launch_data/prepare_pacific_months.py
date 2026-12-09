@@ -18,6 +18,7 @@ from download_month import cached_archive, candidate_signature, completed, remot
 
 
 def load_preparation(path):
+    """Load and validate the extra-month preparation JSON configuration and public-run coverage."""
     path = Path(path).resolve()
     c = json.loads(path.read_text())
     if set(c) - {'workspace_root', 'months', 'sherlock_root'}:
@@ -46,6 +47,7 @@ def load_preparation(path):
 
 
 def imported_files(month_report, expected_selection=None, enforce_selection=False):
+    """List validated parquet outputs from month_report.json while checking selection signatures and sizes."""
     if not month_report.is_file():
         return []
     report = json.loads(month_report.read_text())
@@ -86,6 +88,7 @@ def share_sample_downloads(source_root, month, days):
 
 
 def run(args):
+    """Resume June/August Sherlock acquisition, cleaning, and Pacific route candidate filtering."""
     # Import lazily: pipeline owns common state/identity/resume conventions.
     from pipeline import Runner, run_lock
     c = load_preparation(args.config)
@@ -113,6 +116,7 @@ def run(args):
             session_present = bool(os.environ.get('SHERLOCK_COOKIE') or os.environ.get('SHERLOCK_TOKEN'))
             expected_selection = candidate_signature(public/'flights.parquet', root/'space_launch_data/review_sources/carrier_codes.csv')
             def acquire(folder):
+                """Execute or check monthly Sherlock IFF acquisition against the public population signature."""
                 write_json(folder/'request.json', dict(month=month, fileset_days=days, products=['IFF'],
                            inventory_verified=False, credential_values_recorded=False))
                 if args.download_sherlock and session_present:
@@ -138,6 +142,7 @@ def run(args):
                          settings=dict(scope=args.scope, days=days, session_present=session_present))
             track_inputs = [report_path, *imported_files(report_path)]
             def clean(folder):
+                """Run monthly data cleaning for non-Sherlock and Sherlock sources across the study airports."""
                 target = folder/'data'
                 runner.command(folder, 'clean_data.py', ['--month', month, '--project', root/'space_launch_data',
                                '--non-sherlock-run', public, '--sherlock-months-root', source_root,
@@ -151,6 +156,7 @@ def run(args):
             report = json.loads((clean_root/'cleaning_report.json').read_text())
             cleaned_inputs = [clean_root/'cleaning_report.json'] + [Path(r['output']) for r in report['files'].values() if r.get('status','').startswith('complete')]
             def select(folder):
+                """Run monthly LAX-Hawaii Pacific candidate filtering on cleaned data and record coverage gaps."""
                 target = folder/'data'
                 runner.command(folder, 'filter_pacific_routes.py', ['--month', month, '--cleaned', clean_root, '--out', target])
                 summary = json.loads((target/'summary.json').read_text())
@@ -174,6 +180,7 @@ def run(args):
 
 
 def add_arguments(p):
+    """Register CLI arguments for extra-month Pacific preparation."""
     p.add_argument('--config', type=Path, required=True)
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--scope', choices=['sample', 'full'], default='sample')

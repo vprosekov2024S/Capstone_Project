@@ -21,6 +21,7 @@ ICAO={'LAX':'KLAX','HNL':'PHNL','OGG':'PHOG','KOA':'PHKO','LIH':'PHLI','ITO':'PH
 
 
 def endpoint_pair(target,peer):
+    """Compute airport-gate and offshore-gate geodesic separations in km between target and peer segments."""
     distances={}
     for end in ['start','end']:
         coordinates=[target[end+'_longitude'],target[end+'_latitude'],peer[end+'_longitude'],peer[end+'_latitude']]
@@ -33,6 +34,7 @@ def endpoint_pair(target,peer):
 
 
 def diagnose(cases,links):
+    """Diagnose endpoint_review_required cases by locating whether separation exceeds 10 km at airport or offshore gates."""
     failures=cases[cases.status.eq('endpoint_review_required')]
     pairs=[];summaries=[]
     for case in failures.to_dict('records'):
@@ -58,6 +60,7 @@ def diagnose(cases,links):
 
 
 def route_key(text,destination):
+    """Normalize route text whitespace, case, and trailing destination ETA while keeping fixes literal."""
     if text is None or pd.isna(text) or str(text).strip() in ['', '?', '-99']:
         return None
     value=' '.join(str(text).upper().split())
@@ -68,6 +71,7 @@ def route_key(text,destination):
 
 
 def route_snapshot(messages,cutoff,origin,destination):
+    """Summarize the latest eligible pre-cutoff route message and procedure tokens while flagging conflicts."""
     result=dict(cutoff_utc=cutoff,messages_strictly_before=0,latest_message_utc=None,
         route_context_available=False,latest_route_conflict=False,latest_route_missing=False,
         last_usable_route_text=None,last_usable_route_key=None,last_usable_route_utc=None,
@@ -144,6 +148,7 @@ def common_section(frame,outbound):
 
 
 def common_feasibility(cases,links,dates,metrics):
+    """Screen all 223 primary cases for 10 km endpoint compatibility on the declared 120W-121W section."""
     if metrics.association_id.duplicated().any():raise ValueError('Ambiguous common source metric')
     data=links.merge(metrics,on='association_id',how='left',validate='many_to_one',suffixes=('','_common'))
     results=[]
@@ -178,6 +183,7 @@ def common_feasibility(cases,links,dates,metrics):
 
 
 def load_routes(selected):
+    """Load cleaned IFF flight-plan messages for selected scopes and mark matching callsign and category."""
     messages=[];source_rows=[]
     for source,group in selected.groupby('plan_path',sort=False):
         path=Path(source)
@@ -202,6 +208,7 @@ def load_routes(selected):
 
 
 def route_context(links,selected,messages):
+    """Build pre-plan and pre-wheels-off recorded route snapshots and peer text comparisons for endpoint failures."""
     if selected.association_id.duplicated().any():raise ValueError('Ambiguous selected route source')
     metadata=selected.set_index('association_id')
     snapshots=[]
@@ -234,6 +241,7 @@ def route_context(links,selected,messages):
 
 
 def route_requests(selected,messages):
+    """Build unsent route-history requests summarizing captured pre-departure messages for selected scopes."""
     rows=[]
     for s in selected.to_dict('records'):
         f=messages[messages.association_id.eq(s['association_id'])&messages.eligible_snapshot_message]
@@ -251,6 +259,7 @@ def route_requests(selected,messages):
 
 
 def run(args):
+    """Run endpoint diagnosis, recorded route-context audit, 120W-121W feasibility screen, and report output."""
     cohort,tracks_root=args.cohort.resolve(),args.tracks.resolve()
     declaration=args.declaration.resolve()
     inputs=[cohort/name for name in ['all_primary_case_evidence.csv','case_member_evidence.csv',
@@ -342,11 +351,13 @@ def run(args):
 
 
 def draft_requests(out,requests):
+    """Write unsent draft FAA/sponsor and NASA/source-custodian data request text to disk."""
     body='FAA/sponsor draft — not sent\n\nPlease help obtain authenticated original notices and all actual activation/release intervals for the attached 14 separate candidate-journey passage brackets (distinct_component_timing_requests.csv). These are not verified active encounters. Preserve each component, amendment, alternate attempt, cancellation and reactivation; do not replace actual release with published validity or successful launch time.\n\nAlso needed: missing near-coastal Starlink15-20 and all Starlink15-22 airspace components, and USSF-366 component/status records covering the AS804 control coastal passage on August15,2026 about11:27–11:42UTC.\n\nNASA/source-custodian draft — not sent\n\nFor the previously audited August IFF2.15 files produced by ATAC SkyViewer Flight Processor4.9.184, please define coord1Accur/coord2Accur units and whether0.5/5.0 are measured uncertainties, defaults or sentinels. Clarify blank altAccur and numeric/blank trackPtStatus, source handoff/coast behavior and calibrated horizontal uncertainty. Generic coordinate units alone do not establish the accuracy of small distance differences. The exact63 source rows and11 headers are preserved in the earlier five-case/timing reports; this does not establish the same build or accuracy for every cohort scope.\n'
     (out/'sponsor_and_NASA_requests.txt').write_text(body)
 
 
 def report(out,summary,diagnosis,feasibility):
+    """Plot endpoint separation diagnostics and render the HTML endpoint and recorded-route report."""
     import matplotlib.pyplot as plt
     fig,axes=plt.subplots(1,2,figsize=(12,4.5))
     labels={'airport_gate_only':'75km airport gate only','offshore_gate_only':'121W offshore gate only','both_gates':'Both gates'}
@@ -389,6 +400,7 @@ def report(out,summary,diagnosis,feasibility):
 
 
 def add_arguments(parser):
+    """Register CLI arguments for the endpoint and recorded-route review."""
     for name in ['cohort','tracks','declaration','out']:parser.add_argument('--'+name,type=Path,required=True)
 
 

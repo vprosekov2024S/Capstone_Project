@@ -13,16 +13,19 @@ PACIFIC = "America/Los_Angeles"
 
 
 def is_true(value):
+    """Return True when `value` normalizes case-insensitively to `'true'`."""
     return str(value).strip().lower() == "true"
 
 
 def require_columns(frame, columns, label):
+    """Raise a ValueError if `frame` is missing any column listed in `columns`."""
     missing = set(columns) - set(frame.columns)
     if missing:
         raise ValueError(f"{label}: missing columns {sorted(missing)}")
 
 
 def read_table(path):
+    """Read a Parquet table or load a CSV as raw strings without automatic NA conversion."""
     path = Path(path)
     if path.suffix == ".parquet":
         return pd.read_parquet(path)
@@ -30,6 +33,7 @@ def read_table(path):
 
 
 def utc(value):
+    """Parse a timezone-aware timestamp and convert it to UTC, rejecting naive values."""
     stamp = pd.Timestamp(value)
     if pd.isna(stamp) or stamp.tzinfo is None:
         raise ValueError(f"Explicit timezone required: {value!r}")
@@ -37,6 +41,7 @@ def utc(value):
 
 
 def finite_number(value, label, minimum=None, integer=False):
+    """Validate and return `value` as a finite float or integer satisfying an optional minimum."""
     try:
         result = float(value)
     except (TypeError, ValueError):
@@ -49,6 +54,7 @@ def finite_number(value, label, minimum=None, integer=False):
 
 
 def fresh_output(path, inputs=()):
+    """Create and return a new or empty output directory that does not overlap any input path."""
     path = Path(path).resolve()
     for item in inputs:
         source = Path(item).resolve()
@@ -61,6 +67,7 @@ def fresh_output(path, inputs=()):
 
 
 def identity(path, content_hash=True):
+    """Return file metadata (path, size, mtime_ns) and optionally its SHA-256 digest."""
     path = Path(path).resolve()
     stat = path.stat()
     result = dict(path=str(path), bytes=stat.st_size, modified_ns=stat.st_mtime_ns)
@@ -76,6 +83,7 @@ def identity(path, content_hash=True):
 
 
 def json_value(value):
+    """Recursively convert NumPy scalars, timestamps, paths, and non-finite floats for JSON output."""
     if isinstance(value, dict):
         return {str(k): json_value(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
@@ -90,10 +98,12 @@ def json_value(value):
 
 
 def write_json(path, value):
+    """Serialize `value` with `json_value` and write formatted strict JSON to `path`."""
     Path(path).write_text(json.dumps(json_value(value), indent=2, allow_nan=False) + "\n")
 
 
 def manifest(out, stage, inputs, configuration, **details):
+    """Write a stage `manifest.json` recording provenance, inputs, module identities, and dependency versions."""
     folder = Path(__file__).resolve().parent
     value = dict(version=VERSION, stage=stage,
                  created_utc=datetime.now(timezone.utc).isoformat(),

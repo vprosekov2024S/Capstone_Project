@@ -42,6 +42,7 @@ def airport_mentions(text):
 
 
 def observed_anchors(points,members):
+    """Extract airport-gate, coastal-midpoint, and offshore-gate locations and GFS cycles for measurable clips."""
     sources=members.drop_duplicates('association_id').set_index('association_id')
     rows=[]
     if points.duplicated(['association_id','timestamp_utc']).any():raise ValueError('Repeated source points require review')
@@ -80,6 +81,7 @@ def collect_missing(cycles,existing,out):
             index=http.fetch(f'{cycle:%Y%m%d_%H}/index.idx',url+'.idx')
             wanted=[r for r in indexed_ranges(index.read_text()) if r['label'] not in labels]
             def fetch(chunk):
+                """Download one declared GFS GRIB2 byte-range slice and return its SHA-256 identity record."""
                 path=out/'raw'/f'{cycle:%Y%m%d_%H}'/(chunk['label']+'.grib2')
                 request=Request(url,headers={'Range':f"bytes={chunk['start']}-{chunk['end']}",'User-Agent':'Capstone-Research/1.0'})
                 with urlopen(request,timeout=50) as response:
@@ -96,6 +98,7 @@ def collect_missing(cycles,existing,out):
 
 
 def range_inventory(manifests,cycles):
+    """Merge retrieved GFS byte-range payloads across manifests for requested cycles while rejecting hash conflicts."""
     selected={}
     for manifest in manifests:
         for r in manifest['records']:
@@ -110,6 +113,7 @@ def range_inventory(manifests,cycles):
 
 
 def sample_native(anchors,ranges,out):
+    """Decode cached GFS GRIB2 slices at each observed coastal anchor site and bracketing cycle."""
     samples=[];sources=[]
     for (cycle,label),r in sorted(ranges.items()):
         path=Path(r['identity']['path'])
@@ -130,6 +134,7 @@ def sample_native(anchors,ranges,out):
 
 
 def fixed_grid_samples(cached,ranges,cycles):
+    """Filter cached fixed-grid GFS samples to requested cycles and append non-conflicting decoded cells."""
     data=cached.copy();data.analysis_utc=pd.to_datetime(data.analysis_utc,utc=True)
     data=data[data.analysis_utc.isin(cycles)].copy()
     additions=[]
@@ -154,6 +159,7 @@ def fixed_grid_samples(cached,ranges,cycles):
 
 
 def wind_contrasts(members,dates,samples,*,native):
+    """Compute target minus equal-date control GFS wind-vector differences on native anchors or fixed sites."""
     f=samples[samples.parameter.isin(['UGRD','VGRD'])].copy()
     if len(f) and not f.units.eq('m s**-1').all():raise ValueError('Unexpected vector units')
     f.analysis_utc=pd.to_datetime(f.analysis_utc,utc=True)
@@ -196,6 +202,7 @@ def wind_contrasts(members,dates,samples,*,native):
 
 
 def complete_cell_summary(values,expected):
+    """Return median and maximum across expected model cells, or (None, None) if any cell is missing."""
     values=pd.to_numeric(pd.Series(values),errors='coerce')
     if len(values)!=expected or not values.notna().all() or not np.isfinite(values).all():
         return None,None
@@ -203,6 +210,7 @@ def complete_cell_summary(values,expected):
 
 
 def warning_context(members,points,features):
+    """Screen observed coastal clips against processed weather warning polygons in time and horizontal space."""
     geometries=[shape(f['geometry']) for f in features];tree=STRtree(geometries)
     tracks={aid:f for aid,f in points.groupby('association_id')}
     cache={};rows=[];hits=[]
@@ -233,6 +241,7 @@ def warning_context(members,points,features):
 
 
 def regional_lines(text):
+    """Extract FAA advisory lines mentioning study airports, oceanic regions, or Vandenberg with section tags."""
     section='SUMMARY';rows=[];lines=text.splitlines()
     for number,line in enumerate(lines,1):
         stripped=line.strip()
@@ -257,6 +266,7 @@ def regional_lines(text):
 
 
 def traffic_context(manifest,members,dates,population):
+    """Attach captured FAA regional lines and airport program arrival overlaps to members and control slots."""
     records=[];programs=[]
     if population.flight_key.duplicated().any():raise ValueError('Ambiguous reporting journey clock')
     arrival=population.set_index('flight_key').wheels_on_utc_derived.to_dict()
@@ -320,6 +330,7 @@ def traffic_context(manifest,members,dates,population):
 
 
 def run(args):
+    """Assemble native-anchor and fixed-grid GFS wind contrasts, warning screens, and FAA regional traffic context."""
     cases_root,cached,review=args.cases.resolve(),args.cached_case.resolve(),args.review.resolve()
     inputs=[cases_root/name for name in ['case_inventory.csv','original_case_memberships.csv',
         'original_fixed_control_slots.csv','selected_observed_coastal_clips.parquet']]
@@ -410,6 +421,7 @@ def run(args):
 
 
 def report(out,cases,summary):
+    """Plot native versus fixed-grid coastal wind differences and render the HTML weather and traffic report."""
     import matplotlib.pyplot as plt
     fig,ax=plt.subplots(figsize=(11,7))
     for i,r in enumerate(cases.itertuples()):
@@ -451,6 +463,7 @@ def report(out,cases,summary):
 
 
 def add_arguments(parser):
+    """Register CLI arguments for the Pacific weather and traffic context review."""
     for name in ['cases','cached-case','faa-manifest','review','declaration','out']:parser.add_argument('--'+name,type=Path,required=True)
     parser.add_argument('--extra-gfs',type=Path,nargs='*',default=[])
     parser.add_argument('--collect-missing',action='store_true',help='Collect only missing declared public GFS cycle/range pairs')

@@ -30,6 +30,7 @@ STATUS_LABELS={
 
 
 def overlaps(a,b,c,d):
+    """Return True if two UTC [start, end) intervals overlap."""
     return max(utc(a),utc(c))<min(utc(b),utc(d))
 
 
@@ -61,6 +62,7 @@ def select_cases(requests,cases,links,dates):
 
 
 def target_components(features,missions,start,end):
+    """Filter published component features matching target missions and overlapping the target window."""
     return [f for f in features if f['properties']['mission'] in missions and
             overlaps(start,end,f['properties']['start_utc'],f['properties']['end_utc'])]
 
@@ -78,6 +80,7 @@ def native_components(features,start,end,observed_start=None,observed_end=None):
 
 
 def validated_tracks(points,members):
+    """Validate observed coastal point clips against original QC rules and reproduced segment distances."""
     if points.duplicated(['association_id','timestamp_utc']).any():raise ValueError('Repeated source points require review')
     tracks={aid:f.sort_values('timestamp_utc') for aid,f in points.groupby('association_id')}
     expected=members.drop_duplicates('association_id')
@@ -92,6 +95,7 @@ def validated_tracks(points,members):
 
 
 def draw_polygons(ax,features):
+    """Draw unique published polygon geometries on a matplotlib axis without altering shapes."""
     from matplotlib.patches import Polygon
     seen=set()
     for feature in features:
@@ -105,11 +109,13 @@ def draw_polygons(ax,features):
 
 
 def source_label(member):
+    """Format a concise carrier-flight and route label for a case member record."""
     parts=member['flight_key'].split('|')
     return f'{parts[1]}{parts[2]} · {member["Origin"]}→{member["Dest"]}'
 
 
 def plot_map(folder,case,members,fixed,tracks,parts,requests,land):
+    """Plot coastal and full-component maps showing observed clips, published polygons, and crossing brackets."""
     import matplotlib.pyplot as plt
     from matplotlib.collections import LineCollection
     from matplotlib.patches import Patch
@@ -160,6 +166,7 @@ def plot_map(folder,case,members,fixed,tracks,parts,requests,land):
 
 
 def timeline_rows(members,fixed):
+    """Build ordered timeline display rows for the target and all three original fixed control-date slots."""
     rows=[]
     target=members[members.role.eq('target')]
     if len(target)!=1:raise ValueError('Exactly one target timeline required')
@@ -176,6 +183,7 @@ def timeline_rows(members,fixed):
 
 
 def plot_timeline(folder,members,fixed,parts,features,passages):
+    """Plot target component validity blocks and native-date member timelines with observed passages."""
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
     from matplotlib.ticker import FuncFormatter
@@ -183,8 +191,11 @@ def plot_timeline(folder,members,fixed,parts,features,passages):
     fig,axes=plt.subplots(2,1,figsize=(12,2.1+.48*(len(parts)+len(rows))),gridspec_kw={'height_ratios':[max(len(parts),2),max(len(rows),3)]})
     target=members[members.role.eq('target')].iloc[0]
     origin=utc(target.window_start_utc).normalize()
-    def hour(stamp,base):return (utc(stamp)-base).total_seconds()/3600
+    def hour(stamp,base):
+        """Return hours elapsed from a UTC date base to a timestamp."""
+        return (utc(stamp)-base).total_seconds()/3600
     def clock(value,_):
+        """Format fractional UTC hours as HH:MM with an optional day offset prefix."""
         minutes=int(round(value*60));day,minute=divmod(minutes,1440)
         return (f'{day:+}d ' if day else '')+f'{minute//60:02d}:{minute%60:02d}'
     labels=[]
@@ -230,11 +241,13 @@ def plot_timeline(folder,members,fixed,parts,features,passages):
 
 
 def component_records(parts,slug):
+    """Extract unverified component metadata dictionaries for a case study's published polygon blocks."""
     return [dict(slug=slug,**{key:f['properties'][key] for key in ['window_id','mission','notice_id','area','start_utc','end_utc','vertical_text','source_urls']},
         actual_activation_verified=False,complete_mission_footprint=False) for f in parts]
 
 
 def case_page(folder,case,members,fixed,parts,requests):
+    """Render the per-case HTML report with maps, timelines, control slots, and unsent passage requests."""
     status=STATUS_LABELS.get(case['status'],case['status'])
     body='<p><a href="../index.html">All case studies</a></p><h1>'+html.escape(source_label(members[members.role.eq('target')].iloc[0]))+'</h1>'
     body+='<p><strong>'+html.escape(status)+'</strong>. Service date '+html.escape(case['flight_key'].split('|')[0])+'. UTC notice and observation dates are shown below.</p>'
@@ -254,11 +267,13 @@ def case_page(folder,case,members,fixed,parts,requests):
 
 
 def write_html(path,title,body):
+    """Write a styled HTML5 page to disk with an escaped document title."""
     css='body{font:16px/1.5 system-ui;max-width:1200px;margin:35px auto;padding:0 20px;color:#24384a}img{width:100%}table{border-collapse:collapse;display:block;overflow:auto;font-size:13px}td,th{padding:7px;border:1px solid #ddd;text-align:left}article{border-top:1px solid #ddd;padding-top:20px;margin-top:30px}a{color:#175d9c}.note{background:#fff2d9;padding:14px}'
     path.write_text('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+html.escape(title)+'</title><style>'+css+'</style>'+body)
 
 
 def run(args):
+    """Generate dated maps, native-date timelines, and HTML case-study pages for crossing candidate journeys."""
     root,tracks_root,boundaries=args.cohort.resolve(),args.tracks.resolve(),args.boundaries.resolve()
     names=['distinct_published_passage_requests.csv','all_primary_case_evidence.csv','case_member_evidence.csv',
         'all_fixed_control_dates.csv','published_polygon_passage_requests.csv']
@@ -338,6 +353,7 @@ def run(args):
 
 
 def add_arguments(parser):
+    """Register CLI arguments for generating Pacific crossing case-study reports."""
     for name in ['cohort','tracks','boundaries','out']:parser.add_argument('--'+name,type=Path,required=True)
     parser.add_argument('--land',type=Path,default=Path(__file__).resolve().parents[1]/'output/figures/west_coast_routes/source/ne_50m_land.geojson')
 

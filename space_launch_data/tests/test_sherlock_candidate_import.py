@@ -15,6 +15,7 @@ import sherlock
 
 class CandidateImportTests(unittest.TestCase):
     def test_prefilter_equals_full_import_then_selection_and_keeps_all_headers(self):
+        """Verify candidate-prefiltered parse_iff matches full import on selected points, retains all headers, and leaves physical_identity_reviewed false."""
         with tempfile.TemporaryDirectory() as t:
             root=Path(t);source=root/'IFF_USA_20260608_050000_86398.csv'
             rows=[]
@@ -47,6 +48,7 @@ class CandidateImportTests(unittest.TestCase):
             self.assertFalse(report['point_selection']['physical_identity_reviewed'])
 
     def test_narrowed_import_cannot_satisfy_changed_or_national_population(self):
+        """Verify download_month.completed requires an exact selection signature match for narrowed imports and rejects national checks without a signature."""
         with tempfile.TemporaryDirectory() as t:
             root=Path(t);report=root/'import_report.json';report.write_text('{"status":"complete"}')
             output=root/'points.parquet';output.write_bytes(b'fixture')

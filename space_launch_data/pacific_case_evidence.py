@@ -21,6 +21,7 @@ from pacific_case_sources import SITES,PRESSURES
 
 
 def interval_overlap(a,b,c,d):
+    """Return True if two positive timezone-aware [start, end) intervals overlap."""
     a,b,c,d=map(pd.Timestamp,[a,b,c,d])
     if any(pd.isna(t) or t.tzinfo is None for t in [a,b,c,d]) or b<=a or d<=c:
         raise ValueError('Positive aware intervals required')
@@ -28,6 +29,7 @@ def interval_overlap(a,b,c,d):
 
 
 def sampling_comparisons(members,samples):
+    """Recompute signed target-minus-control distance differences across thinning factors 1, 2, and 4."""
     if samples.duplicated(['association_id','thinning_step']).any():raise ValueError('Duplicate thinning record')
     results=[]
     for step in [1,2,4]:
@@ -43,6 +45,7 @@ def sampling_comparisons(members,samples):
 
 
 def plan_overlap_review(members,geometry,history,calendar):
+    """Screen observed coastal-clip intervals against published FAA plan intervals and same-day missions."""
     h=history.copy()
     for col in ['start_utc','end_utc','issued_utc']:h[col]=pd.to_datetime(h[col],utc=True,errors='coerce')
     h=h[h.issued_utc.notna()&h.issued_utc.le(h.start_utc)]
@@ -77,6 +80,7 @@ def plan_overlap_review(members,geometry,history,calendar):
 
 
 def parse_weather_kml(path,product):
+    """Parse KML weather advisory polygons and issuance/expiration times, logging unresolved records separately."""
     ns={'k':'http://www.opengis.net/kml/2.2'};tree=ET.parse(path);features=[];gaps=[]
     for mark in tree.findall('.//k:Placemark',ns):
         props={x.attrib['name']:x.text for x in mark.findall('.//k:SimpleData',ns)}
@@ -102,12 +106,14 @@ def parse_weather_kml(path,product):
 
 
 def warning_hits(frame,feature):
+    """Count accepted observed track links overlapping a weather advisory in time and intersecting horizontally."""
     from shapely.geometry import shape
     p=feature['properties'];links=observed_links_in_window(frame,p['start_utc'],p['end_utc'])
     return sum(LineString(link).intersects(shape(feature['geometry'])) for link in links)
 
 
 def wind_comparisons(members,geometry,samples):
+    """Compute target minus equal-date control GFS wind-vector differences across sites, levels, and cycles."""
     frame=samples[samples.parameter.isin(['UGRD','VGRD'])].copy()
     if not frame.units.eq('m s**-1').all():raise ValueError('Unexpected wind units')
     frame.analysis_utc=pd.to_datetime(frame.analysis_utc,utc=True)
@@ -138,6 +144,7 @@ def wind_comparisons(members,geometry,samples):
 
 
 def advisory_facts(manifest,members,geometry):
+    """Extract literal FAA advisory lines mentioning Pacific or launch keywords near observed coast times."""
     rows=[];geo=geometry.set_index('association_id')
     for record in manifest['records']:
         if record['status']!='retrieved':continue
@@ -157,6 +164,7 @@ def advisory_facts(manifest,members,geometry):
 
 
 def plot(out,decomp,sampling,winds):
+    """Render sensitivity and modeled coastal wind context figures for the five preliminary comparisons."""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -186,6 +194,7 @@ def plot(out,decomp,sampling,winds):
 
 
 def boundary_review(directory,members,points,out):
+    """Screen fixed coastal clips against archived published component polygons and plot recovered boundaries."""
     features=json.loads((directory/'published_component_blocks.geojson').read_text())['features']
     rows=[];tracks={aid:f for aid,f in points.groupby('association_id')}
     for member in members.to_dict('records'):
@@ -232,6 +241,7 @@ def boundary_review(directory,members,points,out):
 
 
 def finish(args):
+    """Combine measurement diagnostics, modeled winds, weather/advisory screens, and unsent requests into the report."""
     root=args.case.resolve();prepared=json.loads((root/'prepared.json').read_text());review=Path(prepared['review']);sources=Path(prepared['sources'])
     out=fresh_output(args.out,[root]);members=pd.read_csv(root/'fixed_case_memberships.csv')
     geometry=pd.read_csv(root/'segment_geometry.csv');decomp=pd.read_csv(root/'distance_geometry_decomposition.csv')
@@ -339,6 +349,7 @@ def finish(args):
 
 
 def add_arguments(p):
+    """Register CLI arguments for five-case evidence integration."""
     p.add_argument('--case',type=Path,required=True);p.add_argument('--out',type=Path,required=True)
     p.add_argument('--boundaries',type=Path)
 

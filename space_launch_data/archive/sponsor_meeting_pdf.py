@@ -13,6 +13,7 @@ from reportlab.lib.styles import ParagraphStyle
 
 
 def build(source,output):
+    """Build the two-page visual sponsor meeting handout PDF."""
     if output.exists():raise ValueError('Use a fresh PDF output path')
     data=json.loads((source/'brief_data.json').read_text());root=Path(__file__).resolve().parents[1]
     fonts=next((root/'.venv/lib').glob('python*/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf')).parent
@@ -22,9 +23,11 @@ def build(source,output):
     c=canvas.Canvas(str(output),pagesize=(792,612));c.setTitle('Space Launch Study - Sponsor Progress Brief');c.setAuthor('Capstone Project')
     ink=HexColor('#213e50');muted=HexColor('#57707f');teal=HexColor('#008979')
     def text(value,x,y,width,size=10,leading=None,bold=False,color=ink):
+        """Wrap and draw a styled paragraph at (x, y) and return its rendered height."""
         style=ParagraphStyle('brief',fontName='BriefBold' if bold else 'BriefSans',fontSize=size,leading=leading or size*1.35,textColor=color)
         p=Paragraph(value,style);w,h=p.wrap(width,1000);p.drawOn(c,x,y-h);return h
     def header(kicker,title,subtitle,page):
+        """Draw the page header banner, subtitle, and source footer."""
         c.setFillColor(teal);c.setFont('BriefBold',8);c.drawString(34,582,kicker)
         text(title,34,569,724,size=23,bold=True)
         text(subtitle,34,531,724,size=10,color=muted)
@@ -32,9 +35,11 @@ def build(source,output):
         text('Sources [1] Coastal study, 17 Nov 2026  |  [2] Two-flight case audit, 17 Nov 2026',34,35,690,size=7.2,color=muted)
         c.setFillColor(muted);c.setFont('BriefSans',8);c.drawRightString(758,25,str(page))
     def chart(title,file,x,y,width=350,height=230):
+        """Draw a titled chart image within the specified bounding box."""
         text(title,x,y+height+22,width,size=12,bold=True)
         c.drawImage(str(source/file),x,y,width=width,height=height,preserveAspectRatio=True,anchor='c',mask='auto')
     def question(label,value,x,y,width,height=79):
+        """Draw a rounded callout box containing a sponsor discussion prompt."""
         c.setFillColor(HexColor('#edf5f5'));c.roundRect(x,y,width,height,7,stroke=0,fill=1)
         text(label,x+12,y+height-10,width-24,size=8.5,bold=True,color=teal)
         text(value,x+12,y+height-28,width-24,size=10)

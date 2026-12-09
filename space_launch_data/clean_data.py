@@ -66,6 +66,7 @@ NOTES = ["Input raw and processed files are retained.",
 
 
 def save_json(path, value):
+    """Atomically write JSON-serializable value to path via a .part temporary file."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".part")
@@ -74,15 +75,18 @@ def save_json(path, value):
 
 
 def count(mask):
+    """Count True elements in a PyArrow boolean mask array, treating nulls as False."""
     return int(pc.sum(pc.cast(pc.fill_null(mask, False), pa.int64())).as_py() or 0)
 
 
 def put(table, name, array):
+    """Replace column name in table if present, or append it otherwise."""
     index = table.schema.get_field_index(name)
     return table.set_column(index, name, array) if index >= 0 else table.append_column(name, array)
 
 
 def to_number(array, stats, name):
+    """Cast array to float64, counting and nulling non-finite or unparseable entries."""
     try:
         value = pc.cast(array, pa.float64())
     except (pa.ArrowInvalid, pa.ArrowNotImplementedError):
@@ -94,6 +98,7 @@ def to_number(array, stats, name):
 
 
 def to_time(array, stats, name, date_only=False):
+    """Normalize array to UTC microsecond timestamps or date32 while counting invalid values."""
     if pa.types.is_timestamp(array.type):
         result = pc.cast(array, UTC)
     elif pa.types.is_date(array.type):
@@ -106,12 +111,14 @@ def to_time(array, stats, name, date_only=False):
 
 
 def null_if(array, mask, stats, name):
+    """Replace elements where mask is True with nulls and record the replacement count in stats."""
     mask = pc.fill_null(mask, False)
     stats[name] += count(mask)
     return pc.if_else(mask, pa.scalar(None, array.type), array)
 
 
 def wkb_points(longitude, latitude):
+    """Build a vectorized WKB Point binary array from longitude and latitude PyArrow arrays."""
     # Vectorized WKB points, little endian, longitude then latitude; no Python loop per point.
     n = len(longitude)
     data = np.empty(n, dtype=[("endian", "u1"), ("type", "<u4"), ("x", "<f8"), ("y", "<f8")])
@@ -125,6 +132,7 @@ def wkb_points(longitude, latitude):
 
 
 def airport_codes(array, mapping):
+    """Map recognized airport identifiers in array to normalized IATA codes."""
     # Only recognized airport codes are mapped; flight-plan fix names remain in original fields.
     keys = pa.array(list(mapping), type=pa.string())
     values = pa.array(list(mapping.values()), type=pa.string())
@@ -132,6 +140,7 @@ def airport_codes(array, mapping):
 
 
 def clean_batch(table, kind, mapping, header_ids=None):
+    """Normalize strings, timestamps, numeric ranges, airport codes, and quality flags for one batch."""
     stats = Counter()
     flags = {}
     bad = pa.array(np.zeros(len(table), dtype=bool))
@@ -258,10 +267,12 @@ def clean_batch(table, kind, mapping, header_ids=None):
 
 
 def literal(value):
+    """Quote value as a single-quoted SQL string literal for DuckDB queries."""
     return "'" + str(value).replace("'", "''") + "'"
 
 
 def ident(value):
+    """Quote value as a double-quoted SQL identifier for DuckDB queries."""
     return '"' + str(value).replace('"', '""') + '"'
 
 
@@ -301,6 +312,7 @@ def partitioned_distinct(con, staged, part, work, batch_rows, bucket_rows=250_00
 
 def finish_parquet(staged, target, mode, memory_gb, threads, batch_rows, metadata, kind,
                    partition_threshold=2_000_000, bucket_rows=250_000):
+    """Finalize a normalized Parquet file with optional deduplication, key-conflict check, and GeoParquet metadata check."""
     with tempfile.TemporaryDirectory(prefix=f"spill_{target.stem}_", dir=target.parent) as spill:
         con = duckdb.connect(config={"memory_limit":f"{memory_gb}GB", "threads":threads,
                                      "temp_directory":spill, "preserve_insertion_order":False,
@@ -333,6 +345,7 @@ def finish_parquet(staged, target, mode, memory_gb, threads, batch_rows, metadat
 
 
 def profile(source, options):
+    """Compute input size, mtime, row count, schema hash, and cleaning-option fingerprint for source."""
     info = source.stat()
     f = pq.ParquetFile(source)
     return {"source":str(source.resolve()), "bytes":info.st_size, "mtime_ns":info.st_mtime_ns,
@@ -341,6 +354,7 @@ def profile(source, options):
 
 
 def cached_output(job, options):
+    """Return cached quality metadata if the cleaned output and sidecar match current input profiles."""
     source,target = Path(job["source"]),Path(job["target"])
     quality = target.with_suffix(".quality.json")
     if not quality.is_file() or not target.is_file() or options["refresh"]:
@@ -359,6 +373,7 @@ def cached_output(job, options):
 
 
 def normalization_checkpoint(path, staged, quarantined, expected, refresh):
+    """Load and validate an existing normalization checkpoint and staged/quarantine Parquet files."""
     if refresh or not path.is_file() or not staged.is_file():
         return None
     try:
@@ -376,6 +391,7 @@ def normalization_checkpoint(path, staged, quarantined, expected, refresh):
 
 
 def clean_file(job, options):
+    """Normalize, validate, quarantine bad rows, and deduplicate one Parquet table into target."""
     started = time.monotonic()
     source, target = Path(job["source"]), Path(job["target"])
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -488,6 +504,7 @@ def clean_file(job, options):
 
 
 def inventory(args):
+    """Discover matching non-Sherlock and Sherlock Parquet inputs and build cleaning jobs and airport map."""
     root = args.project.resolve()
     report = {"source_reports":{}, "coverage_gaps":[], "notes":NOTES, "sources":args.sources}
     jobs = []
@@ -570,6 +587,7 @@ def inventory(args):
 
 
 def write_summary(frame, path):
+    """Atomically write a pandas summary DataFrame to a ZSTD Parquet file with row-count validation."""
     table = pa.Table.from_pandas(frame,preserve_index=False)
     if "pacific_date" in table.column_names:
         table = put(table,"pacific_date",to_time(table["pacific_date"].combine_chunks(),Counter(),"pacific_date",True))
@@ -647,6 +665,7 @@ def clear_stale_spills(jobs):
 
 
 def record_result(job,result,report,results,report_path):
+    """Record a completed or failed cleaning result in report and persist cleaning_report.json."""
     report["files"][job["id"]] = result
     if result["status"].startswith("complete"):
         results.append(result)
@@ -657,6 +676,7 @@ def record_result(job,result,report,results,report_path):
 
 
 def run_phase(jobs,options,workers,report,results,report_path):
+    """Run uncached cleaning jobs in a spawned worker pool and report whether the pool broke."""
     uncached = []
     for job in jobs:
         ready = cached_output(job,options)
@@ -670,6 +690,7 @@ def run_phase(jobs,options,workers,report,results,report_path):
     broken = False
     with ProcessPoolExecutor(max_workers=workers,mp_context=multiprocessing.get_context("spawn")) as pool:
         def fill():
+            """Submit queued cleaning jobs up to the worker limit until exhausted or the pool breaks."""
             nonlocal broken
             while len(pending)<workers:
                 try: job=next(iterator)
@@ -708,6 +729,7 @@ def run_phase(jobs,options,workers,report,results,report_path):
 
 
 def main(argv=None):
+    """Parse CLI arguments, acquire cleaning.lock, run cleaning phases, and rebuild summary tables."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--month",required=True)
     parser.add_argument("--project",type=Path,default=Path.cwd())

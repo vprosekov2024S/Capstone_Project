@@ -12,6 +12,7 @@ from compact import compact_tables
 
 class StorageTests(unittest.TestCase):
     def test_geoparquet_multiple_batches_and_wkb_coordinates(self):
+        """Verify TableWriter writes multi-row-group GeoParquet with WKB point geometry and UTC microsecond timestamps."""
         import pyarrow.parquet as pq
         with tempfile.TemporaryDirectory() as d:
             args=argparse.Namespace(format='geoparquet',batch_rows=2)
@@ -28,6 +29,7 @@ class StorageTests(unittest.TestCase):
             self.assertFalse((Path(d)/'points.csv').exists())
 
     def test_failed_table_does_not_commit_partial_output(self):
+        """Verify an exception inside TableWriter discards uncommitted output files."""
         with tempfile.TemporaryDirectory() as d:
             args=argparse.Namespace(format='parquet',batch_rows=1)
             with self.assertRaises(RuntimeError):
@@ -37,6 +39,7 @@ class StorageTests(unittest.TestCase):
             self.assertFalse(list(Path(d).glob('*')))
 
     def test_panel_counts_and_weather_timestamps_keep_correct_types(self):
+        """Verify compact_tables preserves integer panel counts and weather observation timestamp strings in Parquet."""
         import pyarrow.parquet as pq
         with tempfile.TemporaryDirectory() as d:
             (Path(d)/'route_day_panel.csv').write_text('completed_nondiverted,observed_airtime_flights\n100,90\n')
@@ -46,6 +49,7 @@ class StorageTests(unittest.TestCase):
             self.assertEqual(pq.read_table(Path(d)/'weather_observations.parquet')['observed_utc'][0].as_py(),'2026-07-08 12:00:00+00:00')
 
     def test_core_conversion_keeps_identifiers_and_missing_values(self):
+        """Verify compact_tables preserves leading-zero string IDs, float NaNs, booleans, and removes source CSVs."""
         import pyarrow.parquet as pq
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/'flights.csv'

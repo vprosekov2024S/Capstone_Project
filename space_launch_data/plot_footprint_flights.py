@@ -29,6 +29,7 @@ COLORS={"A":"#bf5369","B":"#c39638","C":"#8267ad","UNLABELLED":"#4c8d99"}
 
 
 def accepted_links(frame):
+    """Return an (N, 2, 2) array of lon/lat segments for QC-accepted links in frame."""
     f,invalid,_,conflicts,_,_,_,good=segment_data(frame)
     if invalid or conflicts:return np.empty((0,2,2))
     xy=f[["longitude","latitude"]].to_numpy()
@@ -36,6 +37,7 @@ def accepted_links(frame):
 
 
 def land_layer(ax,land,limits):
+    """Clip Natural Earth land polygons to limits and configure map axis bounds and aspect."""
     region=box(limits[0],limits[2],limits[1],limits[3])
     ax.set_facecolor("#eef5f9")
     for f in land["features"]:
@@ -62,6 +64,7 @@ def mission_components(features):
 
 
 def extent_separation(components):
+    """Return the maximum geodesic separation in km between component vertices and its endpoints."""
     vertices=np.concatenate([np.asarray(c["geometry"]["coordinates"][0])[:-1] for c in components])
     best=0.;ends=None
     for point in vertices:
@@ -72,6 +75,7 @@ def extent_separation(components):
 
 
 def draw_mission(out,date,features,tracks,flight_rows,land,pooled=False):
+    """Render two-panel mission footprint and corridor flight-fragment figure and return stats."""
     components=mission_components(features)
     bounds=np.asarray([shape(c["geometry"]).bounds for c in components])
     lo,hi=bounds[:,0].min(),bounds[:,2].max();bottom,top=bounds[:,1].min(),bounds[:,3].max()
@@ -126,6 +130,7 @@ def draw_mission(out,date,features,tracks,flight_rows,land,pooled=False):
 
 
 def run(args):
+    """Plot all July mission components alongside candidate flight links and write HTML report."""
     state_path=args.run.resolve()/"pipeline_state.json";state=json.loads(state_path.read_text())
     source=Path(state["stages"]["cohort_candidates"]["artifact"])
     restrictions=Path(state["stages"]["restrictions"]["artifact"])/"restriction_windows.geojson"
@@ -202,6 +207,7 @@ def run(args):
 
 
 def write_page(out,summaries,blocks,flights):
+    """Write an interactive HTML viewer for mission footprints and candidate flight tables."""
     esc=html.escape
     options="";articles=""
     for row in summaries:

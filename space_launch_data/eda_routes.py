@@ -45,6 +45,7 @@ MERGE_STATS = """INSERT INTO stats VALUES(?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(fli
 
 
 def inventory(report_path, month, excluded_days=()):
+    """Load and validate exported route-cohort Parquet files for the target month from route_filter_report.json."""
     report = json.loads(report_path.read_text())
     if report.get("configuration", {}).get("month") != month:
         raise ValueError("Route-filter report month differs from --month")
@@ -77,6 +78,7 @@ def inventory(report_path, month, excluded_days=()):
 
 
 def cohort_table(root, report):
+    """Read selected_flights.parquet and verify its required provenance columns, row count, and SHA-256 hash."""
     path = root / "selected_flights.parquet"
     if not path.is_file():
         path = Path(report.get("selection", {}).get("selected_flights_file", ""))
@@ -99,6 +101,7 @@ def cohort_table(root, report):
 
 
 def create_database(path):
+    """Create a fresh SQLite scratch database with tables for track stats, spatial cells, hours, samples, and days."""
     for name in (str(path), str(path)+"-journal", str(path)+"-wal", str(path)+"-shm"):
         Path(name).unlink(missing_ok=True)
     db = sqlite3.connect(path)
@@ -117,6 +120,7 @@ def create_database(path):
 
 
 def unique_pairs(ids, values, second):
+    """Return deduplicated (flight_id, value) pairs from Arrow arrays using group_by."""
     if not len(values):
         return []
     table = pa.table({"flight_id": ids, second: pa.array(values, type=pa.int64())})
@@ -124,6 +128,7 @@ def unique_pairs(ids, values, second):
 
 
 def summarize_file(item, region, cache_root, sample_ids, view_km, grid_km, batch_rows=100_000, refresh=False):
+    """Stream a track Parquet file into a cached SQLite summary of per-flight stats, grid cells, hours, and samples."""
     bins = int(math.ceil(2 * view_km / grid_km))
     config = dict(version=VERSION, profile=item["profile"], region=asdict(region), view_km=view_km,
                   bins=bins, sample_ids=sorted(sample_ids), sample_limit_per_id=500)
@@ -235,6 +240,7 @@ def summarize_file(item, region, cache_root, sample_ids, view_km, grid_km, batch
 
 
 def merge_cache(db, result, day):
+    """Merge one per-file cached SQLite summary into the combined monthly EDA SQLite database."""
     source=sqlite3.connect(Path(result["cache"]).as_uri()+"?mode=ro",uri=True)
     try:
         cursor=source.execute("SELECT * FROM stats")
@@ -252,6 +258,7 @@ def merge_cache(db, result, day):
 
 
 def ecdf(ax, values, label, color):
+    """Plot a step empirical cumulative distribution function on ax for non-null values."""
     values=np.sort(pd.Series(values).dropna().to_numpy(dtype=float))
     if len(values):
         ax.step(np.r_[values[0],values],np.r_[0,100*np.arange(1,len(values)+1)/len(values)],
@@ -259,6 +266,7 @@ def ecdf(ax, values, label, color):
 
 
 def positive_axis(ax, values, threshold, ticks):
+    """Configure a non-negative x-axis on ax using symlog scaling when values exceed threshold."""
     finite=pd.Series(values).dropna()
     maximum=max(1.,float(finite.max())*1.05) if len(finite) else 1.
     ax.set_xlim(0,maximum)
@@ -272,6 +280,7 @@ def positive_axis(ax, values, threshold, ticks):
 
 
 def spatial_axes(ax,region,view_km,airports=None):
+    """Configure local kilometer axes on ax with the screening circle, launch center, and nearby airports."""
     ax.add_patch(PlotCircle((0,0),region.radius_km,fill=False,edgecolor="#263E53",lw=1.7,label=f"{region.radius_km:g} km screening circle",zorder=4))
     ax.scatter([0],[0],marker="*",s=100,color="#263E53",zorder=5)
     if airports is not None:
@@ -289,6 +298,7 @@ def spatial_axes(ax,region,view_km,airports=None):
 
 def run(report_path,month,days,figures,tables,summary,notes,*,cache_root,batch_rows=100_000,
         view_km=None,grid_km=10,excluded_days=(),refresh=False,event_counts=False,airports=None):
+    """Execute bounded Sherlock route-cohort track and EV summaries and generate descriptive tables and figures."""
     report_path=Path(report_path).resolve()
     report,region,files,issues=inventory(report_path,month,set(excluded_days))
     cohort,cohort_path=cohort_table(report_path.parent,report)

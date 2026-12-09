@@ -64,6 +64,7 @@ def region_figure(args,out):
 
 
 def run(args):
+    """Generate source-derived coverage, route, timeline, and position charts for sponsor handouts."""
     simple=getattr(args,'simple',False)
     paths=[args.study/'observed_segment_measurements.csv',args.study/'fixed_date_distance_comparisons.csv',
         args.cases/'case_summary.csv',args.cases/'case_rich_source_points.parquet',

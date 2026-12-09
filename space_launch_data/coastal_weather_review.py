@@ -19,6 +19,7 @@ ENDPOINT_HALF_WINDOW_MINUTES = 30
 
 
 def endpoint_samples(population, scopes, weather):
+    """Sample surface weather at LAX and HNL within 30 minutes of derived endpoint times."""
     if population.flight_key.duplicated().any() or population.association_id.duplicated().any():
         raise ValueError('Duplicate population journey or selected association')
     joined=population.merge(scopes[['association_id','wheels_off_utc_derived','wheels_on_utc_derived']],
@@ -59,6 +60,7 @@ def fixed_surface_pairs(population, samples, control_ids):
 
 
 def run(args):
+    """Evaluate endpoint surface-weather coverage for the fixed coastal population and write outputs."""
     root=Path(__file__).resolve().parents[1]
     files=[args.coastal/'national_window_population.csv',args.coastal/'summary.json',
         args.pilot/'scope_review.csv',args.coastal/'fixed_windows.csv',
@@ -148,6 +150,7 @@ def run(args):
 
 
 def plot_coverage(out,samples):
+    """Render a grid heatmap of endpoint weather completeness across the 16 study journeys."""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -168,6 +171,7 @@ def plot_coverage(out,samples):
 
 
 def add_arguments(p):
+    """Register CLI arguments for the coastal endpoint surface-weather review command."""
     for name in ['coastal','pilot','weather','jumps','format-reference','out']:p.add_argument('--'+name,type=Path,required=True)
 
 

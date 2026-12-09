@@ -62,6 +62,7 @@ def track_metrics(frame, max_gap_seconds=120, max_speed_knots=750):
 
 
 def validate_cohort(cohort):
+    """Validate required columns, nonempty fields, unique window/flight keys, valid scopes, and UTC reference times."""
     require_columns(cohort, COHORT_COLUMNS, "cohort")
     if cohort.empty:
         raise ValueError("Cohort is empty; supply reviewed flight/window membership")
@@ -82,6 +83,7 @@ def validate_cohort(cohort):
 
 
 def validated_paths(tracks, max_gap_seconds, max_speed_knots):
+    """Validate distinct explicit track Parquet paths, positive finite QC thresholds, and canonical UTC schemas."""
     paths = [Path(p).resolve() for p in tracks]
     if not paths or len(set(paths)) != len(paths):
         raise ValueError("Supply distinct explicit track Parquet paths")
@@ -117,6 +119,7 @@ def measure_selected(paths, ids, out, max_gap_seconds, max_speed_knots, on_track
                 [[str(p) for p in paths]])
             current, rows = None, []
             def save(fid, values):
+                """Compute metrics for one grouped track via `on_track` or `track_metrics` and append to `records`."""
                 frame = pd.DataFrame(values, columns=TRACK_COLUMNS)
                 result = on_track(fid, frame) if on_track else track_metrics(frame, max_gap_seconds, max_speed_knots)
                 records.append(dict(flight_id=fid, **result))
@@ -138,6 +141,7 @@ def measure_selected(paths, ids, out, max_gap_seconds, max_speed_knots, on_track
 
 
 def measure(tracks, out, max_gap_seconds=120, max_speed_knots=750):
+    """Measure raw observed track quality and distance metrics across `tracks` without assigning launch exposure."""
     paths = validated_paths(tracks, max_gap_seconds, max_speed_knots)
     out = fresh_output(out, paths)
     metrics = measure_selected(paths, None, out, max_gap_seconds, max_speed_knots)
@@ -157,6 +161,7 @@ def measure(tracks, out, max_gap_seconds=120, max_speed_knots=750):
 
 
 def prepare(tracks, cohort_path, out, max_gap_seconds=120, max_speed_knots=750):
+    """Measure selected canonical tracks matching `cohort_path`, merge metrics onto cohort rows, and write outputs."""
     paths = validated_paths(tracks, max_gap_seconds, max_speed_knots)
     cohort = validate_cohort(read_table(cohort_path))
     out = fresh_output(out, [*paths, cohort_path])

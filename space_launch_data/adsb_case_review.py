@@ -15,6 +15,7 @@ MAX_EXPANDED=64_000_000
 
 
 def trace_json(path):
+    """Read and decompress a gzip, zstd, or plain JSON readsb trace file within the size cap."""
     data=Path(path).read_bytes()
     if data.startswith(b'\x1f\x8b'):
         with gzip.GzipFile(fileobj=io.BytesIO(data)) as stream:data=stream.read(MAX_EXPANDED+1)
@@ -28,6 +29,7 @@ def trace_json(path):
 
 
 def decode_trace(payload,expected_hex):
+    """Decode a readsb trace payload for the requested ICAO hex into metadata and point rows."""
     if payload.get('icao','').lower()!=expected_hex.lower():raise ValueError('Trace aircraft hex differs from requested case')
     if not isinstance(payload.get('trace'),list):raise ValueError('Missing trace array')
     base=int(Decimal(str(payload['timestamp']))*1_000_000_000)
@@ -78,6 +80,7 @@ def link_quality(frame,expected_callsign):
 
 
 def compare_positions(sherlock,adsb,expected_callsign):
+    """Compare Sherlock positions against exact or QC-eligible bracketed ADS-B positions for comparison only."""
     f,good,quality=link_quality(adsb,expected_callsign);rows=[]
     times=pd.to_datetime(f.timestamp_utc,utc=True).dt.as_unit('ns').astype('int64').to_numpy() if len(f) else np.array([],dtype='int64')
     for source in sherlock.to_dict('records'):
@@ -109,6 +112,7 @@ def compare_positions(sherlock,adsb,expected_callsign):
 
 
 def chosen_trace(root,hexid):
+    """Return the unique trace snapshot path for an aircraft hex from source_manifest.json, or None."""
     manifest=json.loads((Path(root)/'source_manifest.json').read_text())
     candidates=[r for r in manifest.get('direct_traces',[])+manifest.get('extracted_traces',[]) if r['hex']==hexid.lower()]
     if len(candidates)!=1:return None

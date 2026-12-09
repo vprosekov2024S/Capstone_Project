@@ -24,10 +24,12 @@ BTS_COLUMNS = ["flight_key", "Reporting_Airline", "Flight_Number_Reporting_Airli
 
 
 def stamps(values):
+    """Parse `values` into timezone-aware UTC timestamps, coercing invalid entries to `NaT`."""
     return pd.to_datetime(values, utc=True, format="mixed", errors="coerce")
 
 
 def raw_clock_minutes(value):
+    """Convert an HHMM raw clock value (mapping 2400 to 0) to minutes since midnight, or return None."""
     number = pd.to_numeric(value, errors="coerce")
     if pd.isna(number) or not np.isfinite(number) or number != int(number): return None
     number = int(number)
@@ -37,6 +39,7 @@ def raw_clock_minutes(value):
 
 
 def raw_clock_checks(match, airports):
+    """Check raw WheelsOff/WheelsOn airport-local clocks against BTS-derived UTC timestamps within 1 minute."""
     checks = {}
     for side, field, timestamp in [("origin","WheelsOff","wheels_off_utc_derived"),
                                    ("destination","WheelsOn","wheels_on_utc_derived")]:
@@ -109,6 +112,7 @@ def associate(headers, diagnostics, blocks, bts, codes, airports=None):
 
 
 def airport_lookup(airports):
+    """Build a conflict-free IATA lookup mapping valid 3-character airport codes to coordinates and timezone."""
     a = airports.dropna(subset=["iata", "lon", "lat"]).copy()
     a = a[a.iata.str.fullmatch(r"[A-Z0-9]{3}") & a.lon.between(-180, 180) & a.lat.between(-90, 90)]
     conflicts = a.groupby("iata").agg(lon=("lon", "nunique"), lat=("lat", "nunique"))
@@ -168,6 +172,7 @@ def union_slices(features):
 
 
 def source_spans(paths):
+    """Read Parquet `timestamp_utc` row-group statistics across `paths` and return per-file bounds and row counts."""
     rows = []
     for path in paths:
         p = pq.ParquetFile(path)
@@ -181,6 +186,7 @@ def source_spans(paths):
 
 
 def within_source_bounds(start, end, spans, sampling_slack_seconds=120):
+    """Return True when `[start, end]` is continuously covered by observed source `spans` within `sampling_slack_seconds`."""
     cursor = start
     for row in spans.sort_values("start_utc").itertuples():
         if row.end_utc < cursor: continue
@@ -191,6 +197,7 @@ def within_source_bounds(start, end, spans, sampling_slack_seconds=120):
 
 
 def window_candidates(features, spans, weeks=8, guard_minutes=120):
+    """Build unreviewed launch-slice windows and same-Pacific-weekday control proposals screened with a time guard."""
     if not 1 <= weeks <= 26 or not 0 <= guard_minutes <= 1440:
         raise ValueError("Use weeks in [1,26] and guard minutes in [0,1440]")
     by_event = {}
@@ -233,6 +240,7 @@ def window_candidates(features, spans, weeks=8, guard_minutes=120):
 
 
 def memberships(scopes, windows, proposals):
+    """Assign eligible airborne scopes to overlapping launch and allowed control windows without requiring polygon entry."""
     usable = scopes[scopes.candidate_scope_eligible].copy()
     usable["airborne_observed_start_utc"] = stamps(usable.airborne_observed_start_utc)
     usable["airborne_observed_end_utc"] = stamps(usable.airborne_observed_end_utc)
@@ -260,6 +268,7 @@ def memberships(scopes, windows, proposals):
 
 
 def support_table(cohort, windows, proposals, time_strata=False):
+    """Count candidate launch flights and eligible control dates per route, aircraft, scope, and optional 2-hour strata."""
     keys = ["origin", "destination", "aircraft_category", "scope_id"]
     cohort = cohort.copy()
     if time_strata:
@@ -294,6 +303,7 @@ def support_table(cohort, windows, proposals, time_strata=False):
 
 
 def factor_inventory(cohort, windows, weather, traffic):
+    """Inventory endpoint station weather observations and scheduled BTS departures per candidate window and route."""
     weather = weather.copy();traffic = traffic.copy()
     weather["observed_utc"] = stamps(weather.observed_utc)
     traffic["scheduled_departure_utc"] = stamps(traffic.scheduled_departure_utc)
@@ -328,6 +338,7 @@ def factor_inventory(cohort, windows, weather, traffic):
 
 
 def plot_preparation(out, routes, fine, windows):
+    """Plot candidate airborne scope counts by route and weekday/time comparison support by published launch slice."""
     import matplotlib.pyplot as plt
     plt.rcParams.update({"svg.fonttype":"none"})
     fig,(left,right)=plt.subplots(1,2,figsize=(14,7),facecolor="#fbfcfd")
@@ -365,6 +376,7 @@ def plot_preparation(out, routes, fine, windows):
 
 
 def report(out, summary, routes, support, proposals):
+    """Write the HTML cohort-preparation review summarizing candidate scopes, comparison support, and evidence limits."""
     body = '<h1>TM3 flight and comparison preparation</h1><p class="note">Candidate evidence only. No launch effect or forecast estimated. All scientific review flags remain false.</p>'
     body += '<img src="preparation_summary.png" style="width:100%;max-width:1400px" alt="Candidate route coverage and comparison support">'
     body += '<h2>Results</h2>'+pd.DataFrame(list(summary.items()),columns=["Measure","Value"]).to_html(index=False)
@@ -388,6 +400,7 @@ def report(out, summary, routes, support, proposals):
 
 
 def build(args):
+    """Associate observed tracks with BTS records, clip airborne points, screen candidates, and write review artifacts."""
     route_export, diagnosis = args.route_export.resolve(), args.diagnosis.resolve()
     headers = sorted((route_export/"data").glob("**/flight_headers.parquet"))
     tracks = sorted((route_export/"data").glob("**/track_points.parquet"))
@@ -416,6 +429,7 @@ def build(args):
     lookup = matches.set_index("flight_id").to_dict("index")
     from memo_tracks import track_metrics
     def measured(fid,frame):
+        """Compute track quality metrics and endpoint scope evidence for `fid` using `lookup` and `airports`."""
         return scope_evidence(frame,track_metrics(frame),lookup[fid],airports)
     metrics = measure_selected([out/"airborne_track_points.parquet"],None,out,120,750,on_track=measured)
     metrics.to_parquet(out/"airborne_scope_metrics.parquet",index=False)

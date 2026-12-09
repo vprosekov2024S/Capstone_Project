@@ -136,6 +136,7 @@ def footprint_intersections(frame, features, shift=pd.Timedelta(0)):
 
 
 def observed_points(pilot, ids, out):
+    """Load and concatenate extracted pilot observed track points for selected flight IDs via DuckDB."""
     source_paths = sorted((pilot/"points").glob("source_*.parquet"))
     if not source_paths: raise ValueError("Pilot has no extracted observed points")
     db = duckdb.connect()
@@ -202,6 +203,7 @@ def regional_comparisons(state, out):
 
 
 def plot_regional(out, regional):
+    """Render a heatmap of descriptive signed mean distance differences across regional routes and dates."""
     import matplotlib.pyplot as plt
     from matplotlib.colors import TwoSlopeNorm
     data=regional[regional.status.eq("descriptive_comparison")].copy()
@@ -227,6 +229,7 @@ def plot_regional(out, regional):
 
 
 def plot_results(out, flights, pairs, groups):
+    """Plot per-flight and per-control-date descriptive signed distance differences for the July 21 pilot."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -250,6 +253,7 @@ def plot_results(out, flights, pairs, groups):
 
 
 def plot_routes(out, points, map_rows, features, land_path):
+    """Map observed target/control routes and published reservation polygons for the July 21 pilot."""
     import matplotlib.pyplot as plt
     from matplotlib.patches import Polygon, Patch
     from matplotlib.lines import Line2D
@@ -302,6 +306,7 @@ def plot_routes(out, points, map_rows, features, land_path):
 
 
 def run(args):
+    """Execute descriptive published-window comparisons, timing/control sensitivities, and regional summaries."""
     pilot, review, run_root = args.pilot.resolve(), args.review.resolve(), args.run.resolve()
     state_path = run_root/"pipeline_state.json"
     state = json.loads(state_path.read_text())
@@ -451,6 +456,7 @@ def run(args):
 
 
 def write_report(out, summary, flights, pairs, events, timings, blocks, regional):
+    """Write Markdown meeting notes and the HTML summary report for published-window descriptive comparisons."""
     esc = html.escape
     mean, total = summary["signed_mean_difference_km"], summary["signed_total_difference_km"]
     text = (f"The five retained July 21 journeys averaged {mean:+.1f} km relative to their aircraft/hour-matched "
@@ -513,6 +519,7 @@ def write_report(out, summary, flights, pairs, events, timings, blocks, regional
 
 
 def add_arguments(parser):
+    """Register CLI arguments for the published-window descriptive analysis."""
     parser.add_argument("--run",type=Path,required=True,help="Unified pipeline run")
     parser.add_argument("--pilot",type=Path,required=True,help="National route extraction")
     parser.add_argument("--review",type=Path,required=True,help="Previously selected pilot evidence review")

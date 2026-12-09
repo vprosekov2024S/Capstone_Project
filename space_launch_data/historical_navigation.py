@@ -19,6 +19,7 @@ CYCLES=[('2026-06-11','2026-07-09'),('2026-07-09','2026-08-06')]
 
 
 def cycle_for(when):
+    """Return the dated NASR AIRAC cycle start date strictly enclosing `when`, rejecting boundary dates."""
     day=pd.Timestamp(when).tz_convert('UTC').date()
     for start,end in CYCLES:
         a,b=date.fromisoformat(start),date.fromisoformat(end)
@@ -29,6 +30,7 @@ def cycle_for(when):
 
 
 def csv_member(root,cycle,group,member):
+    """Read a NASR CSV member from `group.zip` and verify that all `EFF_DATE` rows match `cycle`."""
     with zipfile.ZipFile(Path(root)/'raw/nasr'/cycle/(group+'.zip')) as archive:
         frame=pd.read_csv(archive.open(member),dtype=str,keep_default_na=False)
     if frame.empty or 'EFF_DATE' not in frame or not frame.EFF_DATE.str.replace('/','-').eq(cycle).all():
@@ -38,6 +40,7 @@ def csv_member(root,cycle,group,member):
 
 
 def coordinate_token(token):
+    """Parse a DDMM[NS]/DDDMM[EW] route token into validated `(longitude, latitude)` decimal degrees, or return None."""
     match=re.fullmatch(r'(\d{2})(\d{2})([NS])/(\d{3})(\d{2})([EW])',token)
     if not match:return None
     latdeg,latmin,ns,londeg,lonmin,ew=match.groups();latdeg,latmin,londeg,lonmin=map(int,[latdeg,latmin,londeg,lonmin])
@@ -48,8 +51,10 @@ def coordinate_token(token):
 
 class Navigation:
     def __init__(self,root,cycle):
+        """Load dated NASR fix, navaid, airport, airway, and procedure tables for `cycle`."""
         self.cycle=cycle;self.points=defaultdict(list);self.procedures=set();self.source_audit=[]
         def load(group,member,columns):
+            """Load `member` from its standalone NASR archive or `ALL_CSV.zip`, logging effective-date audit status."""
             preferred=Path(root)/'raw/nasr'/cycle/(group+'.zip')
             try:
                 frame=csv_member(root,cycle,group,member)
@@ -90,6 +95,7 @@ class Navigation:
             for code in frame[column]:self.procedures.update(p for p in code.split('.') if any(c.isdigit() for c in p))
 
     def point(self,token):
+        """Resolve an explicit coordinate or unique dated NASR point, or classify unresolved/ambiguous/metadata-only tokens."""
         explicit=coordinate_token(token)
         if explicit is not None:return dict(token=token,status='explicit_recorded_coordinate',longitude=explicit[0],latitude=explicit[1],source_records=[])
         candidates=self.points.get(token,[])
@@ -100,6 +106,7 @@ class Navigation:
         return dict(token=token,status=status,longitude=None,latitude=None,source_records=candidates)
 
     def airway(self,name,entry,exit):
+        """Return the unique unbroken airway point sequence between `entry` and `exit`, or None if gapped or ambiguous."""
         candidates=self.airways[self.airways.AWY_ID.eq(name)];paths=[]
         for row in candidates.itertuples():
             sequence=row.AIRWAY_STRING.split()
@@ -119,12 +126,14 @@ class Navigation:
 
 
 def geodesic_link(a,b,maximum_step_km=20):
+    """Sample WGS84 geodesic points between `a` and `b` spaced by at most `maximum_step_km`."""
     meters=GEOD.inv(*a,*b)[2]
     count=max(0,int(np.ceil(meters/(maximum_step_km*1000)))-1)
     return [a,*GEOD.npts(*a,*b,count),b] if count else [a,b]
 
 
 def resolve_route(route,nav):
+    """Parse a dot-separated route string into resolved tokens, explicit direct/airway geodesic legs, and gap records."""
     if route is None or pd.isna(route):return [],[],[dict(status='route_unavailable',token='')]
     parts=re.split(r'(\.+)',route);tokens=parts[::2];separators=parts[1::2]
     points=[dict(index=i,**nav.point(t)) for i,t in enumerate(tokens)]
@@ -154,6 +163,7 @@ def resolve_route(route,nav):
 
 
 def build_navigation(plans,sources,out):
+    """Resolve recorded route snapshots against dated NASR cycles and write token, gap, case, audit, and GeoJSON outputs."""
     snapshots=pd.read_csv(plans/'route_snapshots.csv');navs={};nav_errors={};point_rows=[];gap_rows=[];features=[];cases=[]
     for r in snapshots.to_dict('records'):
         cycle=cycle_for(r['cutoff_utc'])

@@ -19,16 +19,22 @@ from restriction_catalog import parse_carf,compact_time,coordinate
 
 
 class LiteralPre(HTMLParser):
-    def __init__(self):super().__init__();self.current=None;self.values=[]
+    def __init__(self):
+        """Initialize HTML preformatted-block capture state and collected text list."""
+        super().__init__();self.current=None;self.values=[]
     def handle_starttag(self,tag,attrs):
+        """Start buffering text when entering an HTML pre element."""
         if tag=='pre':self.current=[]
     def handle_data(self,text):
+        """Append character data while inside an active pre element."""
         if self.current is not None:self.current.append(text)
     def handle_endtag(self,tag):
+        """Finalize and store buffered text when closing an HTML pre element."""
         if tag=='pre' and self.current is not None:self.values.append(''.join(self.current));self.current=None
 
 
 def parse_notice(text):
+    """Parse a CARF or supported ICAO NOTAMN transcription into mission geometry and separate published time blocks."""
     normalized=' '.join(text.split())
     mission=re.search(r'\bSTARLINK\s+G?(\d+-\d+)\b',normalized,re.I)
     if not mission:raise ValueError('No explicit supported mission name')
@@ -66,6 +72,7 @@ def parse_notice(text):
                 candidates=[d for d in dates if int(first)<=d.day<=int(last)]
                 if len(candidates)!=int(last)-int(first)+1:raise ValueError('Explicit date range falls outside validity')
             def clock(s):
+                """Convert a four-digit HHMM clock token into a validated UTC timedelta."""
                 h,m=divmod(int(s),100)
                 if h>=24 or m>=60:raise ValueError('Invalid daily clock')
                 return pd.Timedelta(hours=h,minutes=m)
@@ -95,6 +102,7 @@ def parse_notice(text):
 
 
 def recover(args):
+    """Extract archived third-party Starlink notice transcriptions from captured HTML pages into GeoJSON/CSV outputs."""
     root=args.sources.resolve();out=fresh_output(args.out,[root]);records=json.loads((root/'source_manifest.json').read_text())
     notices={};rejected=[]
     for record in records:
@@ -138,6 +146,7 @@ def recover(args):
 
 
 def add_arguments(parser):
+    """Register CLI arguments for archived notice transcription recovery."""
     parser.add_argument('--sources',type=Path,required=True)
     parser.add_argument('--out',type=Path,required=True)
 

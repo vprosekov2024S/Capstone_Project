@@ -15,6 +15,7 @@ KEYS=["origin","destination","aircraft_category","measurement_scope","scope_id",
 
 
 def timestamps(values):
+    """Parse timestamp values to UTC datetimes, coercing invalid strings to NaT."""
     return pd.to_datetime(values,utc=True,format="mixed",errors="coerce")
 
 
@@ -61,6 +62,7 @@ def weather_sample(weather,station,start,end,max_gap_minutes=90):
 
 
 def surface_comparison(target,control,wind_limit=10,visibility_limit=3,ceiling_threshold=1000):
+    """Compare target and control station surface completeness, wind vector, visibility, and ceilings."""
     complete=lambda s:all(s[k] for k in ["bracketed_without_large_gap","wind_complete","visibility_complete","clouds_complete"])
     vector=float(np.hypot(target["mean_wind_u_knots"]-control["mean_wind_u_knots"],
                           target["mean_wind_v_knots"]-control["mean_wind_v_knots"]))
@@ -76,6 +78,7 @@ def surface_comparison(target,control,wind_limit=10,visibility_limit=3,ceiling_t
 
 
 def advisory_hits(records,origin,destination,start,end):
+    """Return IDs of captured FAA advisory records matching route/region scope and overlapping [start, end)."""
     hits=[]
     for r in records:
         if r["scope_kind"]=="airport":
@@ -98,6 +101,7 @@ def advisory_hits(records,origin,destination,start,end):
 
 
 def traffic_sample(traffic,scopes,origin,destination,start,end,mapped_carriers):
+    """Compute BTS completed-flight retention fractions and scheduled cancellation/diversion counts."""
     route=traffic[traffic.Origin.eq(origin)&traffic.Dest.eq(destination)]
     completed=route[route.completed_nondiverted]
     positive_interval=completed.wheels_on_utc_derived.gt(completed.wheels_off_utc_derived)
@@ -121,6 +125,7 @@ def traffic_sample(traffic,scopes,origin,destination,start,end,mapped_carriers):
 
 
 def filter_group(observations,row):
+    """Filter observation rows matching all stratum keys of a candidate support record."""
     f=observations
     for k in KEYS:f=f[f[k].eq(row[k])]
     return f
@@ -139,6 +144,7 @@ def common_controls(groups,pairs,flag):
 
 
 def plot_review(out,groups,pairs):
+    """Plot a matrix of comparison evidence screen statuses across candidate strata and control dates."""
     import matplotlib.pyplot as plt
     from matplotlib.colors import ListedColormap,BoundaryNorm
     ids=groups.group_id.tolist()
@@ -165,6 +171,7 @@ def plot_review(out,groups,pairs):
 
 
 def build(args):
+    """Build TM3 candidate comparison reviews combining endpoint, weather, retention, and advisory screens."""
     preparation=args.preparation.resolve()
     files={name:preparation/(name+".csv") for name in ["window_candidates","comparison_candidates","flight_scope_review","launch_route_time_support"]}
     observation_path=preparation/"prepared/observations.csv"
@@ -200,6 +207,7 @@ def build(args):
     mapped=set(pd.read_csv(args.carrier_codes).iata)
     weather_cache={};traffic_cache={};evidence_cache={}
     def context(wid,origin,destination):
+        """Return cached station weather, BTS traffic retention, and FAA advisory hits for a route window."""
         w=window_lookup[wid];a,b=w["start_utc"],w["end_utc"]
         for station in [origin,destination]:
             key=(wid,station)
@@ -304,6 +312,7 @@ def build(args):
 
 
 def report(out,summary,groups,pairs,structural,screened,ledger):
+    """Write the HTML TM3 comparison evidence review report detailing screens, thresholds, and limits."""
     body='<h1>TM3 comparison evidence review</h1><p class="note">Published-period candidates only. No launch effect or forecast. Actual activation, intended passage, complete traffic/restriction history and en-route weather remain unverified.</p>'
     body+='<img src="comparison_evidence.png" style="max-width:100%;width:1200px" alt="Comparison evidence matrix">'
     body+='<h2>Results</h2>'+pd.DataFrame(list(summary.items()),columns=["Measure","Value"]).to_html(index=False)

@@ -93,6 +93,7 @@ def zone_distances(frame, origin, destination, radius_km=50):
     az,_,meters=GEOD.inv(lon[:-1],lat[:-1],lon[1:],lat[1:])
     midlon,midlat,_=GEOD.fwd(lon[:-1],lat[:-1],az,meters/2)
     def distance(point):
+        """Return geodesic distances in kilometers from all segment midpoints to `point`."""
         return np.asarray(GEOD.inv(midlon,midlat,np.full(len(km),point[0]),np.full(len(km),point[1]))[2])/1000
     od,dd,sd=distance(origin),distance(destination),distance(SITE)
     labels=np.full(len(km),3)
@@ -170,6 +171,7 @@ def build_cases(comparisons, scopes, windows):
 
 
 def run(args):
+    """Reconstruct descriptive comparisons, decompose distances by diagnostic zone, collect context, and write reports."""
     state_path=args.run.resolve()/"pipeline_state.json"
     state=json.loads(state_path.read_text())
     root=Path(state["stages"]["cohort_candidates"]["artifact"])
@@ -319,6 +321,7 @@ def run(args):
 
 
 def plot_decomposition(out,cases,data):
+    """Plot signed 50 km terminal, 100 km launch-vicinity, and enroute distance-difference components across comparisons."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -340,6 +343,7 @@ def plot_decomposition(out,cases,data):
 
 
 def plot_example(out,case,rows,tracks,airports,components,windows,land_path):
+    """Plot target and control observed routes alongside a post-hoc deviation inset and published component footprints."""
     import matplotlib.pyplot as plt
     from matplotlib.patches import Polygon
     from matplotlib.lines import Line2D
@@ -385,6 +389,7 @@ def plot_example(out,case,rows,tracks,airports,components,windows,land_path):
 
 
 def plot_timeline(out,case,detail,windows):
+    """Plot Pacific-aligned scheduled departures and BTS airborne intervals against the recovered published reservation block."""
     import matplotlib.pyplot as plt
     import matplotlib.dates as mdates
     from matplotlib.lines import Line2D
@@ -443,6 +448,7 @@ def plot_baseline_corridor(out,priorities,inventory,scopes,tracks,airports,windo
         ax.text(center.x,center.y,f"{p['area']} · {a:%H:%M}–{b:%H:%M} PDT\n{p['vertical_text']}",ha="right",fontsize=8,zorder=5)
     records=[]
     def draw(fid,color,width):
+        """Plot only QC-accepted geodesic segments for `fid` without bridging rejected links."""
         if fid not in tracks:return
         f,invalid,_,conflicts,_,_,_,good=segment_data(tracks[fid])
         if invalid or conflicts:return
@@ -474,6 +480,7 @@ def plot_baseline_corridor(out,priorities,inventory,scopes,tracks,airports,windo
 
 
 def write_report(out,summary,cases,decomp,spatial,detail,ledger,priorities,envelope_audit):
+    """Write `FINDINGS.md`, `atcscc_source_review.csv`, and the HTML mechanism-diagnosis report without assigning launch causality."""
     s=summary;table=lambda f:f.to_html(index=False,escape=True,border=0,float_format=lambda x:f"{x:.2f}")
     findings=(f"Across {s['comparisons']} supported descriptive comparisons, {s['positive_comparisons']} have longer routes and "
         f"{s['negative_comparisons']} shorter routes. {s['single_target_journey_comparisons']} comparisons contain just one target journey. "
@@ -550,6 +557,7 @@ def write_report(out,summary,cases,decomp,spatial,detail,ledger,priorities,envel
 
 
 def add_arguments(p):
+    """Register CLI arguments for pipeline run, descriptive analysis directory, output path, advisories, and land GeoJSON."""
     p.add_argument("--run",type=Path,required=True)
     p.add_argument("--analysis",type=Path,required=True)
     p.add_argument("--out",type=Path,required=True)

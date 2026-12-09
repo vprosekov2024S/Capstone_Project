@@ -17,6 +17,7 @@ from memo_common import identity, write_json, fresh_output
 
 
 def dated_clock(token, near):
+    """Resolve a DD/HHMMZ advisory clock token to the nearest valid UTC timestamp within 20 days."""
     day, clock = token.split('/')
     hour, minute = divmod(int(clock.rstrip('Z')),100)
     if not 0 <= hour < 24 or not 0 <= minute < 60:
@@ -37,6 +38,7 @@ def dated_clock(token, near):
 
 
 def airport_program(record, text, *, airports=None):
+    """Parse literal airport GDP or ground-stop metadata and validity periods for study airports."""
     airport = re.search(r'^CTL ELEMENT:\s*(\w+)\s*$',text,re.M)
     allowed = {'LAX','HNL','OGG','KOA','LIH','ITO'} if airports is None else set(airports)
     if not airport or airport[1] not in allowed:
@@ -66,6 +68,7 @@ def destination_time_candidate(program, row):
 
 
 def augment(review, sources, out, anchor_column='scheduled_departure_utc'):
+    """Audit window population retention and screen destination arrivals against published airport programs."""
     review, sources = Path(review).resolve(), Path(sources).resolve()
     out = fresh_output(out,[review,sources])
     manifest_path = sources/'source_manifest.json'; manifest=json.loads(manifest_path.read_text())

@@ -26,6 +26,7 @@ FALLBACK = {'LAX': 'LAX', 'KLAX': 'LAX', 'HNL': 'HNL', 'PHNL': 'HNL',
 
 
 def route_mask(origin, destination):
+    """Return a boolean mask for flights in either direction between LAX and the five Hawaii airports."""
     return ((origin.eq('LAX') & destination.isin(HAWAII)) |
             (destination.eq('LAX') & origin.isin(HAWAII))).fillna(False)
 
@@ -37,6 +38,7 @@ def select_headers(headers, population, carriers, mapping=None):
     f = headers.copy()
     mapping = {**FALLBACK, **(mapping or {})}
     def endpoint(name):
+        """Normalize airport codes from raw and IATA header columns using the fallback map."""
         raw = f.get(name, pd.Series(index=f.index, dtype='string')).astype('string').str.strip().str.upper().map(mapping)
         normalized = f.get(name+'_iata', pd.Series(index=f.index, dtype='string'))
         return normalized.where(normalized.isin(mapping.values())).fillna(raw)
@@ -62,6 +64,7 @@ def select_headers(headers, population, carriers, mapping=None):
 
 
 def source_identity(path):
+    """Compute file identity metadata, including SHA-256 content hashes for files up to 16 MiB."""
     path = Path(path)
     return identity(path, content_hash=path.stat().st_size <= 16*1024**2)
 
@@ -89,6 +92,7 @@ def export_scopes(source, target, ids, batch_rows=100000):
 
 
 def run(args):
+    """Export monthly LAX-Hawaii BTS population and matching Sherlock candidate scope tables with gap audits."""
     root = args.cleaned.resolve()
     report_path = root/'cleaning_report.json'
     report = json.loads(report_path.read_text())
@@ -96,6 +100,7 @@ def run(args):
         raise ValueError('Cleaning report month differs from requested month')
     records = [r for r in report['files'].values() if r.get('status', '').startswith('complete')]
     def one(kind):
+        """Return the unique completed cleaned table path for the requested dataset kind."""
         found = [Path(r['output']) for r in records if r['kind'] == kind]
         if len(found) != 1:
             raise ValueError('Expected exactly one cleaned '+kind+' table')
@@ -182,6 +187,7 @@ def run(args):
 
 
 def add_arguments(p):
+    """Register CLI arguments for Pacific route candidate filtering."""
     p.add_argument('--month', required=True)
     p.add_argument('--cleaned', type=Path, required=True)
     p.add_argument('--carrier-codes', type=Path, default=Path(__file__).parent/'review_sources/carrier_codes.csv')

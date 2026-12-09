@@ -62,6 +62,7 @@ def consecutive_brackets(links):
 
 
 def screen_memberships(members, points, features):
+    """Screen fixed memberships against published component polygons and collect crossing link brackets."""
     required = ['case_id', 'flight_key', 'association_id', 'variant', 'role']
     if members[required].isna().any().any() or members.duplicated(['case_id', 'flight_key']).any():
         raise ValueError('Missing or duplicate fixed membership')
@@ -102,6 +103,7 @@ def screen_memberships(members, points, features):
 
 
 def audit_headers(checks):
+    """Read the first five header lines of raw IFF gzip files without altering or replacing source files."""
     rows = []
     for check in checks:
         expected = check['source']
@@ -154,6 +156,7 @@ def mission_status_facts(manifest, missions):
 
 
 def calendar_lead_review(leads, members, points):
+    """Check conditional time overlap between unconfirmed launch-window leads and observed coastal segments."""
     rows = []
     for lead in leads['leads']:
         if lead['record_kind'] != 'announced_launch_window_search_index_lead':
@@ -184,6 +187,7 @@ def calendar_lead_review(leads, members, points):
 
 
 def run(args):
+    """Generate narrowed polygon-crossing brackets, unsent FAA/NASA requests, IFF header audits, and HTML output."""
     root, boundaries, faa = args.case.resolve(), args.boundaries.resolve(), args.faa_manifest.resolve()
     inputs = [root/'fixed_case_memberships.csv', root/'fixed_observed_clips.parquet',
               root/'raw_accuracy/source_checks.json', root/'raw_accuracy/literal_accuracy_fields.csv',
@@ -252,6 +256,7 @@ def run(args):
 
 
 def plot_timing(out, distinct, points):
+    """Plot published component validity bars alongside observed coastal segments and intersecting brackets."""
     import matplotlib.pyplot as plt
     import matplotlib.dates as dates
     fig, axes = plt.subplots(len(distinct), 2, figsize=(12, 2.5*len(distinct)), squeeze=False)
@@ -281,6 +286,7 @@ def plot_timing(out, distinct, points):
 
 
 def render(out, summary, distinct, facts, root):
+    """Write the HTML summary page for timing requests, IFF header audits, and saved status wording."""
     table = distinct[['flight_key', 'notice_id', 'request_start_utc', 'request_end_utc',
                       'accepted_hit_links', 'fixed_case_memberships']].to_html(index=False) if len(distinct) else '<p>No recovered hit brackets. Coverage remains partial.</p>'
     body = '<!doctype html><meta charset="utf-8"><title>Pacific evidence follow-up</title><style>body{font:17px system-ui;max-width:1100px;margin:40px auto;padding:0 20px}table{border-collapse:collapse;font-size:14px}td,th{border:1px solid #ccc;padding:8px}a{color:#146}</style>'
@@ -300,6 +306,7 @@ def render(out, summary, distinct, facts, root):
 
 
 def add_arguments(parser):
+    """Register CLI arguments for the five-case evidence follow-up workflow."""
     parser.add_argument('--case', type=Path, required=True)
     parser.add_argument('--boundaries', type=Path, required=True)
     parser.add_argument('--faa-manifest', type=Path, required=True)

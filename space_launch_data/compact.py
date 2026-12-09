@@ -4,6 +4,7 @@ from pathlib import Path
 
 
 def compact_tables(directory):
+    """Convert CSV tables in directory into ZSTD-compressed Parquet files and remove the CSVs."""
     import pyarrow as pa
     import pyarrow.csv as pc
     import pyarrow.parquet as pq

@@ -12,6 +12,7 @@ import multi_corridor_vandenberg_review as tor
 
 class MultiRouteVerificationTests(unittest.TestCase):
     def test_fix_radial_origins_are_not_misclassified_as_non_lax_airports(self):
+        """Verify is_true_airport_code and classify_corridor distinguish radial fixes from ICAO airports across Pacific and coastal corridors."""
         self.assertFalse(tor.is_true_airport_code("LAX253017"))
         self.assertFalse(tor.is_true_airport_code("VTU130016"))
         self.assertFalse(tor.is_true_airport_code("?"))
@@ -34,6 +35,7 @@ class MultiRouteVerificationTests(unittest.TestCase):
         )
 
     def test_excluded_launch_dates_include_ussf366_from_past_launches(self):
+        """Verify build_excluded_launch_dates includes Vandenberg (VSFB) launch dates while excluding non-Vandenberg sites."""
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
             pd.DataFrame([

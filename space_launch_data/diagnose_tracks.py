@@ -18,6 +18,7 @@ from memo_pipeline import write_html
 
 
 def diagnose_frame(frame, gap=120, speed_limit=750):
+    """Classify track QC failures, extract contiguous >=3-point blocks, and compute segment metrics."""
     f, invalid, duplicates, conflicts, dt, km, speed, good = segment_data(frame, gap, speed_limit)
     gap_bad, speed_bad = dt > gap, speed > speed_limit
     other = invalid > 0 or conflicts > 0 or len(f) < 3 or bool((dt <= 0).any())
@@ -50,6 +51,7 @@ def diagnose_frame(frame, gap=120, speed_limit=750):
 
 
 def route_summary(f):
+    """Aggregate track QC, passing-date, 10-minute-block, and endpoint counts by directed route."""
     return f.groupby(["route_origin", "route_destination"], dropna=False).agg(
         scoped_tracks=("flight_id", "size"), passing_tracks=("recomputed_pass", "sum"),
         source_dates=("fileset_date", "nunique"),
@@ -60,6 +62,7 @@ def route_summary(f):
 
 
 def run(measurement, cohort_path, airports_path, out):
+    """Diagnose track QC failures for a measured cohort and write tables, figures, and HTML summary."""
     measurement = Path(measurement)
     prior = json.loads((measurement / "manifest.json").read_text())
     if prior.get("stage") != "measure":
@@ -79,6 +82,7 @@ def run(measurement, cohort_path, airports_path, out):
     out = fresh_output(out, [measurement, cohort_path, airports_path, *paths])
     rejected, blocks, examples = [], [], {}
     def inspect(fid, frame):
+        """Evaluate one track against expected QC parity and collect rejected segments and severe examples."""
         result, chunks, f, dt, km, speed, good = diagnose_frame(frame)
         if fid not in expected.index or bool(expected.loc[fid, "track_quality_ok"]) != result["recomputed_pass"]:
             raise ValueError(f"QC outcome disagrees with previous run: {fid}")

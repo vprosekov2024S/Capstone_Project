@@ -30,6 +30,7 @@ def presentation_comparisons(frame):
 
 
 def episode_position(start,end,segment_start,segment_end):
+    """Classify a circling interval as outside, inside, or overlapping the measured segment."""
     start,end,a,b=[pd.to_datetime(x,utc=True) for x in [start,end,segment_start,segment_end]]
     if any(pd.isna(x) for x in [start,end,a,b]):return "segment_unavailable"
     if end<=a or start>=b:return "outside_segment"
@@ -38,6 +39,7 @@ def episode_position(start,end,segment_start,segment_end):
 
 
 def requirements():
+    """Return structured status entries summarizing alignment with TM1-TM3 requirements."""
     return [
         dict(component="TM1: study question",status="Aligned; outcome unverified",done="West Coast/Vandenberg study; affected traffic and added distance remain the primary outcomes.",remaining="A defensible affected-flight count and launch-attributed distance have not been established."),
         dict(component="TM2: collection/preparation",status="Implemented; coverage partial",done="Public collection, cleaning, surveillance QC, BTS association and source provenance work together.",remaining="Actual closure timing, amendments, missing surveillance dates and broader historical coverage."),
@@ -51,6 +53,7 @@ def requirements():
 
 
 def run(args):
+    """Build the progress review audit CSVs, map figure, JSON summary, and HTML dashboard."""
     root=Path(__file__).resolve().parents[1]
     source=args.circling.resolve()
     paths=[source/n for n in ["summary.json","all_target_sensitivity.csv","circle_review_context.csv","corridor_scope_evidence.csv","corridor_observed_points.parquet","original_observed_points.parquet"]]
@@ -86,6 +89,7 @@ def run(args):
 
 
 def plot_example(out,results,clips,episodes,original,root):
+    """Plot the SKW6330 airport-area circling and fixed-segment comparison map."""
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -114,6 +118,7 @@ def plot_example(out,results,clips,episodes,original,root):
 
 
 def write_html(out,data,rows,episodes):
+    """Write the searchable HTML progress review dashboard and comparison table."""
     esc=html.escape
     parts=["<h1>Space Launch Impacts: progress review</h1>",f"<p>As of {esc(data['report_date'])} | TM1, revised TM2 and TM3 | July 2026 pilot</p>",
         "<div class='notice'><b>The implementation follows the selected memo methods. The research is unfinished.</b> Published-window comparisons are available; no verified launch effect, causal affected-flight count or forecast has been established.</div>",
@@ -137,6 +142,7 @@ def write_html(out,data,rows,episodes):
 
 
 def add_arguments(p):
+    """Register CLI arguments for the progress review command."""
     root=Path(__file__).resolve().parents[1]
     p.add_argument('--circling',type=Path,default=root/'impact_modeling/circling_review_2026-11-11')
     p.add_argument('--out',type=Path,required=True)

@@ -25,6 +25,7 @@ TITLE_SCREEN = r'OPERATIONS PLAN|LAX|HNL|HONOLULU|OGG|KOA|LIH|ITO|KAHULUI|KONA|Z
 
 
 def review_days(months):
+    """Return sorted YYYY-MM-DD UTC dates covering each month plus the next day for Pacific evening tails."""
     days = set()
     for month in months:
         start = pd.Timestamp(month+'-01')
@@ -35,13 +36,16 @@ def review_days(months):
 
 
 def selected_title(title, element):
+    """Return True if an advisory title or control element matches the Pacific/space keyword screen."""
     return bool(re.search(TITLE_SCREEN, title+' '+element, re.I))
 
 
 def collect(args):
+    """Fetch ATCSCC day indexes and title-selected advisories, extract keyword context lines, and save manifests."""
     out = fresh_output(args.out)
     index_records, index_status = [], []
     def index(day):
+        """Fetch and parse the ATCSCC advisory index HTML page for one UTC date."""
         http = HTTP(out/'raw', timeout_seconds=35, attempts=1)
         params = dict(whichAdvisories='ATCSCC', advisoryCategory='All', date=day,
                       airflow='true', ctop='true', gStop='true', gDelay='true', route='true', other='true')
@@ -77,6 +81,7 @@ def collect(args):
     selected = {r['url']:r for r in index_records if r['title_screen_selected']}
     records = []
     def capture(item):
+        """Download one selected ATCSCC advisory HTML page and save its extracted plain text."""
         number, row = item
         http = HTTP(out/'raw', timeout_seconds=35, attempts=1)
         try:
