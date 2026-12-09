@@ -27,6 +27,7 @@
 !/space_launch_data/review_sources/
 /space_launch_data/review_sources/*
 !/space_launch_data/review_sources/carrier_codes.csv
+!/space_launch_data/review_sources/prediction_evidence_notes.csv
 
 # The active pipeline still imports the earlier restriction-window implementation.
 !/impact_modeling/
@@ -53,3 +54,19 @@
 __pycache__/
 *.py[cod]
 .venv/
+
+# Original FAA NOTAM archive records (small, hand-reviewed catalog; not bulk data).
+!/space_launch_data/faa_notam_archive/
+/space_launch_data/faa_notam_archive/*
+!/space_launch_data/faa_notam_archive/*.csv
+!/space_launch_data/faa_notam_archive/README.md
+!/space_launch_data/faa_notam_archive/*.py
+!/space_launch_data/faa_notam_archive/*.png
+!/space_launch_data/faa_notam_archive/*.md
+# Launch-day weather screen (small derived tables, figure, script, README).
+!/space_launch_data/weather_launch_days/
+/space_launch_data/weather_launch_days/*
+!/space_launch_data/weather_launch_days/*.csv
+!/space_launch_data/weather_launch_days/*.png
+!/space_launch_data/weather_launch_days/*.py
+!/space_launch_data/weather_launch_days/*.md

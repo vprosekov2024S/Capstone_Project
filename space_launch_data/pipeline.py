@@ -127,6 +127,13 @@ def run_lock(root):
     finally:lock.unlink(missing_ok=True)
 
 
+def stop_process(process,sig):
+    """Stop a stage and its children: POSIX process group, else the process itself (Windows has no killpg)."""
+    if hasattr(os,"killpg"):os.killpg(process.pid,sig)
+    elif sig==getattr(signal,"SIGKILL",None):process.kill()
+    else:process.terminate()
+
+
 class Runner:
     def __init__(self,root,config,resume=False,retry_incomplete=False):
         """Initialize or resume a pipeline run directory, verifying config fingerprint and recording runtime metadata."""
@@ -170,7 +177,7 @@ class Runner:
             if row["status"] not in {"complete","reused","partial","blocked"}:raise StageError("Invalid stage completion status")
         except Exception as exc:
             row.update(status="failed",error=f"{type(exc).__name__}: {exc}")
-            (folder/"error.txt").write_text(row["error"]+"\n")
+            (folder/"error.txt").write_text(row["error"]+"\n",encoding="utf-8")
             raise
         finally:
             row["finished_utc"]=now();row["outputs"]=snapshot(folder);self.save()
@@ -187,9 +194,9 @@ class Runner:
                 stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
             try:code=process.wait(timeout=timeout)
             except (subprocess.TimeoutExpired,KeyboardInterrupt):
-                os.killpg(process.pid,signal.SIGTERM)
+                stop_process(process,signal.SIGTERM)
                 try:process.wait(timeout=10)
-                except subprocess.TimeoutExpired:os.killpg(process.pid,signal.SIGKILL);process.wait()
+                except subprocess.TimeoutExpired:stop_process(process,signal.SIGKILL);process.wait()
                 raise StageError(f"Stage interrupted or exceeded {timeout}s; inspect its log") from None
         if code not in accepted:raise StageError(f"{script} exited {code}; see {folder/'log.txt'}")
         return code
@@ -562,7 +569,7 @@ def render_report(runner):
         if p.is_file():summary["research_readiness"]=json.loads(p.read_text())
     body+='<p>'+link(root/"pipeline_state.json","Full stage/provenance state")+' · '+link(root/"summary.json","Run summary")+'</p>'
     css='body{font:15px/1.6 system-ui;max-width:1450px;margin:35px auto;padding:0 25px;color:#193c50}.status{padding:16px;background:#fff0dc;font-weight:700}table{border-collapse:collapse;display:block;overflow:auto;font-size:13px}th,td{padding:9px;border-bottom:1px solid #ccd8df;text-align:left}img{width:100%;max-width:1200px}h2{margin-top:35px}'
-    (root/"index.html").write_text('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Space launch pipeline</title><style>'+css+'</style>'+body)
+    (root/"index.html").write_text('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Space launch pipeline</title><style>'+css+'</style>'+body,encoding="utf-8")
     write_json(root/"summary.json",summary)
 
 

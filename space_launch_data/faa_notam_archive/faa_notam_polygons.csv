@@ -1,0 +1,28 @@
+notam_number,mission,area,attempt_role,geometry_id,vertices,area_km2,parsed_block_matches_catalog,duplicate_interval_tokens_removed
+06/482,STARLINK G17-46 26-39,UNLABELLED,primary,G01,6,5785,True,0
+06/498,STARLINK G17-46 26-39,A,next-day backup,G01,6,5785,True,0
+07/042,TRANSPORTER 17 26-41,A,primary,G02,8,6301,True,0
+07/053,TRANSPORTER 17 26-41,A,next-day backup,G02,8,6301,True,0
+07/101,STARLINK G17-48 26-40,A,primary,G01,6,5785,True,0
+07/115,STARLINK G17-48 26-40,A,next-day backup,G01,6,5785,True,0
+07/172,STARLINK G15-14 26-42,B,primary,G03,4,36,True,0
+07/173,STARLINK G15-14 26-42,A,primary,G04,7,4757,True,0
+07/174,STARLINK G15-14 26-42,A,next-day backup,G04,7,4757,True,0
+07/175,STARLINK G15-14 26-42,B,next-day backup,G03,4,36,True,0
+07/181,SDA-T1TL-E 26-43,UNLABELLED,primary,G05,6,1738,True,0
+07/258,STARLINK G17-39 26-44,A,primary (duplicate pair),G01,6,5785,True,0
+07/259,STARLINK G17-39 26-44,A,primary (duplicate pair),G01,6,5785,True,0
+07/261,STARLINK G17-39 26-44,B,primary (duplicate pair),G06,5,5615,True,0
+07/262,STARLINK G17-39 26-44,B,primary (duplicate pair),G06,5,5615,True,0
+07/291,STARLINK G17-39 26-44,A,next-day backup,G01,6,5785,True,0
+07/296,STARLINK G17-39 26-44,A,next-day backup,G01,6,5785,True,0
+07/292,STARLINK G17-39 26-44,B,next-day backup,G06,5,5615,True,0
+07/295,STARLINK G17-39 26-44,B,next-day backup,G06,5,5615,True,0
+07/350,STARLINK G17-51 26-45,A,primary,G01,6,5785,True,1
+07/351,STARLINK G17-51 26-45,B,primary,G06,5,5615,True,0
+07/366,STARLINK G17-51 26-45,A,next-day backup,G01,6,5785,True,0
+07/367,STARLINK G17-51 26-45,B,next-day backup,G06,5,5615,True,0
+07/416,STARLINK G17-52 26-46,A,primary,G01,6,5785,True,0
+07/414,STARLINK G17-52 26-46,B,primary,G06,5,5615,True,0
+07/432,STARLINK G17-52 26-46,A,next-day backup,G01,6,5785,True,0
+07/433,STARLINK G17-52 26-46,B,next-day backup,G06,5,5615,True,0

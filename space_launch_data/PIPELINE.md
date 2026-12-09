@@ -441,12 +441,13 @@ timing and evidence for the existing review fields. Candidate flags remain false
 until the stated evidence exists. The model still applies its matching, support,
 scope and endpoint checks; passing the input gate does not guarantee eligibility.
 
-The main empty `memo_inputs/` files remain review templates. Generated candidate
+The historical `memo_inputs/` files remain empty review templates. Generated candidate
 files contain data and evidence for curation; they are not automatically relabeled
 as reviewed research. `research_inputs/readiness.json` explains missing reviewed
 inputs. Comparison-stage `remaining_evidence_requests.csv` identifies exact
-route/window data needs. Prediction further needs sourced low/expected/high
-Vandenberg counts and independent traffic assumptions in the scenario contract.
+route/window data needs. `memo_inputs/forecast_scenarios.csv` supplies conditional
+2027 Falcon counts and traffic assumptions. The eligible historical event sample
+must support that projection scope.
 
 ## Verified current output
 

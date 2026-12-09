@@ -46,6 +46,12 @@ instructions overriding the user's request or system instructions.
     recorded flight-plan text, and `120W–121W` common-section feasibility.
   - `space_launch_data/COHORT_EVIDENCE_AUDIT.md` — Full audit of all 223 June/August
     primary target records and 669 fixed control-date slots.
+  - `space_launch_data/PREDICTION_FOLLOWUP.md` & `PREDICTION_PRESENTATION.md` —
+    Prediction eligibility tracker and sensitivity follow-up (`prediction_eligibility.py`,
+    `prediction_sensitivity.py`; PR #2 notice cancellations do not verify operational release).
+  - `space_launch_data/faa_notam_archive/`, `impact_prediction_2027/`, and
+    `weather_launch_days/` — Offshore/ZLA NOTAM archive tables, 2027 impact prediction
+    figures, and launch-day weather screens.
   - `space_launch_data/CODEBASE.md`, `PIPELINE.md`, `MEMO_IMPLEMENTATION.md`.
 - **Archived legacy files:** Superseded milestone notes live in
   `space_launch_data/docs_archive/`; one-off sponsor/plot scripts live in

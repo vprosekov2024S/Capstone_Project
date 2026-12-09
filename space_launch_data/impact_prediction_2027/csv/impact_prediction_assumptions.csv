@@ -1,0 +1,21 @@
+group,case,value,unit,basis
+launches,low,82,Falcon launches per calendar year,2026 Final EIS planning example carried into 2027
+launches,middle,91,Falcon launches per calendar year,Arithmetic midpoint of 82 and 100
+launches,high,100,Falcon launches per calendar year,2027 Final EIS planning example
+traffic,2027,1.018,ratio,FAA large-hub operations growth proxy applied once
+affected,low,1,flight instances per launch,Hypothetical small nonzero case
+affected,middle,5,flight instances per launch,Hypothetical middle case
+affected,high,10,flight instances per launch,Hypothetical setting informed by the historical non-Florida average below 10
+affected,stress,20,flight instances per launch,Hypothetical stress test at twice the high setting
+detour,low,3.49,nautical miles per rerouted flight,FAA 2015 Figure 8 Day 1 modeled average
+detour,middle,9.39,nautical miles per rerouted flight,FAA 2015 Figure 8 Day 2 modeled average with Pacific traffic
+detour,high,18.66,nautical miles per rerouted flight,FAA 2015 Figure 8 Day 6 modeled average
+legacy_affected,low,4,flight instances per launch,Victor illustrative setting
+legacy_affected,middle,14,flight instances per launch,Victor illustrative setting
+legacy_affected,high,36,flight instances per launch,Victor benchmark from former Florida procedures
+licensed_vandenberg,FY2024,41,FAA-licensed launches,FAA Aerospace Forecast FY2025–2045 Commercial Space site table
+licensed_vandenberg,FY2025,61,FAA-licensed launches,FAA Aerospace Forecast FY2026–2046 Commercial Space site table
+licensed_cape,FY2024,61,FAA-licensed launches,FAA Aerospace Forecast FY2025–2045 Commercial Space site table
+licensed_cape,FY2025,76,FAA-licensed launches,FAA Aerospace Forecast FY2026–2046 Commercial Space site table
+licensed_kennedy,FY2024,17,FAA-licensed launches,FAA Aerospace Forecast FY2025–2045 Commercial Space site table
+licensed_kennedy,FY2025,26,FAA-licensed launches,FAA Aerospace Forecast FY2026–2046 Commercial Space site table

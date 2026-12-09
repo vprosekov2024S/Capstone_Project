@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
+<title id="title">Vandenberg launch activity keeps climbing</title>
+<desc id="desc">Solid bars: orbital launches, all operators. 2026 is year to date. 2027 scenarios are Falcon only. Sources: Flight Atlas annual site records and Falcon Final EIS, Table 2.1-1. Solid bars: orbital launches, all operators. 2026 is year to date. 2027 scenarios are Falcon only. Sources: Flight Atlas annual site records and Falcon Final EIS, Table 2.1-1.</desc>
+<rect width="1440" height="810" fill="#fff"/>
+<defs><pattern id="stress" patternUnits="userSpaceOnUse" width="13" height="13" patternTransform="rotate(35)"><rect width="13" height="13" fill="#eee9f5"/><path d="M 2 0 V 13" stroke="#674596" stroke-width="3"/></pattern></defs>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="720" y="69" font-size="41" fill="#111111" font-weight="700" text-anchor="middle">Vandenberg launch activity keeps climbing</text>
+<line x1="154" y1="590" x2="1336" y2="590" stroke="#222222" stroke-width="2"/>
+<text x="137" y="598" font-size="24" fill="#414141" font-weight="400" text-anchor="end">0</text>
+<line x1="154" y1="498" x2="1336" y2="498" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="506" font-size="24" fill="#414141" font-weight="400" text-anchor="end">25</text>
+<line x1="154" y1="406" x2="1336" y2="406" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="414" font-size="24" fill="#414141" font-weight="400" text-anchor="end">50</text>
+<line x1="154" y1="314" x2="1336" y2="314" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="322" font-size="24" fill="#414141" font-weight="400" text-anchor="end">75</text>
+<line x1="154" y1="222" x2="1336" y2="222" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="230" font-size="24" fill="#414141" font-weight="400" text-anchor="end">100</text>
+<line x1="154" y1="130" x2="1336" y2="130" stroke="#cfcfcf" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="137" y="138" font-size="24" fill="#414141" font-weight="400" text-anchor="end">125</text>
+<rect x="154" y="130" width="1182" height="460" fill="none" stroke="#222222" stroke-width="2"/>
+<text x="53" y="360" font-size="26" fill="#111111" font-weight="400" text-anchor="middle" transform="rotate(-90 53 360)">Launches</text>
+<rect x="185" y="567.92" width="68" height="22.08000000000004" fill="#808080" stroke="none" stroke-width="0"/>
+<text x="219" y="553.92" font-size="30" fill="#111111" font-weight="700" text-anchor="middle">6</text>
+<text x="219" y="633" font-size="25" fill="#111111" font-weight="400" text-anchor="middle">2021</text>
+<rect x="315" y="531.12" width="68" height="58.879999999999995" fill="#808080" stroke="none" stroke-width="0"/>
+<text x="349" y="517.12" font-size="30" fill="#111111" font-weight="700" text-anchor="middle">16</text>
+<text x="349" y="633" font-size="25" fill="#111111" font-weight="400" text-anchor="middle">2022</text>
+<rect x="445" y="479.6" width="68" height="110.39999999999998" fill="#808080" stroke="none" stroke-width="0"/>
+<text x="479" y="465.6" font-size="30" fill="#111111" font-weight="700" text-anchor="middle">30</text>
+<text x="479" y="633" font-size="25" fill="#111111" font-weight="400" text-anchor="middle">2023</text>
+<rect x="575" y="417.03999999999996" width="68" height="172.96000000000004" fill="#808080" stroke="none" stroke-width="0"/>
+<text x="609" y="403.03999999999996" font-size="30" fill="#111111" font-weight="700" text-anchor="middle">47</text>
+<text x="609" y="633" font-size="25" fill="#111111" font-weight="400" text-anchor="middle">2024</text>
+<rect x="705" y="347.12" width="68" height="242.88" fill="#808080" stroke="none" stroke-width="0"/>
+<text x="739" y="333.12" font-size="30" fill="#111111" font-weight="700" text-anchor="middle">66</text>
+<text x="739" y="633" font-size="25" fill="#111111" font-weight="400" text-anchor="middle">2025</text>
+<rect x="835" y="306.64" width="68" height="283.36" fill="#4c78a8" stroke="none" stroke-width="0"/>
+<text x="869" y="292.64" font-size="30" fill="#111111" font-weight="700" text-anchor="middle">77</text>
+<text x="869" y="633" font-size="25" fill="#111111" font-weight="400" text-anchor="middle">2026</text>
+<rect x="965" y="288.24" width="68" height="301.76" fill="none" stroke="#4c78a8" stroke-width="4"/>
+<text x="999" y="274.24" font-size="30" fill="#111111" font-weight="700" text-anchor="middle">82</text>
+<text x="999" y="633" font-size="25" fill="#111111" font-weight="400" text-anchor="middle">2027</text>
+<text x="999" y="660" font-size="21" fill="#111111" font-weight="700" text-anchor="middle">Low</text>
+<rect x="1095" y="255.12" width="68" height="334.88" fill="none" stroke="#f58518" stroke-width="4"/>
+<text x="1129" y="241.12" font-size="30" fill="#111111" font-weight="700" text-anchor="middle">91</text>
+<text x="1129" y="633" font-size="25" fill="#111111" font-weight="400" text-anchor="middle">2027</text>
+<text x="1129" y="660" font-size="21" fill="#111111" font-weight="700" text-anchor="middle">Middle</text>
+<rect x="1225" y="222" width="68" height="368" fill="none" stroke="#e45756" stroke-width="4"/>
+<text x="1259" y="208" font-size="30" fill="#111111" font-weight="700" text-anchor="middle">100</text>
+<text x="1259" y="633" font-size="25" fill="#111111" font-weight="400" text-anchor="middle">2027</text>
+<text x="1259" y="660" font-size="21" fill="#111111" font-weight="700" text-anchor="middle">High</text>
+<text x="720" y="750" font-size="21" fill="#414141" font-weight="400" text-anchor="middle">Solid bars: orbital launches, all operators. 2026 is year to date. 2027 scenarios are Falcon only.</text>
+</g>
+</svg>

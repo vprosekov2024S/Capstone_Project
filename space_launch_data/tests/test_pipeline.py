@@ -156,7 +156,7 @@ class PipelineTests(unittest.TestCase):
             root=Path(tmp);config=self.config(root);config["settings"]["stage_timeout_seconds"]=1
             runner=p.Runner(root/"run",config);folder=runner.root/"test";folder.mkdir()
             process=MagicMock();process.pid=999999;process.wait.side_effect=[subprocess.TimeoutExpired("test",1),0]
-            with patch.object(p.subprocess,"Popen",return_value=process),patch.object(p.os,"killpg") as terminate:
+            with patch.object(p.subprocess,"Popen",return_value=process),patch.object(p.os,"killpg",create=True) as terminate:
                 with self.assertRaises(p.StageError):runner.command(folder,"pipeline.py",["plan","--config","fixture.json"])
             terminate.assert_called_once_with(999999,p.signal.SIGTERM)
             self.assertTrue((folder/"command.json").is_file())

@@ -1,0 +1,5 @@
+station,view,launch_wind_max,control_wind_max_mean,wind_diff,launch_vis_min,control_vis_min_mean,vis_diff,launch_ceiling_lt_1000,control_ceiling_share,thunder_any,flag_wind,flag_vis,flag_ceiling
+HNL,daily,17.0,16.0,1.0,10.0,9.7,0.3,False,0.0,False,False,False,False
+HNL,evening,11.0,15.0,-4.0,10.0,9.7,0.3,False,0.0,False,False,False,False
+LAX,daily,16.0,13.3,2.7,8.0,7.3,0.7,True,0.33,False,False,False,True
+LAX,evening,16.0,12.0,4.0,10.0,10.0,0.0,True,0.0,False,False,False,True
