@@ -1,3 +1,5 @@
+"""Tests for GeoJSON restriction-window filtering, half-open [start, end) bounds, altitude checks, and fallback selection."""
+
 import csv
 from datetime import datetime, timezone
 import json
@@ -18,6 +20,7 @@ from test_filter_sherlock_routes import Fixture
 
 
 def feature(identifier="restriction", day=7, kind="restriction", polygon=None, **properties):
+    """Build a synthetic GeoJSON Feature dict representing a restriction or comparison window."""
     lon, lat = w.geo.DEFAULT_CENTER_LON, w.geo.DEFAULT_CENTER_LAT
     polygon = polygon or {"type": "Polygon", "coordinates": [[[lon-.15,lat-.15], [lon+.15,lat-.15],
                     [lon+.15,lat+.15], [lon-.15,lat+.15], [lon-.15,lat-.15]]]}
@@ -31,11 +34,13 @@ def feature(identifier="restriction", day=7, kind="restriction", polygon=None, *
 
 
 def write_windows(path, features):
+    """Write a GeoJSON FeatureCollection to path and return path."""
     path.write_text(json.dumps(dict(type="FeatureCollection",features=features)))
     return path
 
 
 def expected_file(path, rows):
+    """Write a synthetic expected-passages CSV file to path and return path."""
     with path.open("w",newline="") as handle:
         writer=csv.DictWriter(handle,fieldnames=["flight_id","timestamp_utc","longitude","latitude",
             "altitude_ft","altitude_reference","evidence_kind","source","as_of_utc"])
@@ -44,11 +49,15 @@ def expected_file(path, rows):
 
 
 class WindowFilterTests(unittest.TestCase):
+    """Unit and CLI integration tests for filter_sherlock_windows.py."""
+
     def args(self, fixture, windows, out):
+        """Construct standard CLI arguments for running filter_sherlock_windows against a fixture."""
         return ["--cleaned",str(fixture.clean),"--windows",str(windows),"--buffer-km","10",
                 "--batch-rows","2","--out",str(out),"--tables","tracks","headers","rd","ev"]
 
     def test_polygon_holes_multipart_boundary_and_metric_buffer(self):
+        """Verify MultiPolygon exterior/hole membership, boundary inclusion, and metric buffer zone checks."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
             outer=[[-.1,-.1],[.1,-.1],[.1,.1],[-.1,.1],[-.1,-.1]]
@@ -57,16 +66,19 @@ class WindowFilterTests(unittest.TestCase):
             polygon=dict(type="MultiPolygon",coordinates=[[outer,hole],[offshore]])
             path=write_windows(root/"windows.json",[feature(polygon=polygon)])
             window=w.load_windows(path,1)[0][0]
+            # Test points: interior (.05), edge (.1), hole center (0), 1 km buffer (.105), outside (.2), offshore (1.).
             core,nearby=window.spatial(np.array([.05,.1,0,.105,.2,1.]),np.zeros(6))
             self.assertEqual(core.tolist(),[True,True,False,False,False,True])
             self.assertEqual(nearby.tolist(),[True,True,False,True,False,True])
             self.assertEqual(len(window.components),2)
 
     def test_time_boundaries_guard_and_vertical_reference(self):
+        """Verify half-open [start, end) window bounds, time guard intervals, and altitude reference matching."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
             path=write_windows(root/"w.json",[feature(altitude_reference="MSL",lower_ft=10000,upper_ft=40000)])
             window=w.load_windows(path,0,time_buffer_minutes=1)[0][0]
+            # Timestamps cover guard_before (start-1us), at_start (inclusive), at_end (exclusive), and guard_end (exclusive).
             stamps=[window.start_us-1,window.start_us,window.end_us,window.end_us+60_000_000]
             table=pa.table(dict(flight_id=["guard_before","at_start","at_end","guard_end"]))
             db=w.make_db(root/"links.sqlite")
@@ -90,6 +102,7 @@ class WindowFilterTests(unittest.TestCase):
             self.assertTrue(window.vertical(np.array([np.nan]),np.array(["unknown"]))[1][0])
 
     def test_expected_detour_full_tracks_many_windows_and_resume(self):
+        """Verify pre-restriction expected passages retain full detoured tracks without duplicating points across windows."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);fixture=Fixture(root);out=root/"out"
             path=write_windows(root/"w.json",[feature(),feature("second"),feature("reference",3,"comparison")])
@@ -136,6 +149,7 @@ class WindowFilterTests(unittest.TestCase):
             self.assertTrue(all(item["cache_used"] for item in resumed["files"].values()))
 
     def test_rare_route_fallback_is_directional_and_timing_unknown(self):
+        """Verify directional route fallback marks unresolved timing and honors --no-route-fallback."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);fixture=Fixture(root);out=root/"out"
             path=write_windows(root/"w.json",[feature(),feature("reference",3,"comparison")])
@@ -156,12 +170,14 @@ class WindowFilterTests(unittest.TestCase):
             self.assertFalse(any(fid.endswith("|peer") for fid in pq.read_table(other/"selected_flight_ids.parquet")["flight_id"].to_pylist()))
 
     def test_future_plan_rejected_and_known_vertical_exclusion_retained_as_flag(self):
+        """Verify expected passages issued at/after window timestamp are rejected and vertical exclusions are flagged."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
             path=write_windows(root/"w.json",[feature(altitude_reference="MSL",lower_ft=0,upper_ft=10000)])
             windows,_=w.load_windows(path,0);db=w.make_db(root/"db.sqlite")
             base=dict(timestamp_utc="2026-07-07T12:00:00Z",longitude=w.geo.DEFAULT_CENTER_LON,latitude=w.geo.DEFAULT_CENTER_LAT,
                       altitude_ft=30000,altitude_reference="MSL",evidence_kind="reference_prediction",source="synthetic prediction")
+            # 'future' has as_of_utc == timestamp_utc (not strictly prior) and must be rejected.
             expected=expected_file(root/"e.csv",[dict(base,flight_id="future",as_of_utc="2026-07-07T12:00:00Z"),
                                                    dict(base,flight_id="prior",as_of_utc="2026-07-06T12:00:00Z")])
             try:
@@ -172,6 +188,7 @@ class WindowFilterTests(unittest.TestCase):
             finally:db.close()
 
     def test_invalid_inputs_empty_templates_and_comparison_overlap(self):
+        """Verify template writer and validation rejections for unverified flags, self-intersecting polygons, and comparison overlaps."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);folder=root/"inputs"
             self.assertEqual(w.main(["--write-templates",str(folder)]),0)
@@ -195,6 +212,7 @@ class WindowFilterTests(unittest.TestCase):
             with self.assertRaises(ValueError):w.load_windows(root/"bad.json",float("nan"))
 
     def test_source_change_invalidates_cache_and_interruption_publishes_no_partial(self):
+        """Verify modified source files invalidate window caches and interrupted scans clean up .part files."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);fixture=Fixture(root)
             windows,_=w.load_windows(write_windows(root/"w.json",[feature()]),10)
@@ -214,6 +232,7 @@ class WindowFilterTests(unittest.TestCase):
             self.assertFalse(list(cache.glob("*.part")))
 
     def test_lock_failure_does_not_clobber_report_and_empty_window_not_zero_traffic(self):
+        """Verify lock contention leaves existing reports intact and missing-coverage windows report unverified coverage."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);fixture=Fixture(root);out=root/"out"
             path=write_windows(root/"w.json",[feature(day=11)])
@@ -228,6 +247,7 @@ class WindowFilterTests(unittest.TestCase):
             self.assertEqual(before,report_path.read_bytes())
 
     def test_empty_expected_csv_remains_reported_missing_and_configuration_cannot_silently_change(self):
+        """Verify empty expected-passages CSV flags missing evidence and mismatched buffer overrides fail safely."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);fixture=Fixture(root);out=root/"out"
             path=write_windows(root/"w.json",[feature()])

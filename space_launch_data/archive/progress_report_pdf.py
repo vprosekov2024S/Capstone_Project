@@ -23,6 +23,7 @@ def build(source,output):
     output.parent.mkdir(parents=True,exist_ok=True)
     root=Path(__file__).resolve().parents[1]
     fonts=next((root/'.venv/lib').glob('python*/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf')).parent
+    # Reuse matplotlib's bundled DejaVuSans TTFs so PDF rendering does not depend on system fonts.
     for face,file in [('ReportSans','DejaVuSans.ttf'),('ReportSans-Bold','DejaVuSans-Bold.ttf'),('ReportSans-Oblique','DejaVuSans-Oblique.ttf'),('ReportSans-BoldOblique','DejaVuSans-BoldOblique.ttf')]:
         pdfmetrics.registerFont(TTFont(face,str(fonts/file)))
     pdfmetrics.registerFontFamily('ReportSans',normal='ReportSans',bold='ReportSans-Bold',italic='ReportSans-Oblique',boldItalic='ReportSans-BoldOblique')
@@ -40,6 +41,7 @@ def build(source,output):
         story.append(p(text,style))
     def table(headers,rows,widths,small=True):
         """Append a styled ReportLab table and trailing spacer to the story."""
+        # Escape raw strings before passing into ReportLab Paragraph XML markup.
         data=[[p(escape(str(x)),'SmallText' if small else 'Body') for x in row] for row in [headers,*rows]]
         t=Table(data,colWidths=widths,repeatRows=1,hAlign='LEFT')
         t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#e0eef2')),('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),8),('RIGHTPADDING',(0,0),(-1,-1),8),('TOPPADDING',(0,0),(-1,-1),7),('BOTTOMPADDING',(0,0),(-1,-1),7),('LINEBELOW',(0,0),(-1,-1),.3,colors.HexColor('#c8d6da'))]))

@@ -1,3 +1,4 @@
+"""Unit tests for LAX-Hawaii route filtering, header selection, Parquet export, and CLI dispatch."""
 import argparse
 import json
 from pathlib import Path
@@ -16,6 +17,8 @@ import pipeline
 
 
 class PacificFilterTests(unittest.TestCase):
+    """Test suite for LAX-Hawaii route masks, callsign/metadata header screening, and track export."""
+
     def population(self):
         """Return a single-row synthetic BTS LAX-HNL flight population DataFrame."""
         return pd.DataFrame(dict(Reporting_Airline=['UA'], Flight_Number_Reporting_Airline=['2390'],
@@ -68,10 +71,10 @@ class PacificFilterTests(unittest.TestCase):
             root=Path(t);source=root/'raw.parquet';target=root/'out.parquet'
             table=pa.table(dict(flight_id=['a','a','a','b'],timestamp_utc=[1,2,9999,1],
                                 longitude=[-118.,-120.,-150.,-100.],latitude=[34.,34.,20.,40.]))
-            table=table.replace_schema_metadata({b'geo':b'{"source":"retained"}'})
+            table=table.replace_schema_metadata({b'geo':b'{"source":"retained"}'})  # Preserve GeoParquet metadata.
             pq.write_table(table,source)
             before=source.read_bytes()
-            rows,_=f.export_scopes(source,target,{'a'},batch_rows=2)
+            rows,_=f.export_scopes(source,target,{'a'},batch_rows=2)  # Chunk size < 3 exercises multi-batch streaming.
             result=pq.read_table(target)
             self.assertEqual(rows,3)
             self.assertEqual(result['timestamp_utc'].to_pylist(),[1,2,9999])
@@ -89,7 +92,7 @@ class PacificFilterTests(unittest.TestCase):
             codes=root/'carriers.csv';self.carriers().to_csv(codes,index=False)
             result=f.run(argparse.Namespace(month='2026-06',cleaned=clean,out=root/'out',carrier_codes=codes,batch_rows=100))
             self.assertIsNone(result['filtered_track_rows'])
-            self.assertEqual(len(result['missing_source_fileset_days']),30)
+            self.assertEqual(len(result['missing_source_fileset_days']),30)  # All 30 days in June remain missing, not 0.
             self.assertEqual(result['status'],'completed_with_research_gaps')
             self.assertFalse(result['spatial_screen_applied'])
 

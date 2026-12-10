@@ -1,3 +1,4 @@
+"""Unit tests for archived NOTAM and CARF notice parsing, D) block expansion, and dateline guards."""
 from pathlib import Path
 import sys
 import unittest
@@ -10,6 +11,8 @@ from pacific_archived_notices import parse_notice,LiteralPre
 
 
 class NoticeTests(unittest.TestCase):
+    """Test suite for archived Pacific NOTAM/CARF notice parsing and schedule interval checks."""
+
     def notice(self):
         """Return a synthetic multi-day NTTT NOTAM text fixture with daily D) schedules and polygon vertices."""
         return 'A1116/26 NOTAMN Q) NTTT/QRDCA/IV/BO/W/000/999/ A) NTTT B) 2608220912 C) 2608281502 D) 22 0912-1350, 23 0858-1336, 24 0843-1321, 25 1107-1545, 26 1053-1531, 27 1038-1516, 28 1024-1502 E) TEMPORARY DANGER AREA DUE TO SPACE DEBRIS RETURN OF SPACEX STARLINK 15-20 WITHIN AN AREA BOUNDED BY FOLLOWING POINTS: 3000S 12153W, 2759S 12244W, 2709S 12043W, 2843S 12000W, 3000S 12000W, 3000S 12153W. F) SFC G) UNL'
@@ -17,7 +20,7 @@ class NoticeTests(unittest.TestCase):
         """Verify parse_notice expands seven explicit daily D) entries into seven independent published time blocks and extracts coordinates and mission ID."""
         p=parse_notice(self.notice());self.assertEqual(len(p['published_time_blocks']),7)
         self.assertEqual(p['published_time_blocks'][1]['start_utc'],'2026-08-23T08:58:00+00:00')
-        self.assertEqual(p['geometry']['coordinates'][0][0],(-121-53/60,-30))
+        self.assertEqual(p['geometry']['coordinates'][0][0],(-121-53/60,-30))  # 12153W -> -121.8833 deg, 3000S -> -30.
         self.assertEqual(p['mission'],'15-20')
     def test_explicit_date_range_and_clock_only_daily_keep_seven_blocks(self):
         """Verify parse_notice expands explicit day ranges and clock-only daily D) schedules into seven disjoint daily blocks."""
@@ -36,8 +39,8 @@ class NoticeTests(unittest.TestCase):
         text=self.notice();start=text.index('D)');end=text.index('E)')
         overnight=(text[:start]+'D) 22 2300-0100 '+text[end:]).replace('2608220912','2608222300').replace('2608281502','2608230100')
         p=parse_notice(overnight);self.assertEqual(len(p['published_time_blocks']),1)
-        self.assertEqual(p['published_time_blocks'][0]['end_utc'],'2026-08-23T01:00:00+00:00')
-        with self.assertRaises(ValueError):parse_notice(text[:start]+'D) 22 1000-1000 '+text[end:])
+        self.assertEqual(p['published_time_blocks'][0]['end_utc'],'2026-08-23T01:00:00+00:00')  # Rolls across UTC midnight.
+        with self.assertRaises(ValueError):parse_notice(text[:start]+'D) 22 1000-1000 '+text[end:])  # Zero-width window rejected.
     def test_dateline_carf_is_not_drawn_as_a_planar_global_polygon(self):
         """Verify parse_notice raises ValueError for CARF polygons spanning both eastern and western hemispheres near the antimeridian."""
         text='!CARF 08/114 ZLA AIRSPACE DCC SX STARLINK G17-49 26-49 STNR ALT RESERVATION AREA A WI AN AREA DEFINED AS 340000N1790000E TO 350000N1790000E TO 350000N1790000W TO 340000N1790000W TO POINT OF ORIGIN SFC-UNL 2608120200-2608120623'

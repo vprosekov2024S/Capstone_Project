@@ -1,3 +1,4 @@
+"""Unit tests for Parquet/GeoParquet writing, atomic abort cleanup, and CSV compaction."""
 import argparse
 import csv
 import json
@@ -11,6 +12,7 @@ from table_output import TableWriter
 from compact import compact_tables
 
 class StorageTests(unittest.TestCase):
+    """Test TableWriter GeoParquet batches, failure cleanup, and compact_tables schema preservation."""
     def test_geoparquet_multiple_batches_and_wkb_coordinates(self):
         """Verify TableWriter writes multi-row-group GeoParquet with WKB point geometry and UTC microsecond timestamps."""
         import pyarrow.parquet as pq
@@ -20,9 +22,11 @@ class StorageTests(unittest.TestCase):
                 for i in range(5):writer.writerow({'flight_id':'001','timestamp_utc':'2026-07-08T12:00:00+00:00','latitude':34.5,'longitude':-120.5,'altitude_ft':35000})
             p=Path(d)/'points.parquet';table=pq.read_table(p)
             self.assertEqual(table.num_rows,5)
+            # 5 rows with batch_rows=2 should flush into ceil(5 / 2) = 3 Parquet row groups.
             self.assertEqual(pq.ParquetFile(p).metadata.num_row_groups,3)
             geo=json.loads(table.schema.metadata[b'geo'])
             self.assertEqual(geo['primary_column'],'geometry')
+            # Little-endian WKB Point (byteOrder=1, wkbType=1, x=lon, y=lat).
             self.assertEqual(struct.unpack('<BIdd',table['geometry'][0].as_py()),(1,1,-120.5,34.5))
             self.assertEqual(table['flight_id'][0].as_py(),'001')
             self.assertEqual(str(table.schema.field('timestamp_utc').type),'timestamp[us, tz=UTC]')
@@ -56,6 +60,7 @@ class StorageTests(unittest.TestCase):
             p.write_text('flight_key,AirTime,completed_nondiverted\n001,60,True\n002,,False\n')
             report=compact_tables(d)
             data=pq.read_table(Path(d)/'flights.parquet')
+            # Leading-zero string identifiers like '001' must not be coerced to integers.
             self.assertEqual(data['flight_key'].to_pylist(),['001','002'])
             self.assertEqual(data['AirTime'].to_pylist(),[60.,None])
             self.assertEqual(data['completed_nondiverted'].to_pylist(),[True,False])

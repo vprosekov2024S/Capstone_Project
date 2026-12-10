@@ -48,6 +48,7 @@ OFFSHORE = {
 
 
 def dms(tok):
+    """Parse a CARF DMS coordinate token (DDMMSS[NS]DDDMMSS[EW]) into (lon, lat) decimal degrees."""
     m = re.fullmatch(r"(\d{2})(\d{2})(\d{2})([NS])(\d{3})(\d{2})(\d{2})([EW])", tok)
     la = int(m[1]) + int(m[2]) / 60 + int(m[3]) / 3600
     lo = int(m[5]) + int(m[6]) / 60 + int(m[7]) / 3600
@@ -55,7 +56,9 @@ def dms(tok):
 
 
 def area_of(coords):
+    """Compute geodesic polygon area in km^2 on WGS84 from an ordered (lon, lat) sequence."""
     lons, lats = zip(*coords)
+    # pyproj returns signed area in m^2 depending on ring winding; divide by 1e6 for km^2.
     return abs(GEOD.polygon_area_perimeter(lons, lats)[0]) / 1e6
 
 
@@ -63,6 +66,7 @@ OFF_AREA = {k: area_of([dms(t) for t in v.split()]) for k, v in OFFSHORE.items()
 
 
 def load():
+    """Load ZLA and offshore notices, retain same-day windows, deduplicate geometry/windows, and compute km^2-hours."""
     frames = []
     for f, fac in (("notams_2026-07_ZLA.csv", "ZLA"), ("notams_2026-06_08_ZLA_partial.csv", "ZLA"),
                    ("notams_2026-07-07_ZAK_transporter17.csv", "ZAK")):
@@ -74,6 +78,7 @@ def load():
                          "area_km2", "geom"]])
     o = pd.read_csv(HERE / "notams_2026-06_08_KZAK_offshore.csv", dtype=str, keep_default_na=False)
     o = o[o.mission != ""]
+    # Offshore Area B changed shape starting 2026-06-28; Area C retained a single shape.
     key = np.where(o.area == "C", "C", np.where(pd.to_datetime(o.start_utc, format="mixed") < pd.Timestamp("2026-06-28"), "B_early", "B_late"))
     o["area_km2"] = [OFF_AREA[k] for k in key]
     o["geom"] = list(key)
@@ -86,10 +91,12 @@ def load():
     d["area_km2"] = d.area_km2.astype(float)
     d["launch"] = d.ll2_net_utc.dt.strftime("%Y-%m-%d").map(NAMES)
     assert d.launch.notna().all(), d[d.launch.isna()]
+    # Include primary notices spanning NET plus downrange windows starting within 6 h after NET.
     lead_h = (d.start_utc - d.ll2_net_utc).dt.total_seconds() / 3600
     same_day = ((d.start_utc <= d.ll2_net_utc) & (d.ll2_net_utc <= d.end_utc)) | ((lead_h > 0) & (lead_h <= 6))
     d = d[same_day].copy()
     d["printed_h"] = (d.end_utc - d.start_utc).dt.total_seconds() / 3600
+    # Clamp negative cancelled durations to zero when a notice was cancelled prior to its start_utc.
     eff_end = d.end_utc.where(d.cancel_utc.isna(), np.minimum(d.cancel_utc, d.end_utc))
     d["cancelled_h"] = ((eff_end - d.start_utc).dt.total_seconds() / 3600).clip(lower=0)
     # Duplicates: same launch, polygon and printed window -> one notice (keep the later cancel time).
@@ -101,6 +108,7 @@ def load():
 
 
 def main():
+    """Write notice-level and launch-level exposure CSVs and plot printed vs cancelled exposure."""
     d = load()
     cols = ["launch", "ll2_net_utc", "region", "area", "notam_number", "status", "start_utc", "cancel_utc", "end_utc",
             "area_km2", "printed_h", "cancelled_h", "printed_km2h", "cancelled_km2h"]

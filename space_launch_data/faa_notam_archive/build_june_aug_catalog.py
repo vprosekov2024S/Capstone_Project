@@ -92,11 +92,14 @@ R = [
 
 
 def utc(s):
+    """Format a transcribed 'MMDD HHMM' 2026 timestamp string as 'YYYY-MM-DD HH:MM', or '' if empty."""
     return datetime.strptime("2026" + s, "%Y%m%d %H%M").strftime("%Y-%m-%d %H:%M") if s else ""
 
 
 def text(num, label, area, order, poly, start, end, extra):
+    """Reconstruct a CARF NOTAM string from transcribed polygon, area order, and YYMMDDHHMM timestamps."""
     a = "AREA " + area if area else ""
+    # Early June notices print "AREA A STNR ALT RESERVATION"; August notices place the area letter after.
     head = ("%s STNR ALT RESERVATION" % a if order == "before" else "STNR ALT RESERVATION %s" % a).strip()
     stamp = lambda s: "26" + s.replace(" ", "")
     return "!CARF %s ZLA AIRSPACE DCC SX %s %s WI AN AREA DEFINED AS %s TO POINT OF ORIGIN SFC-UNL %s%s-%s" % (
@@ -104,6 +107,7 @@ def text(num, label, area, order, poly, start, end, extra):
 
 
 def main():
+    """Verify each reconstructed notice against parse_carf, write CSV, and print primary-window coverage."""
     cols = ["notam_number", "facility", "mission", "ll2_net_utc", "area", "attempt", "status", "issue_utc",
             "start_utc", "cancel_utc", "end_utc", "cancel_minus_ll2_net_min", "archive_search_date_utc",
             "notice_text"]
@@ -112,6 +116,7 @@ def main():
         net = datetime.strptime(NET[m], "%Y-%m-%d %H:%M:%S")
         s = datetime.strptime("2026" + start, "%Y%m%d %H%M")
         e = datetime.strptime("2026" + end, "%Y%m%d %H%M")
+        # Mark a notice as primary only when its printed interval brackets scheduled NET.
         primary = s <= net <= e
         delta = ""
         if primary and cancel:
@@ -119,6 +124,7 @@ def main():
         t = text(num, label, area, order, poly, start, end, extra)
         try:
             p = parse_carf(t)
+            # Confirm the parser recovers the exact start and end timestamps transcribed for this row.
             blk = p["published_time_blocks"][-1]
             assert blk["start_utc"][:16].replace("T", " ") == utc(start)
             assert blk["end_utc"][:16].replace("T", " ") == utc(end)

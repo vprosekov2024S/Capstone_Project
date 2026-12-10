@@ -1,3 +1,5 @@
+"""Tests for WGS84 circle geographic filtering, GeoParquet output, and full-flight retention."""
+
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -17,12 +19,14 @@ import filter_sherlock as f
 
 
 def points(region,distances,bearings=None):
+    """Generate WGS84 forward-geodesic (lon, lat) coordinates at given distances (meters) from region center."""
     bearings=bearings or [90]*len(distances)
     lon,lat,_=f.GEOD.fwd([region.center_lon]*len(distances),[region.center_lat]*len(distances),bearings,distances)
     return list(zip(lon,lat))
 
 
 def table(coords):
+    """Build a synthetic WKB GeoParquet track_points Arrow table for the given coordinates."""
     n=len(coords)
     geo=dict(version="1.1.0",primary_column="geometry",columns={"geometry":dict(
         encoding="WKB",geometry_types=["Point"],bbox=[-180,-90,180,90])})
@@ -36,12 +40,16 @@ def table(coords):
 
 
 def job(path,day="2026-07-31"):
+    """Create a manifest job descriptor pointing to path for the given fileset date."""
     return dict(id=f"sherlock/{day.replace('-','')}/IFF/run/scope/iff/track_points.parquet",
         source=str(path),fileset_date=day,input_profile=f.profile(path))
 
 
 class GeographicFilterTests(unittest.TestCase):
+    """Unit and CLI tests for filter_sherlock.py spatial predicates, caching, and full-flight selection."""
+
     def test_circle_includes_edge_excludes_corner_and_keeps_geometry_time_and_ids(self):
+        """Verify geodesic circle boundary inclusion, candidate-box corner rejection, and GeoParquet metadata."""
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);region=f.Circle(f.DEFAULT_CENTER_LAT,f.DEFAULT_CENTER_LON,100).validate()
             coords=points(region,[0,50_000,100_000,100_010])
@@ -52,6 +60,7 @@ class GeographicFilterTests(unittest.TestCase):
             before=src.read_bytes();target=root/'out'/'track_points.parquet'
             result=f.filter_file(job(src),target,region,batch_rows=2)
             out=pq.read_table(target)
+            # Only 0 km, 50 km, and exact 100 km points fall within the 100 km circle.
             self.assertEqual(result['matched_rows'],3)
             self.assertEqual(result['outside_or_invalid_coordinate_rows'],5)
             self.assertEqual(out['flight_id'].to_pylist(),['scope|001']*3)
@@ -65,6 +74,7 @@ class GeographicFilterTests(unittest.TestCase):
             self.assertEqual(src.read_bytes(),before)
 
     def test_candidate_box_never_drops_circle_boundary_at_dateline_or_poles(self):
+        """Verify Arrow predicate candidate boxes retain all circle perimeter points near the dateline and poles."""
         for region in [f.Circle(0,179.8,100),f.Circle(89.8,100,100),
                        f.Circle(-89.8,-179,500),f.Circle(34.632,-120.6107,100)]:
             bearings=list(range(0,360,5))
@@ -75,6 +85,7 @@ class GeographicFilterTests(unittest.TestCase):
             self.assertEqual(selected.num_rows,len(coords),region)
 
     def test_resume_and_radius_change(self):
+        """Verify filter_file reuses cached GeoParquet outputs when unchanged and recomputes when radius changes."""
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);region=f.Circle(34.632,-120.6107,100)
             src=root/'source.parquet';pq.write_table(table(points(region,[0,80_000,150_000])),src)
@@ -89,6 +100,7 @@ class GeographicFilterTests(unittest.TestCase):
             self.assertFalse(changed['cache_used'])
 
     def test_no_matches_produces_valid_empty_geoparquet(self):
+        """Verify zero-match inputs still emit a schema-valid empty GeoParquet with distance column."""
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);src=root/'source.parquet';region=f.Circle(34.632,-120.6107,10)
             pq.write_table(table([(-73,40)]),src)
@@ -100,6 +112,7 @@ class GeographicFilterTests(unittest.TestCase):
             self.assertEqual(result['observed_coordinate_extent_lon_lat'],None)
 
     def test_failed_scan_does_not_publish_a_partial_file(self):
+        """Verify exceptions mid-scan clean up temporary .part files without publishing the target."""
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);src=root/'source.parquet';region=f.Circle(34.632,-120.6107,100)
             pq.write_table(table(points(region,[0,50_000])),src)
@@ -111,6 +124,7 @@ class GeographicFilterTests(unittest.TestCase):
             self.assertFalse(target.with_suffix('.parquet.part').exists())
 
     def test_cli_uses_manifest_reports_missing_day_and_resumes(self):
+        """Verify CLI full-flights mode tracks missing dates, resumes from cache, and blocks mismatched region overrides."""
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);cleaned=root/'cleaned';cleaned.mkdir()
             key='sherlock/20260731/IFF/run/scope/iff/track_points.parquet'
@@ -124,6 +138,7 @@ class GeographicFilterTests(unittest.TestCase):
             (cleaned/'cleaning_report.json').write_text(json.dumps(report))
             out=root/'filtered'
             command=['--month','2026-07','--days','11','31','--cleaned',str(cleaned),'--out',str(out),'--radius-km','100','--batch-rows','1']
+            # Exit code 3 indicates completion with missing/gap coverage dates.
             self.assertEqual(f.main(command),3)
             result=json.loads((out/'filter_report.json').read_text())
             self.assertEqual(result['missing_fileset_dates'],['2026-07-11'])
@@ -140,10 +155,12 @@ class GeographicFilterTests(unittest.TestCase):
             self.assertEqual(f.main(command+['--radius-km','200']),2)
 
     def test_invalid_region_rejected(self):
+        """Verify out-of-range coordinates, non-positive radius, and NaN radius fail Circle.validate."""
         for region in [f.Circle(91,0,100),f.Circle(0,181,100),f.Circle(0,0,0),f.Circle(0,0,float('nan'))]:
             with self.assertRaises(ValueError):region.validate()
 
     def test_full_flights_keeps_outside_points_and_matches_ids_across_input_files(self):
+        """Verify full-flights selection keeps outside-region points for crossing IDs and caches selection checkpoints."""
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);region=f.Circle(34.632,-120.6107,100);jobs=[]
             specs=[('2026-07-30',[500_000,500_000],['scope|001','scope|003']),
@@ -174,6 +191,7 @@ class GeographicFilterTests(unittest.TestCase):
             self.assertTrue(ids.equals(resumed_ids));self.assertEqual(digest,resumed_digest)
 
     def test_empty_selected_ids_never_falls_back_to_clipping(self):
+        """Verify passing an empty selected_ids array exports zero rows rather than falling back to point clipping."""
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);src=root/'source.parquet';region=f.Circle(34.632,-120.6107,100)
             pq.write_table(table(points(region,[0,50_000])),src)
@@ -182,6 +200,7 @@ class GeographicFilterTests(unittest.TestCase):
             self.assertEqual(result['retained_rows'],0)
 
     def test_changed_global_selection_invalidates_retained_track_cache(self):
+        """Verify changing selection_sha256 invalidates cached full-flight track exports."""
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);src=root/'source.parquet';region=f.Circle(34.632,-120.6107,100)
             data=table(points(region,[0,500_000]))

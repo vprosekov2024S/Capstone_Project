@@ -11,6 +11,7 @@ from pilot_route_context import common_candidate_sets, scheduled_retention
 
 
 class PilotRouteTests(unittest.TestCase):
+    """Test route-population header pairing, ambiguity rejection, schedule membership, and support invariants."""
     def header_fixture(self):
         """Build synthetic Sherlock header, BTS journey, airline map, and UTC window fixtures."""
         start, end = pd.Timestamp("2026-07-01T12:00Z"), pd.Timestamp("2026-07-02T12:00Z")
@@ -38,6 +39,7 @@ class PilotRouteTests(unittest.TestCase):
 
     def test_source_touching_bound_is_not_overlap(self):
         """Verify a journey whose wheels_on equals the window start boundary does not count as overlapping."""
+        # Half-open window [start, end) excludes a flight landing exactly at window start.
         args = list(self.header_fixture())
         args[1]["wheels_on_utc_derived"] = args[3]
         args[1]["wheels_off_utc_derived"] = args[3]-pd.Timedelta(hours=1)
@@ -74,6 +76,7 @@ class PilotRouteTests(unittest.TestCase):
 
     def test_schedule_membership_is_half_open_and_ignores_actual_delay(self):
         """Verify scheduled_memberships applies [start, end) to scheduled departure without using delayed wheels-off times."""
+        # Offsets -1 and +60 minutes lie outside the 1-hour [t, t+60m) scheduled window.
         t=pd.Timestamp("2026-07-01T12:00Z")
         w=pd.DataFrame([dict(window_id="w",event_id="e",kind="launch",start_utc=t,end_utc=t+pd.Timedelta(hours=1))])
         s=pd.DataFrame([dict(candidate_eligible=True, scheduled_departure_utc=t+pd.Timedelta(minutes=n),
@@ -85,6 +88,7 @@ class PilotRouteTests(unittest.TestCase):
 
     def test_three_flights_on_one_control_date_are_one_control(self):
         """Verify comparison_support counts multiple flights in a single control window as one control date."""
+        # Three flights in control window 'c' must contribute 1 control window, not 3.
         w=pd.DataFrame([dict(window_id="l",kind="launch")])
         p=pd.DataFrame([dict(launch_window_id="l",control_window_id="c",candidate_comparison_eligible=True)])
         m=pd.DataFrame([dict(window_id=k,aircraft_type="B738",pacific_weekday=1,pacific_hour=6,

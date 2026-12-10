@@ -7,7 +7,10 @@ from pathlib import Path
 
 
 class TableWriter:
+    """Context-managed atomic writer for CSV, Parquet, or GeoParquet point tables."""
+
     def __init__(self, directory, name, fields, args, spatial=False):
+        """Initialize temporary staging writers and optional GeoParquet WKB metadata."""
         self.format=getattr(args,'format','csv')
         self.batch_rows=getattr(args,'batch_rows',100000)
         self.fields=list(fields)
@@ -15,6 +18,7 @@ class TableWriter:
         self.buffer=[]
         self.spatial=spatial and self.format=='geoparquet'
         self.path=Path(directory)/(name+('.csv' if self.format=='csv' else '.parquet'))
+        # Stage output in .part files so failed writes never leave partial targets.
         self.tmp=self.path.with_suffix(self.path.suffix+'.part')
         self.csvfile=None
         self.extra_csv=None
@@ -45,9 +49,11 @@ class TableWriter:
                 self.extra_writer.writeheader()
 
     def writeheader(self):
+        """No-op kept for csv.DictWriter compatibility; headers are written in __init__."""
         pass
 
     def writerow(self,row):
+        """Buffer or write a single record, packing WKB point geometry when spatial=True."""
         if self.extra_csv:self.extra_writer.writerow(row)
         if self.format=='csv':
             self.writer.writerow(row)
@@ -62,6 +68,7 @@ class TableWriter:
                 record[f]=value
             if self.spatial:
                 lon,lat=row.get('longitude'),row.get('latitude')
+                # Little-endian WKB Point (byte order=1, type=1, lon, lat) matching GeoParquet 1.1.0.
                 record['geometry']=struct.pack('<BIdd',1,1,lon,lat) if lon is not None and lat is not None else None
             self.buffer.append(record)
             if len(self.buffer)>=self.batch_rows:
@@ -69,16 +76,21 @@ class TableWriter:
         self.rows+=1
 
     def writerows(self,rows):
+        """Write an iterable of row dictionaries sequentially."""
         for row in rows:self.writerow(row)
 
     def flush(self):
+        """Convert buffered records to an Arrow table and write one Parquet row group."""
         if self.buffer:
             self.writer.write_table(self.pa.Table.from_pylist(self.buffer,schema=self.schema),row_group_size=self.batch_rows)
             self.buffer.clear()
 
-    def __enter__(self):return self
+    def __enter__(self):
+        """Return self on context-manager entry."""
+        return self
 
     def __exit__(self,typ,value,tb):
+        """Flush buffered rows, close handles, and atomically promote or discard staged files."""
         try:
             if typ is None and self.format!='csv':self.flush()
         finally:

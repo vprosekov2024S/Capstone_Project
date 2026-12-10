@@ -29,10 +29,12 @@ PLAN_COLS = ['flight_id','fileset','fltKey','timestamp_utc','callsign','aircraft
 
 
 class SherlockError(RuntimeError):
+    """Raised on Sherlock API authentication, configuration, or HTTP response errors."""
     pass
 
 
 class NoRedirect(HTTPRedirectHandler):
+    """HTTP redirect handler that suppresses redirects to prevent credential leakage."""
     def redirect_request(self, *args, **kwargs):
         """Disable HTTP redirects so tokens and cookies are never forwarded to another host."""
         # Do not forward tokens to a login page or to a different host.

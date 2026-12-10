@@ -40,9 +40,11 @@ WIND_KT, VIS_MI = 10.0, 3.0
 
 
 def load(run):
+    """Aggregate ASOS weather observations to daily station summaries on Pacific dates."""
     o = pd.read_csv(Path(run) / "weather_observations.csv", dtype=str, keep_default_na=False)
     num = lambda s: pd.to_numeric(s.replace({"M": np.nan, "": np.nan}), errors="coerce")
     o["wind"], o["gust"], o["vis"] = num(o.sknt), num(o.gust), num(o.vsby)
+    # Ceiling is the lowest broken, overcast, or vertical-visibility layer across sky columns 1..4.
     ceil = np.full(len(o), np.inf)
     for i in "1234":
         cover, base = o["skyc" + i], num(o["skyl" + i])
@@ -59,6 +61,7 @@ def load(run):
 
 
 def main(run):
+    """Screen each launch Pacific date against non-launch same-weekday +/-3 week peers and plot trends."""
     d = load(run)
     d.to_csv(HERE / "weather_daily_LAX_HNL_2026-06_08.csv", index=False)
     launch_dates = {}
@@ -69,6 +72,7 @@ def main(run):
     lo, hi = d.pacific_date.min(), d.pacific_date.max()
     rows = []
     for name, ld in launch_dates.items():
+        # Match same-weekday comparison dates +/-1..3 weeks away, excluding other launch Pacific dates.
         comp = [ld + timedelta(days=k * 7) for k in (-3, -2, -1, 1, 2, 3)]
         comp = [c for c in comp if lo <= c <= hi and c not in ldays]
         for st in ("LAX", "HNL"):
@@ -83,6 +87,7 @@ def main(run):
                      thunder=bool(L.thunder))
             r["wind_diff"] = round(r["wind_max"] - r["wind_max_comp"], 1)
             r["vis_diff"] = round(r["vis_min"] - r["vis_min_comp"], 1)
+            # Flag exploratory screen triggers using 10 kt wind, 3 mi visibility, and 50% ceiling share.
             r["flag_wind"] = abs(r["wind_diff"]) > WIND_KT
             r["flag_vis"] = abs(r["vis_diff"]) > VIS_MI
             r["flag_ceiling"] = r["ceiling_lt_1000"] != (r["ceiling_share_comp"] >= 0.5)

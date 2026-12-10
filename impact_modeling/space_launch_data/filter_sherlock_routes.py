@@ -43,10 +43,12 @@ NOTES = [
 
 
 def stamp_now():
+    """Return the current UTC timestamp formatted as an ISO-8601 string."""
     return datetime.now(timezone.utc).isoformat()
 
 
 def atomic_table(path, table):
+    """Write an Arrow table to Parquet via a .part temporary file and atomic rename."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".part")
     try:
@@ -57,6 +59,7 @@ def atomic_table(path, table):
 
 
 def write_csv(path, rows, fields):
+    """Write row dicts to CSV atomically via a .part temporary file."""
     temporary = path.with_suffix(path.suffix + ".part")
     try:
         with temporary.open("w", newline="", encoding="utf-8") as handle:
@@ -69,6 +72,7 @@ def write_csv(path, rows, fields):
 
 
 def resolve_file(root, key, item):
+    """Locate and verify row-count/byte-size provenance for one cleaned manifest file."""
     relative = Path(key)
     if relative.is_absolute() or ".." in relative.parts:
         raise ValueError("Unsafe cleaned source ID: " + key)
@@ -88,6 +92,7 @@ def resolve_file(root, key, item):
 
 
 def kind_file(root, report, kind):
+    """Find and resolve the unique completed cleaned table of a given kind."""
     matches = [(key, item) for key, item in report.get("files", {}).items()
                if item.get("kind") == kind and item.get("status", "").startswith("complete")]
     if len(matches) != 1:
@@ -97,6 +102,7 @@ def kind_file(root, report, kind):
 
 
 def other_jobs(root, report, month):
+    """Collect validated Sherlock header, RD, EV, and flight-plan jobs for the target month."""
     jobs, issues = [], []
     for key, item in sorted(report.get("files", {}).items()):
         match = re.match(r"sherlock/(\d{8})/(?:IFF|RD|EV)/", key)
@@ -168,6 +174,7 @@ def comparison_days(args, root, report, available_days):
 
 
 def airport_mapping(root, report):
+    """Build an uppercase IATA/ICAO-to-IATA lookup table from cleaned airport metadata."""
     mapping = {}
     try:
         path, info = kind_file(root, report, "airports")
@@ -184,7 +191,9 @@ def airport_mapping(root, report):
 
 
 def route_for_header(row, mapping, allow_estimated=False):
+    """Resolve (origin, destination, airport_source) for a flight header row."""
     def airport(raw, normalized):
+        """Prefer pre-normalized 3-character IATA code, falling back to mapping raw codes."""
         norm = row.get(normalized)
         if isinstance(norm, str) and re.fullmatch(r"[A-Z0-9]{3}", norm.strip().upper()):
             return norm.strip().upper()
@@ -203,6 +212,7 @@ def route_for_header(row, mapping, allow_estimated=False):
 
 
 def open_database(path):
+    """Create a fresh SQLite working database for header, hit, and route-cohort joins."""
     path.unlink(missing_ok=True)  # Rebuilt from authoritative inputs on every run.
     for suffix in ("-journal", "-wal", "-shm"):
         Path(str(path) + suffix).unlink(missing_ok=True)
@@ -220,7 +230,9 @@ def open_database(path):
 
 
 def load_headers(db, jobs, mapping, batch_rows, allow_estimated):
+    """Stream cleaned flight_headers Parquet files into SQLite, flagging conflicting scoped IDs."""
     stats = Counter()
+    # Mark conflict=1 when the same scoped flight_id appears with different day or endpoints.
     sql = """INSERT INTO headers(fid,day,origin,destination,airport_source) VALUES(?,?,?,?,?)
         ON CONFLICT(fid) DO UPDATE SET
         conflict=CASE WHEN headers.day IS NOT excluded.day OR headers.origin IS NOT excluded.origin
@@ -256,6 +268,7 @@ def load_headers(db, jobs, mapping, batch_rows, allow_estimated):
 
 
 def region_checkpoints(jobs, region, out, batch_rows, region_report=None, refresh=False):
+    """Run or reuse per-day circle-selection ID checkpoints without rescanning coordinates."""
     if region_report is None:
         # Reuse the tested point-to-ID selection; no track export in this pass.
         _, _, selection = geo.select_flights(jobs, region, out / "geographic_selection", batch_rows, refresh)
@@ -297,6 +310,7 @@ COHORT_SCHEMA = pa.schema([
 
 
 def build_cohort(db, jobs, checkpoints, comparisons, out, min_flights=10, min_days=3, min_fraction=.25):
+    """Identify qualifying comparison routes and export selected flight IDs and audit tables."""
     db.executemany("INSERT INTO comparison_days VALUES(?)", [(d,) for d in sorted(comparisons)])
     for job, item in zip(jobs, checkpoints):
         ids = pq.read_table(item["output"], columns=["flight_id"])["flight_id"].to_pylist()
@@ -387,6 +401,7 @@ def build_cohort(db, jobs, checkpoints, comparisons, out, min_flights=10, min_da
 
 
 def export_related(job, target, ids, signature, batch_rows, refresh=False):
+    """Filter a non-track Sherlock table (headers, RD, EV, plans) to selected flight IDs with caching."""
     sidecar = target.with_suffix(".route.json")
     if not refresh and target.is_file() and sidecar.is_file():
         try:
@@ -520,6 +535,7 @@ def plot_sample(report, out, region, day=None, sample_per_group=20, points_per_f
 
 
 def main(argv=None):
+    """Parse CLI options, build route/geographic cohorts, and export selected Sherlock tables."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--month", required=True)
     parser.add_argument("--cleaned", type=Path, help="Default cleaned/MONTH")

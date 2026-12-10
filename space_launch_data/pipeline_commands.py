@@ -6,12 +6,14 @@ import sys
 
 @dataclass(frozen=True)
 class Command:
+    """Metadata mapping a pipeline CLI subcommand name to its module entrypoint and help string."""
     name: str
     module: str
     entrypoint: str
     help: str
 
 
+# Central command registry; modules are imported lazily on selection to keep CLI startup isolated.
 COMMANDS = (
     Command('published-analysis', 'published_window_analysis', 'run', 'Observed published-window routing comparisons; no causal attribution'),
     Command('diagnose-routing', 'launch_mechanisms', 'run', 'Locate route differences and assess published-footprint/context evidence'),
@@ -48,6 +50,7 @@ def register_commands(subparsers, argv=None):
     selected = tokens[0] if tokens else None
     for command in COMMANDS:
         parser = subparsers.add_parser(command.name, help=command.help)
+        # Only register subcommand flags for the selected command so unrelated stages stay unimported.
         if command.name == selected:
             import_module(command.module).add_arguments(parser)
 

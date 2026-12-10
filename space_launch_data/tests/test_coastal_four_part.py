@@ -18,6 +18,8 @@ import pipeline
 
 
 class NavigationTests(unittest.TestCase):
+    """Test suite for AIRAC navigation cycle selection, coordinate parsing, and route resolution."""
+
     def nav(self):
         """Build a minimal synthetic Navigation fixture with fixes A, B, C, procedure SID1, and airway R1."""
         n=Navigation.__new__(Navigation);n.cycle='2026-07-09';n.points=defaultdict(list)
@@ -31,7 +33,7 @@ class NavigationTests(unittest.TestCase):
         """Verify cycle_for maps pre-effective July timestamps to the June cycle, later timestamps to July, and raises ValueError on boundary or out-of-range dates."""
         self.assertEqual(cycle_for('2026-07-07T01:16Z'),'2026-06-11')
         self.assertEqual(cycle_for('2026-07-14T01:16Z'),'2026-07-09')
-        with self.assertRaises(ValueError):cycle_for('2026-07-09T01:16Z')
+        with self.assertRaises(ValueError):cycle_for('2026-07-09T01:16Z')  # Ambiguous AIRAC effective-date boundary.
         with self.assertRaises(ValueError):cycle_for('2026-08-07T01:16Z')
 
     def test_explicit_coordinates_preserve_hemispheres_and_reject_invalid_minutes(self):
@@ -63,7 +65,7 @@ class NavigationTests(unittest.TestCase):
 
     def test_airway_gap_or_missing_intermediate_point_cannot_be_bridged(self):
         """Verify airway legs with AWY_SEG_GAP_FLAG='Y' or missing intermediate points cannot be bridged."""
-        n=self.nav();n.airway_segments.loc[0,'AWY_SEG_GAP_FLAG']='Y'
+        n=self.nav();n.airway_segments.loc[0,'AWY_SEG_GAP_FLAG']='Y'  # NASR gap flag forbids bridging A->C.
         self.assertIsNone(n.airway('R1','A','C'));self.assertEqual(resolve_route('A.R1.C',n)[1],[])
         n=self.nav();del n.points['B'];self.assertEqual(resolve_route('A.R1.C',n)[1],[])
 
@@ -95,6 +97,8 @@ class NavigationTests(unittest.TestCase):
 
 
 class ContextTests(unittest.TestCase):
+    """Test suite for advisory HTML parsing, equal-date wind context, corroboration, and component intervals."""
+
     def test_advisory_index_uses_title_and_issuance_cells_not_number_link_text(self):
         """Verify Links extracts advisory title text, advisory number, and sent timestamp from HTML table cells rather than link number text."""
         p=Links();p.feed('<table><tr><td><a href="/adv/adv_otherdis?advn=6">006</a></td><td>DCC</td><td>07/14/26</td><td>OPERATIONS <b>PLAN</b></td><td>07/14/26 01:32</td></tr></table>')
@@ -120,6 +124,7 @@ class ContextTests(unittest.TestCase):
         """Verify wind_context averages the three fixed control dates equally without setting weather_reviewed or used_to_correct_distance."""
         r=wind_context(self.wind_fixture());self.assertEqual(len(r),72)
         cell=r[r.site.eq('LAX_coast')&r.cycle_hour_utc.eq(0)&r.pressure_hpa.eq(300)].iloc[0]
+        # Equal control-date weights: mean of [1, 2, 3] is 2 m/s, giving target difference 5 - 2 = 3 m/s.
         self.assertEqual(cell.equal_date_control_u_ms,2);self.assertEqual(cell.wind_vector_difference_ms,3)
         self.assertFalse(cell.weather_reviewed);self.assertFalse(cell.used_to_correct_distance)
 
@@ -149,11 +154,14 @@ class ContextTests(unittest.TestCase):
             """Build a synthetic GeoJSON feature dict for a one-hour UTC window on 2026-07-14."""
             return dict(properties=dict(start_utc='2026-07-14T0'+a+':00Z',end_utc='2026-07-14T0'+b+':00Z'))
         features=[f('1','2'),f('2','3'),f('2','3')]
+        # Half-open [start, end) excludes [01:00, 02:00) and retains both [02:00, 03:00) component blocks.
         self.assertEqual(len(overlapping_components(features,'2026-07-14T02:00Z','2026-07-14T03:00Z')),2)
         with self.assertRaises(ValueError):overlapping_components(features,'2026-07-14T02:00Z','2026-07-14T02:00Z')
 
 
 class WeatherSourceTests(unittest.TestCase):
+    """Test suite for GFS .idx byte-range parsing and HTTP 206 partial-content validation."""
+
     def index(self):
         """Build a synthetic GFS .idx listing containing REFC, multi-level UGRD/VGRD, CAPE, and OTHER entries."""
         fields=[('REFC','entire atmosphere')]
@@ -171,19 +179,23 @@ class WeatherSourceTests(unittest.TestCase):
     def test_ignored_or_wrong_range_is_refused_before_reading_full_file(self):
         """Verify range_bytes rejects non-206 responses before calling read, accepts matching 206 Content-Range responses, and rejects mismatched ranges."""
         class Response:
+            """Minimal mock HTTP response tracking whether body bytes were read."""
+
             status=200;headers={};read_called=False
             def read(self,n):
                 """Record that read was called and return synthetic GRIB bytes."""
                 self.read_called=True;return b'GRIBdata7777'
         r=Response()
         with self.assertRaises(ValueError):range_bytes(r,10,21)
-        self.assertFalse(r.read_called)
+        self.assertFalse(r.read_called)  # Non-206 status must fail before reading body bytes.
         r.status=206;r.headers={'Content-Range':'bytes 10-21/1000'}
         self.assertEqual(range_bytes(r,10,21),b'GRIBdata7777')
         with self.assertRaises(ValueError):range_bytes(r,11,22)
 
 
 class DistanceTests(unittest.TestCase):
+    """Test suite for segment distance recomputation, window clipping, and published passage hits."""
+
     def fixture(self):
         """Build a balanced four-window population, window table, and 30-second track fixture for distance recomputation tests."""
         population=pd.DataFrame([dict(flight_key=k,association_id=k,window_id=w,role=role,identity_unambiguous=True,
@@ -213,7 +225,7 @@ class DistanceTests(unittest.TestCase):
         self.assertEqual(links.shape,(2,2,2));self.assertAlmostEqual(links[0,0,0],.005,places=6)
         self.assertAlmostEqual(links[1,1,0],.015,places=6)
         self.assertEqual(len(observed_links_in_window(t,'2026-07-14T01:02Z','2026-07-14T01:03Z')),0)
-        t.loc[1,'longitude']=10.
+        t.loc[1,'longitude']=10.  # 10-degree jump in 60s exceeds 750kt QC limit and prevents interpolation.
         self.assertEqual(len(observed_links_in_window(t,'2026-07-14T01:00Z','2026-07-14T01:02Z')),0)
 
     def passage_fixture(self):
@@ -233,6 +245,7 @@ class DistanceTests(unittest.TestCase):
         """Verify observed_published_passage does not count links touching only the polygon's excluded end boundary."""
         p,w,t,f=self.passage_fixture();f[0]['geometry']['coordinates']=[[[.01,-.01],[.02,-.01],[.02,.01],[.01,.01],[.01,-.01]]]
         members,hits=observed_published_passage(p,w,t,f)
+        # Polygon starts at lon 0.01 where track link [0, 0.01] ends at excluded [start, end) time boundary.
         self.assertFalse(members.iloc[0].observed_component_intersection);self.assertTrue(hits.empty)
 
     def test_missing_clock_links_or_recovered_blocks_stay_unknown(self):

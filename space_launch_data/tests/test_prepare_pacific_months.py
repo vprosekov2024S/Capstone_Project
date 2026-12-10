@@ -1,3 +1,4 @@
+"""Unit tests for multi-month Pacific preparation, sample archive reuse, and signature checks."""
 import argparse
 from datetime import date
 import json
@@ -17,6 +18,7 @@ import pipeline
 
 
 class ExtraMonthPreparationTests(unittest.TestCase):
+    """Test public-only resume behavior, unauthenticated Sherlock blocking, and sample archive sharing."""
     def fixture(self, root):
         """Create a synthetic public-run workspace, preparation config JSON, and carrier code registry in root."""
         public=root/'public';public.mkdir()
@@ -48,6 +50,7 @@ class ExtraMonthPreparationTests(unittest.TestCase):
         if script=='clean_data.py':
             target.mkdir(parents=True)
             source=arg('--non-sherlock-run')/'flights.parquet';output=target/'flights.parquet';shutil.copyfile(source,output)
+            # Return exit code 3 (partial coverage with Sherlock gaps) to mirror clean_data.py convention.
             (target/'cleaning_report.json').write_text(json.dumps(dict(month='2026-06',files={
                 'bts':dict(kind='flights',status='complete',output=str(output),bytes=output.stat().st_size)},
                 coverage_gaps=[dict(source='sherlock',details='missing')])) )
@@ -112,6 +115,7 @@ class ExtraMonthPreparationTests(unittest.TestCase):
             self.assertEqual(archive.read_bytes(),before)
             target=root/'2026-06/raw/20260608/IFF/download_manifest.json'
             self.assertEqual(json.loads(target.read_text()),manifest)
+            # Existing manifest files must not be clobbered on a subsequent share_sample_downloads call.
             target.write_text('{"existing":"decision"}')
             self.assertEqual(prep.share_sample_downloads(root,'2026-06',[8]),[])
             self.assertEqual(json.loads(target.read_text()),{'existing':'decision'})

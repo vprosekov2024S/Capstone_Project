@@ -7,6 +7,7 @@ from pathlib import Path
 
 
 class TableWriter:
+    """Stream row dictionaries to atomic CSV or typed Parquet/GeoParquet output files."""
     def __init__(self, directory, name, fields, args, spatial=False):
         """Initialize a staged CSV or Parquet/GeoParquet writer and optional companion CSV output."""
         self.format=getattr(args,'format','csv')
@@ -65,6 +66,7 @@ class TableWriter:
                 record[f]=value
             if self.spatial:
                 lon,lat=row.get('longitude'),row.get('latitude')
+                # Little-endian (1) WKB Point (type 1) encoding (longitude, latitude) as float64.
                 record['geometry']=struct.pack('<BIdd',1,1,lon,lat) if lon is not None and lat is not None else None
             self.buffer.append(record)
             if len(self.buffer)>=self.batch_rows:

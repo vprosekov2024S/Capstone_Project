@@ -19,6 +19,7 @@ from restriction_catalog import parse_carf,compact_time,coordinate
 
 
 class LiteralPre(HTMLParser):
+    """Extract literal text blocks inside HTML `<pre>` elements without altering formatting."""
     def __init__(self):
         """Initialize HTML preformatted-block capture state and collected text list."""
         super().__init__();self.current=None;self.values=[]

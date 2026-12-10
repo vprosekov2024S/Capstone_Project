@@ -10,8 +10,10 @@ from pacific_lax_clock_review import scheduled_lax_anchor,timing_review
 
 
 class ClockTests(unittest.TestCase):
+    """Test scheduled LAX clock anchors, UTC/Pacific date boundaries, and half-open segment overlaps."""
     def fixture(self):
         """Build a two-flight HNL-LAX and LAX-HNL schedule fixture with distinct scheduled and delayed actual departure times."""
+        # CRSArrTime is in local destination time (LAX -07:00 for HNL->LAX; HNL -10:00 for LAX->HNL).
         return pd.DataFrame([dict(Origin='HNL',Dest='LAX',scheduled_departure_utc='2026-08-01T17:00Z',CRSElapsedTime=330,
             CRSArrTime=1530,actual_departure_utc_derived='2026-08-01T19:00Z'),
             dict(Origin='LAX',Dest='HNL',scheduled_departure_utc='2026-08-01T17:00Z',CRSElapsedTime=360,
@@ -27,6 +29,7 @@ class ClockTests(unittest.TestCase):
 
     def test_raw_schedule_mismatch_retains_row_but_cannot_assign_window(self):
         """Verify scheduled_lax_anchor retains rows with mismatched CRSArrTime while marking lax_schedule_anchor_utc as NaT and unavailable."""
+        # Overriding CRSArrTime to 1400 creates an unresolvable inconsistency with CRSElapsedTime=330.
         f=self.fixture();f.loc[0,'CRSArrTime']=1400;a=scheduled_lax_anchor(f)
         self.assertEqual(len(a),2);self.assertTrue(pd.isna(a.lax_schedule_anchor_utc.iloc[0]))
         self.assertFalse(a.lax_schedule_anchor_available.iloc[0])
@@ -45,6 +48,7 @@ class ClockTests(unittest.TestCase):
             window_start_utc=t,window_end_utc=t+pd.Timedelta(hours=4)) for k,status in [('touch','observed_coastal_segment'),('inside','observed_coastal_segment'),('missing','insufficient_points')]])
         seg=pd.DataFrame([dict(flight_key=k,variant='exit_121W',start_utc=a,end_utc=b) for k,a,b in [
             ('touch',t-pd.Timedelta(hours=1),t),('inside',t,t+pd.Timedelta(hours=1)),('missing',pd.NaT,pd.NaT)]])
+        # 'touch' ends at window start t, so [start, end) overlap must be False.
         r=timing_review(members,seg).set_index('flight_key')
         self.assertFalse(r.loc['touch','measured_segment_overlaps_assigned_plan_clock'])
         self.assertTrue(r.loc['inside','measured_segment_overlaps_assigned_plan_clock'])

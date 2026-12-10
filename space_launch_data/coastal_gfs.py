@@ -37,6 +37,7 @@ def indexed_ranges(text):
         indexes=[i for i,r in enumerate(rows) if r['parameter'] in parameters and r['level']==level and r['basis']=='anl']
         if len(indexes)!=len(parameters) or {rows[i]['parameter'] for i in indexes}!=set(parameters):raise ValueError('Missing/duplicate requested analysis fields: '+label)
         if indexes!=list(range(min(indexes),max(indexes)+1)) or max(indexes)+1>=len(rows):raise ValueError('Requested GRIB fields not bounded/contiguous')
+        # Byte range spans from the first requested message offset up to one byte before the next index entry.
         ranges.append(dict(label=label,start=rows[min(indexes)]['offset'],end=rows[max(indexes)+1]['offset']-1,parameters=parameters,level=level))
     return ranges
 
@@ -47,6 +48,7 @@ def range_bytes(response,start,end):
     if response.status!=206 or not response.headers.get('Content-Range','').startswith(expected):
         raise ValueError('Server did not honor exact byte range; full-file download refused')
     data=response.read(end-start+2)
+    # Require exact byte length plus GRIB2 header ('GRIB') and end-of-message ('7777') markers.
     if len(data)!=end-start+1 or not data.startswith(b'GRIB') or not data.endswith(b'7777'):raise ValueError('Incomplete/invalid bounded GRIB response')
     return data
 

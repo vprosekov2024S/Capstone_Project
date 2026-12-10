@@ -43,6 +43,7 @@ LAUNCH_COLS = ["launch_id", "name", "status_id", "status", "completed_attempt",
 
 
 def write_json(path, obj):
+    """Atomically serialize an object to JSON via a .tmp staging file."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
@@ -51,6 +52,7 @@ def write_json(path, obj):
 
 
 def write_csv(path, frame):
+    """Atomically write a DataFrame to CSV via a .tmp staging file."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
@@ -59,6 +61,7 @@ def write_csv(path, frame):
 
 
 def digest(path):
+    """Compute the SHA-256 hex digest of a file in 1 MiB streaming chunks."""
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for b in iter(lambda: f.read(1024 * 1024), b""):
@@ -67,16 +70,20 @@ def digest(path):
 
 
 class SourceError(RuntimeError):
+    """Raised when an upstream HTTP response, file format, or schema check fails."""
     pass
 
 
 class BTSUnavailable(SourceError):
+    """Raised when a requested monthly BTS reporting-carrier ZIP returns HTTP 404."""
     pass
 
 
 class HTTP:
     """Cached GETs. Never logs credentials or caches EIA's echoed request object."""
+
     def __init__(self, root, refresh=False):
+        """Initialize the local raw download cache directory and rate-limit state."""
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
         self.refresh = refresh
@@ -84,9 +91,11 @@ class HTTP:
         self.records = []
 
     def fetch(self, name, url, params=None, kind="text"):
+        """Fetch a URL with SHA-256 caching, format validation, and exponential backoff."""
         path = self.root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         meta_path = path.with_suffix(path.suffix + ".meta.json")
+        # Strip api_key from cached request metadata so credentials are never written to disk.
         safe_params = {k: v for k, v in (params or {}).items() if k != "api_key"}
         identity = {"url": url, "parameters": safe_params}
         # Identity URL must never contain an API key. EIA keys are only in params.
@@ -164,6 +173,7 @@ class HTTP:
         raise SourceError("Download retry limit reached")
 
     def pages(self, prefix, endpoint, params):
+        """Follow Launch Library 2 pagination links and verify total returned record count."""
         url, query, page, records, seen = LL + endpoint, params, 0, [], set()
         expected = None
         while url:
@@ -182,6 +192,7 @@ class HTTP:
 
 
 def months(start, end):
+    """Yield inclusive month-start and exclusive next-month-start dates covering [start, end]."""
     current = start.replace(day=1)
     while current <= end:
         nxt = (current.replace(day=28) + timedelta(days=4)).replace(day=1)
@@ -190,12 +201,14 @@ def months(start, end):
 
 
 def launch_frame(records):
+    """Normalize Launch Library 2 records into LAUNCH_COLS with Pacific NET dates."""
     rows = []
     for r in records:
         status, pad = r.get("status") or {}, r.get("pad") or {}
         net = pd.to_datetime(r.get("net"), utc=True, errors="coerce")
         rows.append(dict(zip(LAUNCH_COLS, [
             r["id"], r.get("name"), status.get("id"), status.get("name"),
+            # Status IDs 3 (Success), 4 (Failure), and 7 (Partial Failure) represent completed attempts.
             status.get("id") in (3, 4, 7), r.get("net"),
             net.tz_convert(PACIFIC).date().isoformat() if pd.notna(net) else None,
             r.get("window_start"), r.get("window_end"), None,
@@ -207,6 +220,7 @@ def launch_frame(records):
 
 
 def collect_launches(http, out, start, end):
+    """Fetch Vandenberg launch records for the Pacific study window and save launches.csv."""
     locs = http.pages("locations", "locations/", {"search": "Vandenberg", "limit": 100, "format": "json"})
     ids = [str(r["id"]) for r in locs if "vandenberg" in r.get("name", "").lower()]
     if not ids:
@@ -222,6 +236,7 @@ def collect_launches(http, out, start, end):
 
 
 def load_airports(http, out):
+    """Download airport metadata and return an IATA-to-IANA timezone dictionary."""
     path = http.fetch("airports.csv", AIRPORTS, kind="csv")
     frame = pd.read_csv(path, dtype=str, keep_default_na=False)
     if not {"iata", "tz", "icao", "lat", "lon"}.issubset(frame.columns):
@@ -232,6 +247,7 @@ def load_airports(http, out):
 
 
 def scheduled_utc(frame, tzmap):
+    """Convert BTS FlightDate and origin-local HHMM CRSDepTime values to UTC timestamps."""
     clock = pd.to_numeric(frame["CRSDepTime"], errors="coerce")
     valid = clock.eq(2400) | ((clock >= 0) & (clock < 2400) & clock.mod(100).lt(60))
     mins = ((clock // 100) * 60 + clock.mod(100)).where(valid & clock.mod(1).eq(0))
@@ -245,6 +261,7 @@ def scheduled_utc(frame, tzmap):
 
 
 def normalize_flights(frame, tzmap):
+    """Parse BTS numeric columns, derive UTC schedule/off/on times, and construct flight_key."""
     frame = frame.copy()
     missing = set(CORE) - set(frame.columns)
     if missing:
@@ -273,6 +290,7 @@ def normalize_flights(frame, tzmap):
 
 
 def get_bts_zip(http, year, month):
+    """Download one monthly BTS reporting-carrier ZIP, trying both historical PREZIP filenames."""
     # Historical BTS names include both spellings. Only try an alternative on 404.
     names = [f"On_Time_Reporting_Carrier_On_Time_Performance_1987_present_{year}_{month}.zip",
              f"On_Time_Reporting_Carrier_On_Time_Performance_(1987_present)_{year}_{month}.zip"]
@@ -286,6 +304,7 @@ def get_bts_zip(http, year, month):
 
 
 def collect_flights(http, out, start, end, airports, tzmap, local_dir=None):
+    """Stream study and boundary-month BTS ZIPs into flights.csv filtered by airports and Pacific dates."""
     # Buffer handles origin-local dates on either side of Pacific dates.
     a, b = start - timedelta(days=1), end + timedelta(days=1)
     partial = out / "flights.csv.part"
@@ -363,6 +382,7 @@ def collect_flights(http, out, start, end, airports, tzmap, local_dir=None):
 
 
 def collect_weather(http, out, start, end, stations):
+    """Retrieve routine ASOS/METAR observations from IEM and compute daily station summaries."""
     pieces, coverage = [], []
     # One daily routine series per station; no over-weighting SPECI observations.
     for month, nxt in months(start, end):
@@ -405,6 +425,7 @@ def collect_weather(http, out, start, end, stations):
 
 
 def collect_fuel_api(http, out, start, end):
+    """Fetch daily US Gulf Coast jet-fuel spot prices from the EIA v2 API when EIA_API_KEY is set."""
     key = os.environ.get("EIA_API_KEY")
     if not key:
         return {"status": "missing_key", "message": "Set EIA_API_KEY to enable fuel-price API"}
@@ -435,6 +456,7 @@ def collect_fuel_api(http, out, start, end):
 
 
 def collect_fuel_xls(http, out, start, end):
+    """Download and parse EIA's public daily jet-fuel spot price XLS workbook."""
     path = http.fetch("fuel/jet_fuel_daily.xls", EIA_XLS, kind="xls")
     try:
         raw = pd.read_excel(path, sheet_name="Data 1", header=None, engine="xlrd")
@@ -453,6 +475,7 @@ def collect_fuel_xls(http, out, start, end):
 
 
 def save_fuel(frame, out, start, end, method, source_url):
+    """Validate fuel price dates/values and write fuel_prices.csv and fuel_source.json."""
     frame = frame.copy()
     dates = pd.to_datetime(frame["date"], errors="coerce")
     if dates.isna().any():
@@ -482,6 +505,7 @@ def save_fuel(frame, out, start, end, method, source_url):
 
 
 def collect_fuel(http, out, start, end, source="auto"):
+    """Collect daily jet-fuel spot prices via EIA API or public XLS workbook fallback."""
     if source == "api":
         return collect_fuel_api(http, out, start, end)
     if source not in ("auto", "xls"):
@@ -503,6 +527,7 @@ def collect_fuel(http, out, start, end, source="auto"):
 
 
 def collect_registry(http, out):
+    """Download the current FAA aircraft registry ZIP and extract tail-to-make/model fields."""
     path = http.fetch("registry/ReleasableAircraft.zip", REGISTRY, kind="zip")
     with zipfile.ZipFile(path) as z:
         names = {Path(n).name.upper(): n for n in z.namelist()}
@@ -526,6 +551,7 @@ def collect_registry(http, out):
 
 
 def build_panel(out, launches, weather_available):
+    """Aggregate flights.csv into route_day_panel.csv joined with launch counts and origin/dest weather."""
     flights = pd.read_csv(out / "flights.csv", dtype={"Tail_Number": str, "Flight_Number_Reporting_Airline": str}, low_memory=False)
     duplicates = int(flights.flight_key.duplicated().sum())
     if duplicates:
@@ -564,6 +590,7 @@ def build_panel(out, launches, weather_available):
 
 
 def templates(out):
+    """Create empty manual_inputs CSV templates for restrictions, tracks, costs, and scenarios."""
     target = out / "manual_inputs"
     target.mkdir(exist_ok=True)
     schemas = {
@@ -579,6 +606,7 @@ def templates(out):
 
 
 def main():
+    """Parse CLI arguments, collect requested public datasets, build summaries, and compact to Parquet."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--month", help="One study month, YYYY-MM; replaces --start/--end")
     p.add_argument("--start", type=date.fromisoformat, help="Inclusive Pacific date, YYYY-MM-DD")

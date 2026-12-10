@@ -15,6 +15,8 @@ import pipeline
 
 
 class MechanismTests(unittest.TestCase):
+    """Test suite for exclusive zone distances, equal-date component attribution, and footprint screening."""
+
     def track(self):
         """Return a minimal three-point UTC track DataFrame."""
         t=pd.Timestamp("2026-07-21T14:00Z")
@@ -32,6 +34,7 @@ class MechanismTests(unittest.TestCase):
 
     def test_overlapping_zones_are_not_double_counted_and_destination_breaks_tie(self):
         """Verify overlapping origin and destination zones assign distance to destination without double-counting."""
+        # Tie-breaking assigns overlapping terminal zone links to destination without double-counting.
         r=zone_distances(self.track(),(0,0),(0,0),3)
         self.assertEqual(r["origin_terminal_km"],0)
         self.assertAlmostEqual(r["destination_terminal_km"],r["distance_km"])
@@ -64,6 +67,7 @@ class MechanismTests(unittest.TestCase):
 
     def test_equal_date_components_preserve_opposing_signs_and_sum_to_total(self):
         """Verify equal-date zone differences preserve offsetting signs and sum to total distance difference."""
+        # Equal date weights: c2 has two identical 300 km rows weighted once alongside c1 (100 km) -> mean 200 km.
         result=standardized_components(self.fixture_components(),["c1","c2"])
         self.assertAlmostEqual(result["difference_destination_terminal_km"],30)
         self.assertAlmostEqual(result["difference_other_enroute_km"],-30)
@@ -117,6 +121,7 @@ class MechanismTests(unittest.TestCase):
     def test_partial_screen_never_connects_across_rejected_gap(self):
         """Verify partial_footprint_screen does not interpolate polygon hits across a rejected time gap."""
         f=self.track();f["longitude"]=[0.,.003,.01];f.loc[2,"timestamp_utc"]+=pd.Timedelta(minutes=5)
+        # Rejected 5-min gap (>120s QC limit) prevents bridging [0.003, 0.01] across the [0.004, 0.006] polygon.
         self.assertFalse(partial_footprint_screen(f,[self.feature()])["intersection"])
 
     def test_invalid_points_remain_unassessed_not_clear(self):

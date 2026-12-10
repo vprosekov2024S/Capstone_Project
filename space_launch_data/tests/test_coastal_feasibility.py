@@ -17,13 +17,15 @@ def track():
 
 
 class CoastalTests(unittest.TestCase):
+    """Test suite for coastal -121W segment extraction and fixed equal-date comparison."""
+
     def test_segment_is_conserved_observed_distance_and_preserves_source(self):
         """Verify coastal_segment preserves input tracks, matches checked_track distance, and leaves review flags false."""
         from circling_analysis import checked_track
         f=track();old=f.copy(deep=True);m,c=coastal_segment(f,(-118,33))
         self.assertEqual(m['status'],'observed_coastal_segment')
-        self.assertAlmostEqual(c.longitude.iloc[-1],-121,places=8)
-        self.assertAlmostEqual(GEOD.inv(-118,33,c.longitude.iloc[0],c.latitude.iloc[0])[2]/1000,75,places=8)
+        self.assertAlmostEqual(c.longitude.iloc[-1],-121,places=8)  # Exit boundary at -121 deg longitude.
+        self.assertAlmostEqual(GEOD.inv(-118,33,c.longitude.iloc[0],c.latitude.iloc[0])[2]/1000,75,places=8)  # 75 km WGS84 departure radius.
         self.assertAlmostEqual(checked_track(c)[2].sum(),m['distance_km'],places=8)
         self.assertEqual(m['end_utc'].day,1)
         self.assertFalse(m['scope_reviewed']);self.assertFalse(m['actual_activation_verified'])
@@ -45,7 +47,7 @@ class CoastalTests(unittest.TestCase):
 
     def test_speed_jump_and_invalid_points_remain_unavailable(self):
         """Verify tracks with excessive implied speed or NaN coordinates fail QC and return no segment."""
-        f=track();f.loc[40,'longitude']=-140
+        f=track();f.loc[40,'longitude']=-140  # Forces >750kt implied speed jump before -121W exit.
         m,c=coastal_segment(f,(-118,33));self.assertEqual(m['status'],'exit_gate_not_observed_in_prefix');self.assertIsNone(c)
         self.assertEqual(m['first_rejected_reason'],'speed');self.assertGreater(m['first_rejected_speed_knots'],750)
         f=track();f.loc[40,'latitude']=np.nan
@@ -65,6 +67,7 @@ class CoastalTests(unittest.TestCase):
 
     def test_equal_date_weights_preserved(self):
         """Verify fixed_comparison weights control dates equally across unequal peer counts without claiming a causal effect."""
+        # Date 'b' has 2 peers of 200 km, weighted equally with 'a' (100) and 'c' (300) for mean 200.
         t,p=self.fixture();r=fixed_comparison(t,p,['a','b','c'])
         self.assertEqual(r['signed_difference_km'],0);self.assertEqual(r['peer_journeys'],4)
         self.assertFalse(r['causal_effect_estimated'])

@@ -1,3 +1,4 @@
+"""Unit tests for monthly Sherlock download paths, traversal checks, Parquet/CSV output, and resume logic."""
 import argparse
 import csv
 import gzip
@@ -14,6 +15,8 @@ import sherlock
 from table_output import TableWriter
 
 class MonthTests(unittest.TestCase):
+    """Test suite for Sherlock remote path validation, zip security, and monthly table writers."""
+
     def test_daily_paths_calendar(self):
         """Verify daily remote path formatting and invalid calendar day rejection."""
         self.assertEqual(m.remote_path('2026-07',8,'RD'),'/home/data/atac/SVDataPublic/RD/USA/2026/202607/20260708,')
@@ -23,7 +26,7 @@ class MonthTests(unittest.TestCase):
         """Verify zip archive entries attempting path traversal raise SherlockError without extracting."""
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);archive=root/'data.zip'
-            with zipfile.ZipFile(archive,'w') as z:z.writestr('../RD_USA_20260708_050000_86399.csv',b'x')
+            with zipfile.ZipFile(archive,'w') as z:z.writestr('../RD_USA_20260708_050000_86399.csv',b'x')  # Path traversal attempt.
             with self.assertRaises(sherlock.SherlockError):m.extract_data(archive,root/'out','RD','20260708')
             self.assertFalse((root/'RD_USA_20260708_050000_86399.csv').exists())
 
@@ -74,6 +77,6 @@ class MonthTests(unittest.TestCase):
                 with TableWriter(d,'bad',['id'],args) as writer:
                     writer.writerow({'id':'001'})
                     raise RuntimeError('fixture')
-            self.assertFalse(list(Path(d).glob('bad*')))
+            self.assertFalse(list(Path(d).glob('bad*')))  # Staging files removed on failed write.
 
 if __name__=='__main__':unittest.main()

@@ -18,6 +18,7 @@ def archived_carf_text(html):
     """Read JSON data from a saved public page; never execute page scripts."""
     notices = set()
     class VisibleText(HTMLParser):
+        """Extract visible `!CARF ` lines while ignoring `<script>` and `<style>` blocks."""
         def __init__(self):
             """Initialize parser skip-depth tracking for script and style elements."""
             super().__init__(); self.skip = 0

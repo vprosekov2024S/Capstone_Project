@@ -11,6 +11,8 @@ import multi_corridor_vandenberg_review as tor
 
 
 class MultiRouteVerificationTests(unittest.TestCase):
+    """Test suite for multi-corridor airport/fix classification and launch-date exclusion tables."""
+
     def test_fix_radial_origins_are_not_misclassified_as_non_lax_airports(self):
         """Verify is_true_airport_code and classify_corridor distinguish radial fixes from ICAO airports across Pacific and coastal corridors."""
         self.assertFalse(tor.is_true_airport_code("LAX253017"))

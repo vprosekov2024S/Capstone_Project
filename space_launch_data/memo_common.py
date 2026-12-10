@@ -29,6 +29,7 @@ def read_table(path):
     path = Path(path)
     if path.suffix == ".parquet":
         return pd.read_parquet(path)
+    # Keep string tokens (e.g. 'NA', empty cells) literal rather than coercing to NaN.
     return pd.read_csv(path, keep_default_na=False, dtype=str)
 
 
@@ -58,6 +59,7 @@ def fresh_output(path, inputs=()):
     path = Path(path).resolve()
     for item in inputs:
         source = Path(item).resolve()
+        # Prevent writing into or above an existing input artifact directory.
         if source == path or path in source.parents:
             raise ValueError("Output must be separate from inputs")
     if path.exists() and any(path.iterdir()):
@@ -74,6 +76,7 @@ def identity(path, content_hash=True):
     if content_hash:
         digest = hashlib.sha256()
         with path.open("rb") as stream:
+            # Stream in 8 MiB chunks so large Parquet/raw files hash with bounded memory.
             while chunk := stream.read(8 * 1024 * 1024):
                 digest.update(chunk)
         result["sha256"] = digest.hexdigest()

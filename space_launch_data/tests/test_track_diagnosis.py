@@ -11,6 +11,7 @@ from memo_tracks import track_metrics
 
 
 class DiagnosticTests(unittest.TestCase):
+    """Test track QC failure classification (gap_only, speed_only, both) and non-bridged contiguous blocks."""
     def frame(self,times,lon):
         """Build a synthetic track DataFrame from epoch-second timestamps and longitudes at fixed latitude."""
         return pd.DataFrame(dict(timestamp_utc=pd.to_datetime(times,unit="s",utc=True),
@@ -18,6 +19,7 @@ class DiagnosticTests(unittest.TestCase):
 
     def test_gap_only_recovery_stops_before_gap(self):
         """Verify diagnose_frame classifies an excessive time gap as gap_only without bridging while track_metrics returns None distance."""
+        # 480s gap between t=120 and t=600 (>120s QC limit) splits the track into two 2-minute blocks.
         f=self.frame([0,60,120,600,660,720],[-120,-119.99,-119.98,-119.9,-119.89,-119.88])
         result,blocks,*_=diagnose_frame(f)
         self.assertEqual(result['failure_class'],'gap_only')
@@ -28,6 +30,7 @@ class DiagnosticTests(unittest.TestCase):
 
     def test_speed_only_retains_later_contiguous_block(self):
         """Verify diagnose_frame classifies an implied-speed violation as speed_only and retains only the trailing contiguous block."""
+        # 1 degree longitude in 1s exceeds the 750 kt speed threshold on the initial link.
         f=self.frame([0,1,61,121],[-120,-119,-118.99,-118.98])
         result,blocks,*_=diagnose_frame(f)
         self.assertEqual(result['failure_class'],'speed_only')
@@ -47,6 +50,7 @@ class DiagnosticTests(unittest.TestCase):
 
     def test_exact_gap_limit_and_original_pass_agree(self):
         """Verify diagnose_frame accepts points at the exact 120-second limit and agrees with track_metrics on pass status and distance."""
+        # 120s interval lies right on the inclusive QC threshold (<= 120s passes).
         f=self.frame([0,120,240],[-120,-119.99,-119.98])
         result,blocks,*_=diagnose_frame(f)
         self.assertTrue(result['recomputed_pass'])

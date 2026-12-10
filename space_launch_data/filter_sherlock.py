@@ -39,6 +39,7 @@ def save_json(path, value):
 
 @dataclass(frozen=True)
 class Bounds:
+    """Latitude/longitude bounding box filter supporting antimeridian wraparound."""
     min_lat: float
     max_lat: float
     min_lon: float
@@ -65,6 +66,7 @@ class Bounds:
 
 @dataclass(frozen=True)
 class Circle:
+    """WGS84 geodesic distance filter centered at (center_lat, center_lon) with radius_km."""
     center_lat: float
     center_lon: float
     radius_km: float

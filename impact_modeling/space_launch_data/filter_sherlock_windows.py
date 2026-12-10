@@ -52,6 +52,7 @@ NOTES = [
 
 
 def utc(value, label):
+    """Parse an ISO-8601 string or datetime into UTC, requiring an explicit timezone."""
     if isinstance(value, str):
         value = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None:
@@ -60,18 +61,22 @@ def utc(value, label):
 
 
 def micros(value):
+    """Convert a UTC-aware datetime to integer microseconds since 1970-01-01T00:00:00Z."""
     epoch = datetime(1970,1,1,tzinfo=timezone.utc)
     delta = value-epoch
     return delta.days*86_400_000_000 + delta.seconds*1_000_000 + delta.microseconds
 
 
 def file_identity(path):
+    """Return resolved path, byte size, and mtime_ns for cache fingerprinting."""
     info=path.stat()
     return dict(path=str(path.resolve()),bytes=info.st_size,mtime_ns=info.st_mtime_ns)
 
 
 @dataclass
 class Component:
+    """Single polygon part with its local WGS84 azimuthal-equidistant buffer and prefilter bounds."""
+
     polygon: object
     projected_buffer: object
     forward: object
@@ -79,6 +84,7 @@ class Component:
     projection: dict
 
     def masks(self, longitude, latitude):
+        """Return boolean masks (core, nearby_or_core) for points inside the polygon or its metric buffer."""
         bounds=self.bounds
         longitude_ok=((longitude>=bounds.min_lon)&(longitude<=bounds.max_lon) if bounds.min_lon<bounds.max_lon
                       else (longitude>=bounds.min_lon)|(longitude<=bounds.max_lon))
@@ -94,6 +100,8 @@ class Component:
 
 @dataclass
 class Window:
+    """Validated restriction or comparison window with [start, end) UTC interval and spatial components."""
+
     window_id: str
     kind: str
     parent_window_id: str
@@ -105,21 +113,30 @@ class Window:
     guard_us: int
 
     @property
-    def start_us(self): return micros(self.start)
+    def start_us(self):
+        """Return window start in UTC microseconds."""
+        return micros(self.start)
+
     @property
-    def end_us(self): return micros(self.end)
+    def end_us(self):
+        """Return exclusive window end in UTC microseconds."""
+        return micros(self.end)
 
     def expression(self):
+        """Build a PyArrow prefilter matching timestamps within guarded [start, end) and component bounds."""
+        # Prefilter uses half-open [start - guard, end + guard) matching active/guard interval semantics.
         temporal=(geo.ds.field("timestamp_utc")>=self.start-self.guard_delta()) & (geo.ds.field("timestamp_utc")<self.end+self.guard_delta())
         bounds=self.components[0].bounds.expression()
         for component in self.components[1:]: bounds=bounds|component.bounds.expression()
         return temporal & bounds
 
     def guard_delta(self):
+        """Return the symmetric guard duration as a timedelta."""
         from datetime import timedelta
         return timedelta(microseconds=self.guard_us)
 
     def spatial(self, longitude, latitude):
+        """Evaluate core and buffered polygon membership across all polygon components."""
         core=np.zeros(len(latitude),dtype=bool); nearby=core.copy()
         for component in self.components:
             inside,buffered=component.masks(longitude,latitude)
@@ -127,6 +144,7 @@ class Window:
         return core,nearby
 
     def vertical(self, altitude, reference):
+        """Return (known_mask, vertical_match_mask) comparing point altitudes against window limits."""
         if self.properties.get("all_altitudes") is True:
             return np.ones(len(altitude),dtype=bool),np.ones(len(altitude),dtype=bool)
         wanted=self.properties.get("altitude_reference","unknown")
@@ -141,6 +159,7 @@ class Window:
 
 
 def components(polygon, buffer_km):
+    """Split a Polygon/MultiPolygon into parts and project each into a local WGS84 AEQD buffer."""
     result=[]
     pieces=list(polygon.geoms) if polygon.geom_type=="MultiPolygon" else [polygon]
     for part in pieces:
@@ -174,6 +193,7 @@ def components(polygon, buffer_km):
 
 
 def load_windows(path,buffer_km,time_buffer_minutes=0,allow_unverified=False):
+    """Parse and validate restriction and comparison GeoJSON windows and parent/child invariants."""
     if not math.isfinite(buffer_km) or not 0<=buffer_km<=500 or not math.isfinite(time_buffer_minutes) or not 0<=time_buffer_minutes<=1440:
         raise ValueError("Use buffer-km in [0,500] and time-buffer-minutes in [0,1440]")
     document=json.loads(path.read_text())
@@ -228,6 +248,7 @@ def load_windows(path,buffer_km,time_buffer_minutes=0,allow_unverified=False):
 
 
 def make_db(path):
+    """Initialize a fresh SQLite staging database for window links, headers, and route evidence."""
     for suffix in ("","-journal","-wal","-shm"):Path(str(path)+suffix).unlink(missing_ok=True)
     db=sqlite3.connect(path);db.execute("PRAGMA cache_size=-131072");db.execute("PRAGMA temp_store=FILE")
     db.executescript("""CREATE TABLE headers(fid TEXT PRIMARY KEY,day TEXT,origin TEXT,destination TEXT,airport_source TEXT,conflict INTEGER DEFAULT 0);
@@ -238,6 +259,8 @@ def make_db(path):
 
 
 def link_batch(db,window,table,longitude,latitude,times,altitude,reference,expected=False):
+    """Aggregate spatial, [start, end) temporal, and vertical flags per flight_id into SQLite."""
+    # Active window interval is half-open [start, end); guard excludes active timestamps.
     active=(times>=window.start_us)&(times<window.end_us)
     guard=(times>=window.start_us-window.guard_us)&(times<window.end_us+window.guard_us)&~active
     temporal=active|guard
@@ -261,12 +284,14 @@ def link_batch(db,window,table,longitude,latitude,times,altitude,reference,expec
             flags[field]=np.asarray(table["evidence_kind"].to_pylist())==field
     values={"flight_id":table["flight_id"].filter(pa.array(keep))}
     values.update({name:pa.array(np.asarray(flags[name])[keep],type=pa.int64()) for name in FLAGS})
+    # Arrow group-by reduces per-point masks to one MAX row per flight_id before SQLite upsert.
     grouped=pa.table(values).group_by("flight_id").aggregate([(name,"max") for name in FLAGS])
     db.executemany(LINK_SQL,[(window.window_id,row["flight_id"],*[row[name+"_max"] for name in FLAGS]) for row in grouped.to_pylist()])
     return int(keep.sum())
 
 
 def actual_cache(job,windows,cache_root,config,batch_rows,altitude_reference,refresh=False):
+    """Scan one cleaned track file against all windows and cache per-(window, flight) link flags."""
     if geo.profile(Path(job["source"]))!=job["input_profile"]:raise ValueError("Track source changed before window filtering")
     signature=dict(version=VERSION,input_profile=job["input_profile"],settings=config)
     tag=hashlib.sha256(json.dumps(signature,sort_keys=True).encode()).hexdigest()
@@ -318,9 +343,11 @@ LINK_BASE_SCHEMA=pa.schema([("window_id",pa.string()),("flight_id",pa.string()),
 
 
 def ingest_expected(db,path,windows,batch_rows):
+    """Stream expected-passage CSV/Parquet records and link pre-window predictions (as_of < start)."""
     profile=file_identity(path);required={"flight_id","timestamp_utc","longitude","latitude","evidence_kind","source","as_of_utc"}
     counts=dict(input_rows=0,rejected_future_point_window_pairs=0,matched_point_window_pairs=0)
     def batches():
+        """Yield normalized batches of raw expected-passage row dicts from Parquet or CSV."""
         if path.suffix.lower()==".parquet":
             file=pq.ParquetFile(path)
             if not required<=set(file.schema_arrow.names):raise ValueError("Expected-passage Parquet lacks required columns")
@@ -368,6 +395,7 @@ def ingest_expected(db,path,windows,batch_rows):
 
 
 def expand_routes(db,enabled):
+    """Record comparison-window route evidence and optionally add route_fallback links."""
     # Comparison evidence is spatial and timed to supplied reviewed windows.
     db.execute("""INSERT INTO route_evidence
         SELECT w.parent_id,h.origin,h.destination,COUNT(DISTINCT l.flight_id),COUNT(DISTINCT l.window_id)
@@ -385,6 +413,7 @@ def expand_routes(db,enabled):
 
 
 def write_outputs(db,out,windows):
+    """Export flight_window_links.parquet, selected IDs, route evidence, and window summaries."""
     lookup={w.window_id:w for w in windows}
     schema=pa.schema([("window_id",pa.string()),("flight_id",pa.string()),*[(name,pa.bool_()) for name in FLAGS],
         *[(name,pa.string()) for name in ("window_kind","parent_window_id")],
@@ -460,6 +489,7 @@ def timestamp_coverage(jobs,windows):
 
 
 def templates(folder):
+    """Write empty GeoJSON window and expected-passage CSV templates without overwriting existing files."""
     folder.mkdir(parents=True,exist_ok=True)
     files={"restriction_windows.geojson":json.dumps({"type":"FeatureCollection","features":[]},indent=2)+"\n",
            "expected_passages.csv":"flight_id,timestamp_utc,longitude,latitude,altitude_ft,altitude_reference,evidence_kind,source,as_of_utc\n"}
@@ -471,6 +501,7 @@ def templates(folder):
 
 
 def main(argv=None):
+    """Parse CLI options, build window-linked flight cohorts, and optionally export full tables."""
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--month",default="2026-07")
     parser.add_argument("--cleaned",type=Path,nargs="+",help="One or more cleaned month folders; default cleaned/MONTH")

@@ -31,9 +31,11 @@ WIND_KT, VIS_MI = 10.0, 3.0
 
 
 def load(run):
+    """Load ASOS weather observations from a run directory and derive ceiling, thunder, and Pacific time."""
     o = pd.read_csv(Path(run) / "weather_observations.csv", dtype=str, keep_default_na=False)
     num = lambda s: pd.to_numeric(s.replace({"M": np.nan, "": np.nan}), errors="coerce")
     o["wind"], o["gust"], o["vis"] = num(o.sknt), num(o.gust), num(o.vsby)
+    # Lowest BKN/OVC/VV cloud layer defines the aviation ceiling across sky levels 1..4.
     ceil = np.full(len(o), np.inf)
     for i in "1234":
         cover, base = o["skyc" + i], num(o["skyl" + i])
@@ -46,11 +48,13 @@ def load(run):
 
 
 def summarize(sub):
+    """Compute observation count and wind, visibility, ceiling, and thunder extremes for a slice."""
     return dict(obs=len(sub), wind_max=sub.wind.max(), gust_max=sub.gust.max(), vis_min=sub.vis.min(),
                 ceiling_lt_1000=bool(sub.ceil_lt_1000.any()), thunder=bool(sub.thunder.any()))
 
 
 def main(run):
+    """Compare July 13 vs control Mondays across daily and evening Pacific windows and write CSVs."""
     o = load(run)
     rows = []
     for st, (h0, h1) in WINDOWS.items():
@@ -58,6 +62,7 @@ def main(run):
         for d in [TARGET] + CONTROLS:
             day0 = datetime(d.year, d.month, d.day, tzinfo=PT)
             for view, a, b in (("daily", 0, 24), ("evening", h0, h1)):
+                # Use half-open [lo, hi) Pacific-time intervals so midnight boundaries never double-count.
                 lo, hi = day0 + timedelta(hours=a), day0 + timedelta(hours=b)
                 sub = s[(s.t_pt >= lo) & (s.t_pt < hi)]
                 rows.append(dict(station=st, date=d, role="launch" if d == TARGET else "control", view=view, **summarize(sub)))

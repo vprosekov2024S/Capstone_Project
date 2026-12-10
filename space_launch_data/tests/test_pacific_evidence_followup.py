@@ -1,3 +1,4 @@
+"""Unit tests for notice passage brackets, QC link screening, and header audits."""
 from pathlib import Path
 import sys
 import gzip
@@ -14,6 +15,7 @@ from memo_common import identity
 
 
 class PassageBracketTests(unittest.TestCase):
+    """Test half-open notice brackets, non-bridged track QC gaps, membership deduplication, and IFF header audits."""
     def feature(self, start='2026-08-12T02:00Z', end='2026-08-12T03:00Z'):
         """Build a synthetic GeoJSON CARF polygon feature around 120W with configurable UTC bounds."""
         return dict(type='Feature', geometry=dict(type='Polygon', coordinates=[[
@@ -37,6 +39,7 @@ class PassageBracketTests(unittest.TestCase):
         self.assertEqual(status,'accepted_links_screened')
     def test_boundary_touch_at_excluded_notice_end_is_not_a_hit(self):
         """Verify passage_brackets excludes links overlapping only at the half-open notice end while accepting links at notice start."""
+        # Polygon spans [-120.005, -119.995]; crossing occurs at the second point (02:01:10Z).
         f=self.track(lons=[-120.015,-120.005,-119.995])
         links,_=passage_brackets(f,self.feature(end='2026-08-12T02:01:10Z'))
         self.assertEqual(links,[])
@@ -44,6 +47,7 @@ class PassageBracketTests(unittest.TestCase):
         self.assertEqual(len(links),1)
     def test_rejected_gap_is_not_bridged(self):
         """Verify passage_brackets skips gaps exceeding 120 seconds without bridging and notes rejected_links_unassessed in status."""
+        # 3-minute gap (02:01Z to 02:04Z) exceeds the 120s QC limit on link 0.
         f=self.track(times=['2026-08-12T02:01Z','2026-08-12T02:04Z','2026-08-12T02:04:10Z'])
         links,status=passage_brackets(f,self.feature())
         self.assertEqual([x['source_link_index'] for x in links],[1])
@@ -115,6 +119,7 @@ class PassageBracketTests(unittest.TestCase):
             r=audit_headers([check])[0]
             self.assertEqual(r['iff_version'],'2.15')
             self.assertFalse(r['accuracy_semantics_verified'])
+            # Mutating recorded byte count must trigger metadata mismatch detection.
             check['source']['bytes']+=1
             with self.assertRaises(ValueError):audit_headers([check])
 

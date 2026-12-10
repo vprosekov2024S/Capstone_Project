@@ -22,15 +22,18 @@ HERE = Path(__file__).resolve().parent
 
 
 def t(s):
+    """Parse an 'MMDDHHMM' 2026 UTC timestamp string into a Timestamp, or NaT when empty."""
     return pd.to_datetime("2026" + s, format="%Y%m%d%H%M") if isinstance(s, str) and s else pd.NaT
 
 
 def key(mission):
+    """Extract the canonical 'NN-NN' mission serial key from a CARF or catalog mission label."""
     m = re.search(r"G?(\d+-\d+)", mission)
     return m.group(1) if m else mission
 
 
 def main():
+    """Build the KZAK offshore notice catalog and compare offshore vs ZLA primary cancel timings."""
     raw = pd.read_csv(HERE / "kzak_offshore_raw_extract.csv", dtype=str, keep_default_na=False)
     z = pd.concat([pd.read_csv(HERE / "notams_2026-07_ZLA.csv", dtype=str, keep_default_na=False),
                    pd.read_csv(HERE / "notams_2026-06_08_ZLA_partial.csv", dtype=str, keep_default_na=False)])
@@ -44,9 +47,11 @@ def main():
     for c in ("issue", "start", "cancel", "end"):
         d[c] = d[c].map(t)
     d = d.rename(columns={"issue": "issue_utc", "start": "start_utc", "cancel": "cancel_utc", "end": "end_utc"})
+    # Classify as primary only when scheduled NET falls inside the notice's [start_utc, end_utc] window.
     prim = (d.start_utc <= d.ll2_net_utc) & (d.ll2_net_utc <= d.end_utc)
     d["role"] = np.where(prim, "primary (window contains NET)", "other day / backup")
     d["cancel_minus_ll2_net_min"] = ((d.cancel_utc - d.ll2_net_utc).dt.total_seconds() / 60).round(1).where(prim)
+    # Remove duplicate notice numbers returned across consecutive archive search dates.
     d = d.drop_duplicates("notam_number")
     out = d.copy()
     for c in ("issue_utc", "start_utc", "cancel_utc", "end_utc", "ll2_net_utc"):

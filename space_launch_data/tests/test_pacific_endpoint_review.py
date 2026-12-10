@@ -1,3 +1,4 @@
+"""Unit tests for Pacific endpoint review, route snapshots, and common 120W-121W segments."""
 from pathlib import Path
 import sys
 import tempfile
@@ -12,6 +13,7 @@ from pacific_endpoint_review import (route_key,route_snapshot,common_section,end
 
 
 class EndpointReviewTests(unittest.TestCase):
+    """Test route snapshot cutoffs, 120W-121W common-section clipping, and fixed-peer feasibility."""
     def track(self,outbound=True):
         """Return a synthetic coastal track DataFrame spanning -119.8 to -121.0 longitude."""
         longitudes=[-119.8,-119.9,-120.,-120.2,-120.4,-120.6,-120.8,-121.]
@@ -34,6 +36,7 @@ class EndpointReviewTests(unittest.TestCase):
 
     def test_message_at_cutoff_is_not_used(self):
         """Verify route_snapshot considers only messages strictly before the cutoff timestamp."""
+        # Message at exact 02:00Z cutoff must be excluded (strictly-before semantics).
         messages=self.messages([('2026-08-12T01:00Z','PHNL..SERCO.RYDRR2.KLAX/0405'),
             ('2026-08-12T02:00Z','PHNL..FUTURE.KLAX')])
         r=route_snapshot(messages,pd.Timestamp('2026-08-12T02:00Z'),'HNL','LAX')
@@ -108,6 +111,7 @@ class EndpointReviewTests(unittest.TestCase):
 
     def test_rejected_link_is_not_bridged_or_replaced_by_later_block(self):
         """Verify common_section marks a track with a QC time gap unmeasurable instead of bridging."""
+        # Adding 3 minutes creates a >120s gap between points 2 and 3 inside the section.
         f=self.track();f.loc[3:,'timestamp_utc']+=pd.Timedelta(minutes=3)
         metric,clip=common_section(f,True)
         self.assertFalse(metric['common_section_measurable']);self.assertIsNone(clip)
@@ -140,6 +144,7 @@ class EndpointReviewTests(unittest.TestCase):
                 coastal_segment_measurable=True,start_longitude=-119.,start_latitude=34.,end_longitude=-121.,end_latitude=34.))
         metrics=pd.DataFrame([dict(association_id=k,common_section_measurable=True,start_longitude=-120.,
             start_latitude=34.,end_longitude=-121.,end_latitude=34.) for k in ['t','p1','p2']])
+        # Fixed control slot c3 is absent; status must block comparison rather than dropping c3.
         dates=pd.DataFrame([dict(case_id='c',control_window_id=c) for c in ['c1','c2','c3']])
         r=common_feasibility(case,pd.DataFrame(rows),dates,metrics).iloc[0]
         self.assertEqual(r.status,'fixed_metadata_peers_missing')

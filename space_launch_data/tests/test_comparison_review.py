@@ -11,6 +11,8 @@ from review_comparisons import advisory_hits,common_controls,surface_comparison,
 
 
 class ComparisonReviewTests(unittest.TestCase):
+    """Test suite for surface weather bracketing, advisory interval hits, and traffic retention checks."""
+
     def weather(self,station="SFO",direction=350):
         """Build a synthetic hourly METAR-like weather DataFrame for a given station and wind direction."""
         rows=[]
@@ -27,6 +29,7 @@ class ComparisonReviewTests(unittest.TestCase):
     def test_wind_vector_wraparound_and_clear_ceiling_are_comparable(self):
         """Verify surface_comparison handles 350/10-degree wind wraparound and marks CLR observations as having no ceiling."""
         a=self.sample(self.weather(direction=350));b=self.sample(self.weather(direction=10))
+        # Circular 350 deg vs 10 deg wraps across north (20 deg difference, < 4 kt vector diff at 10 kt).
         r=surface_comparison(a,b,wind_limit=5)
         self.assertTrue(r["surface_pattern_candidate"])
         self.assertLess(r["wind_vector_difference_knots"],4)
@@ -69,6 +72,7 @@ class ComparisonReviewTests(unittest.TestCase):
         a,b=pd.Timestamp("2026-07-02T15:00Z"),pd.Timestamp("2026-07-02T16:00Z")
         self.assertEqual(advisory_hits(self.evidence(),"SAN","SFO",a,b),["gdp"])
         self.assertEqual(advisory_hits(self.evidence(),"SFO","SAN",a,b),[])
+        # Half-open [15:00Z, 20:00Z) program window does not overlap [14:00Z, 15:00Z).
         self.assertEqual(advisory_hits(self.evidence(),"SAN","SFO",pd.Timestamp("2026-07-02T14:00Z"),a),[])
         self.assertEqual(advisory_hits(self.evidence(),"SAN","SFO",pd.Timestamp("2026-07-02T02:00Z"),pd.Timestamp("2026-07-02T06:00Z")),[])
 
@@ -95,7 +99,7 @@ class ComparisonReviewTests(unittest.TestCase):
             wheels_off_utc_derived=a,wheels_on_utc_derived=b,scheduled_departure_utc=a,Cancelled=False,Diverted=False)
             for key,carrier in [("one","WN"),("two","ZZ"),("three","WN"),("zero_duration","WN")]])
         traffic.loc[2,"wheels_on_utc_derived"]=pd.NaT
-        traffic.loc[3,"wheels_on_utc_derived"]=traffic.loc[3,"wheels_off_utc_derived"]
+        traffic.loc[3,"wheels_on_utc_derived"]=traffic.loc[3,"wheels_off_utc_derived"]  # Zero-duration airborne interval.
         scopes=pd.DataFrame([dict(flight_key="one",candidate_origin="SAN",candidate_destination="SFO",candidate_scope_eligible=True,
             airborne_observed_start_utc=a,airborne_observed_end_utc=b)])
         r=traffic_sample(traffic,scopes,"SAN","SFO",a,b,{"WN"})

@@ -66,6 +66,8 @@ def scenarios():
 
 
 class TrackTests(unittest.TestCase):
+    """Test suite for track QC metrics, microsecond timing, duplicate handling, and preparation."""
+
     def test_raw_measurement_runs_without_reviewed_cohort(self):
         """Verify tracks.measure computes QC-filtered track metrics without cohort tables and feeds HTML reporting."""
         with tempfile.TemporaryDirectory() as tmp:
@@ -91,10 +93,10 @@ class TrackTests(unittest.TestCase):
 
     def test_distance_gap_never_becomes_complete_flight(self):
         """Verify a time gap fails track_quality_ok and leaves total distance_km as None despite valid subsegments."""
-        m = tracks.track_metrics(self.frame((0, 60, 600)))
+        m = tracks.track_metrics(self.frame((0, 60, 600)))  # 540s step exceeds 120s QC gap limit.
         self.assertFalse(m["track_quality_ok"])
         self.assertIsNone(m["distance_km"])
-        self.assertGreater(m["valid_segment_distance_km"], 0)
+        self.assertGreater(m["valid_segment_distance_km"], 0)  # First 60s segment remains valid, not bridged.
 
     def test_microsecond_timestamps_have_correct_duration(self):
         """Verify microsecond-resolution UTC timestamps produce accurate observed_span_min."""
@@ -106,6 +108,7 @@ class TrackTests(unittest.TestCase):
 
     def test_predicted_categories_cannot_be_observations(self):
         """Verify non-observed track category values fail track_quality_ok."""
+        # Category 2 indicates predicted/extrapolated points, not observed category 1 surveillance.
         self.assertFalse(tracks.track_metrics(self.frame(category=2))["track_quality_ok"])
 
     def test_conflicts_fail_but_identical_duplicates_are_removed(self):
@@ -134,6 +137,8 @@ class TrackTests(unittest.TestCase):
 
 
 class LaunchPeriodTests(unittest.TestCase):
+    """Test suite for matched launch-period modeling, control weights, and missingness invariants."""
+
     def test_route_mix_not_raw_totals_and_window_weighted_baseline(self):
         """Verify lp.model computes route-mix and window-weighted baselines, placebo groups, and confidence intervals."""
         with tempfile.TemporaryDirectory() as tmp:
@@ -141,6 +146,7 @@ class LaunchPeriodTests(unittest.TestCase):
             study_fixture(root)
             result = run_model(root)
             events = pd.read_csv(root / "model" / "historical_event_impacts.csv")
+            # Route A (2 flights, mean 160 vs 115) + route C (1 flight, 300 vs 215) -> equal-window excess 175 km.
             np.testing.assert_allclose(events.additional_distance_km, 175)
             np.testing.assert_allclose(events.additional_time_min, 17.5)
             self.assertEqual(events.potentially_affected_flights.tolist(), [3, 3])
@@ -245,12 +251,14 @@ class LaunchPeriodTests(unittest.TestCase):
             root = Path(tmp)
             study_fixture(root)
             f = pd.read_csv(root / "windows.csv")
-            f.loc[f.kind == "launch", "time_basis"] = "published_notam"
+            f.loc[f.kind == "launch", "time_basis"] = "published_notam"  # Published NOTAM is not actual activation.
             f.to_csv(root / "windows.csv", index=False)
             self.assertEqual(run_model(root)["coverage"]["retained_complete_events"], 0)
 
 
 class PredictionTests(unittest.TestCase):
+    """Test suite for joint scenario resampling, validation guards, holdout checks, and secondary costs."""
+
     def events(self, n=2):
         """Build a synthetic DataFrame of n projection-eligible event impact rows."""
         return pd.DataFrame(dict(event_id=[str(i) for i in range(n)], projection_eligible=True,
@@ -314,12 +322,15 @@ class PredictionTests(unittest.TestCase):
         extra, basis = prediction.secondary_draws(np.array([[100., 5.]]),
             ["additional_distance_km", "additional_time_min"], assumption)
         self.assertEqual(basis, "reviewed_direct_time")
+        # 5 min * (3 nonfuel + 2 gal/min * $4/gal = $11/min) = $55.
         self.assertEqual(extra["additional_cost_usd"][0], 55)
         extra, basis = prediction.secondary_draws(np.array([[-100.]]), ["additional_distance_km"], assumption)
         self.assertEqual(extra["additional_cost_usd"][0], -110)
 
 
 class PipelineTests(unittest.TestCase):
+    """Test suite for end-to-end memo pipeline commands, DST-safe control proposals, and UTC parsing."""
+
     def test_templates_are_empty_and_never_overwritten(self):
         """Verify memo_pipeline.initialize writes empty templates and refuses to overwrite an existing directory."""
         with tempfile.TemporaryDirectory() as tmp:
@@ -366,7 +377,7 @@ class PipelineTests(unittest.TestCase):
             pipeline.suggest_controls(root / "launch.csv", root / "proposed", weeks=2)
             c = pd.read_csv(root / "proposed" / "windows.csv")
             starts = c.start_utc.map(lambda x: utc(x).tz_convert("America/Los_Angeles"))
-            self.assertTrue(starts.map(lambda x: x.hour).eq(12).all())
+            self.assertTrue(starts.map(lambda x: x.hour).eq(12).all())  # Preserves 12:00 Pacific across fall-back DST.
             self.assertFalse(c.loc[c.kind == "control", "weather_reviewed"].any())
 
     def test_naive_time_is_not_silently_utc(self):

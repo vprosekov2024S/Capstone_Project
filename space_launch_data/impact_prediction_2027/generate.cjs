@@ -1,9 +1,14 @@
-// Standalone deterministic figures. The empirical predictor is independent.
+/**
+ * Standalone deterministic generator for 2027 Vandenberg scenario figures and verification CSVs.
+ * Reads literature/team-assumption inputs from csv/impact_prediction_assumptions.csv and renders
+ * 16:9 (1920x1080) SVG/PNG charts without modifying observed empirical predictor outputs.
+ */
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const sharp = require("sharp");
 
+// Input parameter table and shared SVG color palette.
 const source = path.join(__dirname, "csv", "impact_prediction_assumptions.csv");
 const ink = "#111111";
 const muted = "#414141";
@@ -19,20 +24,27 @@ const countSources = "Sources: 2025 Vandenberg Falcon Final EIS, Table 2.1-1; FA
 const display = value => Math.round(value).toLocaleString("en-US");
 const escapeXml = value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
+/** Render an SVG <text> element with optional color, weight, anchor, and rotation. */
 function text(x, y, value, size, { color = ink, bold = false, anchor = "start", rotate = 0 } = {}) {
   const transform = rotate ? ` transform="rotate(${rotate} ${x} ${y})"` : "";
   return `<text x="${x}" y="${y}" font-size="${size}" fill="${color}" font-weight="${bold ? 700 : 400}" text-anchor="${anchor}"${transform}>${escapeXml(value)}</text>`;
 }
 
+/** Render an SVG <rect> element with optional stroke styling. */
 function rect(x, y, width, height, fill, stroke = "none", strokeWidth = 0) {
   return `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}"/>`;
 }
 
+/** Render an SVG <line> element with optional dash pattern. */
 function line(x1, y1, x2, y2, color = gridline, width = 2, dash = "") {
   const dashes = dash ? ` stroke-dasharray="${dash}"` : "";
   return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}"${dashes}/>`;
 }
 
+/**
+ * Wrap chart marks in a 1440x810 (16:9) accessible SVG frame with title, hatch pattern, and notes.
+ * Source citations are stored in <desc> metadata rather than repeated in visible slide footers.
+ */
 function frame(title, description, marks, notes) {
   const visibleNotes = notes.filter(note => !/^(Source|Sources):/.test(note));
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
@@ -49,11 +61,13 @@ ${visibleNotes.map((note, i) => text(720, 750 + i * 29, note, 21, { color: muted
 `;
 }
 
+// Plot box bounds inside the 1440x810 viewBox.
 const left = 154;
 const right = 1336;
 const top = 130;
 const bottom = 590;
 
+/** Build y-axis gridlines, tick labels, border frame, and rotated y-axis title. */
 function yAxis(label, ticks) {
   const min = ticks[0];
   const max = ticks.at(-1);
@@ -69,6 +83,7 @@ function yAxis(label, ticks) {
   return { y, marks };
 }
 
+/** Render a grouped or single-series bar chart within the standard frame. */
 function barPlot({ title, description, notes, groups, ticks, axisLabel, legend = [], format = display }) {
   const { y, marks } = yAxis(axisLabel, ticks);
   const spacing = (right - left) / groups.length;
@@ -92,6 +107,7 @@ function barPlot({ title, description, notes, groups, ticks, axisLabel, legend =
   return frame(title, description, marks, notes);
 }
 
+/** Render Figure 01 (baseline 3 scenarios) or Figure 02 (with hatched Stress test). */
 function annualFigure(rows, stress, traffic) {
   return barPlot({
     title: stress ? "2027 scenarios with a stress test" : "Affected flight instances in 2027",
@@ -107,6 +123,7 @@ function annualFigure(rows, stress, traffic) {
   });
 }
 
+/** Render Figure 03: 4x3 sensitivity heatmap across per-launch rates and annual launch counts. */
 function heatmap(grid, launches, rates, paired, traffic) {
   const max = Math.max(...grid.map(row => row.annual));
   const xAt = i => 330 + i * 305;
@@ -120,6 +137,7 @@ function heatmap(grid, launches, rates, paired, traffic) {
     ...grid.flatMap(({ launches: count, rate, annual }) => {
       const x = xAt(launches.indexOf(count));
       const y = yAt(rates.indexOf(rate));
+      // Linearly interpolate cell fill between pale (#f0f5fa) and dark blue (#315883).
       const share = annual / max;
       const pale = [240, 245, 250];
       const dark = [49, 88, 131];
@@ -130,12 +148,14 @@ function heatmap(grid, launches, rates, paired, traffic) {
         rect(x, y, 298, 96, `rgb(${rgb.join(",")})`),
         text(x + 149, y + (match ? 51 : 61), display(annual), 37, { bold: true, anchor: "middle", color: labelColor }),
       ];
+      // Highlight the three paired scenarios (Low, Middle, High) with colored borders.
       if (match) {
         cell.push(rect(x + 3, y + 3, 292, 90, "none", match.color, 6));
         cell.push(text(x + 149, y + 79, match.name, 20, { bold: true, anchor: "middle", color: labelColor }));
       }
       return cell;
     }),
+    // Dashed horizontal band isolating the middle rate row (5 affected flights/launch).
     line(325, yAt(1) - 3, 1243, yAt(1) - 3, gray, 2, "7 5"),
     line(325, yAt(1) + 99, 1243, yAt(1) + 99, gray, 2, "7 5"),
   ];
@@ -144,6 +164,7 @@ function heatmap(grid, launches, rates, paired, traffic) {
     marks, [`Hypothetical 2027 cases · Traffic ×${traffic}`, countSources]);
 }
 
+/** Render Figure 04 (curve) or 04b (bar comparison) showing the 18% break-even per-launch threshold. */
 function breakEvenFigure(rows, baseline, traffic, compare) {
   const reference = rows[0];
   const last = rows.at(-1);
@@ -181,6 +202,7 @@ function breakEvenFigure(rows, baseline, traffic, compare) {
   return frame(title, description, marks, notes);
 }
 
+/** Write RFC 4180 CSV rows strictly to a new file (wx flag prevents accidental overwrite). */
 function writeCsv(target, header, rows) {
   const field = value => {
     const fieldText = String(value);
@@ -190,9 +212,11 @@ function writeCsv(target, header, rows) {
   return fs.writeFile(target, data, { flag: "wx" });
 }
 
+/** Load assumption CSV, verify derived scenario arithmetic, and render all SVG/PNG/CSV outputs. */
 async function main() {
   if (process.argv.length !== 3) throw new Error("Usage: node generate.cjs NEW_OUTPUT_DIRECTORY");
   const output = path.resolve(process.argv[2]);
+  // Parse group/name -> numeric value lookup from assumptions CSV.
   const data = new Map((await fs.readFile(source, "utf8")).trim().split(/\r?\n/).slice(1).map(record => {
     const [group, name, value] = record.split(",");
     return [`${group}/${name}`, Number(value)];
@@ -206,9 +230,11 @@ async function main() {
   const launches = cases.map(name => get("launches", name));
   const rates = [...cases, "stress"].map(name => get("affected", name));
   const traffic = get("traffic", "2027");
+  // Scale traffic multiplier to integer thousandths to avoid IEEE-754 decimal drift.
   const trafficMilli = Math.round(traffic * 1000);
   assert.equal(trafficMilli / 1000, traffic);
   const annual = (count, rate) => count * rate * trafficMilli / 1000;
+  // Build paired scenarios, 4x3 sensitivity grid, legacy comparison, break-even curve, and distance benchmarks.
   const paired = [...cases, "stress"].map((name, i) => {
     const count = launches[Math.min(i, 2)];
     return { name: ["Low", "Middle", "High", "Stress"][i], launches: count,
@@ -227,6 +253,7 @@ async function main() {
   const benchmarkDays = [1, 2, 6];
   const distance = cases.map((name, i) => {
     const nm = get("detour", name);
+    // Exact integer conversion from hundredths of nautical miles (1 NM = 1,852 m).
     const km = Math.round(nm * 100) * 1852 / 100000;
     return { name: ["Low benchmark", "Middle benchmark", "High benchmark"][i],
       day: benchmarkDays[i], nm, km, color: i === 1 ? blue : gray };
@@ -236,6 +263,7 @@ async function main() {
     cape: get("licensed_cape", year), kennedy: get("licensed_kennedy", year),
   }));
   const baseline = annual(launches[0], rates[1]);
+  // Assert exact deterministic arithmetic before rendering figures or CSVs.
   assert.deepEqual(paired.map(row => row.annual), [83.476, 463.190, 1018, 2036]);
   assert.deepEqual(grid.map(row => row.annual), [83.476, 92.638, 101.800, 417.380, 463.190, 509, 834.760, 926.380, 1018, 1669.520, 1852.760, 2036]);
   assert.deepEqual(legacy.map(row => row.annual), [333.904, 1296.932, 3664.800]);
@@ -244,7 +272,7 @@ async function main() {
   assert.deepEqual(distance.map(row => row.km), [6.46348, 17.39028, 34.55832]);
   assert.deepEqual(context.map(row => [row.west, row.cape + row.kennedy]), [[41, 78], [61, 102]]);
 
-
+  // Construct all SVG documents keyed by output basename.
   const figures = {
     "01_annual_affected_flight_instances": annualFigure(paired.slice(0, 3), false, traffic),
     "02_annual_with_stress_case": annualFigure(paired, true, traffic),
@@ -324,6 +352,7 @@ async function main() {
       const step = longer ? 120 : 130;
       const start = 955;
       const end = 1275;
+      // Historical orbital launch bars (2021-2026) across all operators; 2026 highlighted in blue.
       [6, 16, 30, 47, 66, 77].forEach((value, i) => {
         const x = first + i * step;
         marks.push(
@@ -332,6 +361,7 @@ async function main() {
           text(x, 633, 2021 + i, 25, { anchor: "middle" }),
         );
       });
+      // Render either 2027-2031 trajectory lines (longer=true) or 2027 outlined bars (longer=false).
       launches.forEach((value, i) => {
         const color = scenarioColors[i];
         if (longer) {
@@ -376,6 +406,7 @@ async function main() {
         marks.push(rect(x - 28, y(value), 56, bottom - y(value), i === 5 ? blue : gray),
           text(x, y(value) - 13, value, 32, { bold: true, anchor: "middle" }));
       });
+      // Illustrative 2027->2031 paths: steady 82, 100 authorization cap, and 120 expansion.
       const endpoints = [launches[0], launches[2], launches[2] + 20];
       const labels = ["82 · Steady", "100 · Limit", "120 · Expansion"];
       launches.forEach((value, i) => {
@@ -398,6 +429,7 @@ async function main() {
 
   };
 
+  // Create a fresh output directory tree and render SVG + 1920x1080 PNG pairs.
   await fs.mkdir(output);
   const figuresDir = path.join(output, "figures");
   const csvDir = path.join(output, "csv");

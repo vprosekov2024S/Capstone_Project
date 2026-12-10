@@ -17,6 +17,7 @@ def build(source,output):
     if output.exists():raise ValueError('Use a fresh PDF output path')
     data=json.loads((source/'brief_data.json').read_text());root=Path(__file__).resolve().parents[1]
     fonts=next((root/'.venv/lib').glob('python*/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf')).parent
+    # Use matplotlib's bundled DejaVuSans TTFs on the 792x612 pt landscape US Letter canvas.
     for face,file in [('BriefSans','DejaVuSans.ttf'),('BriefBold','DejaVuSans-Bold.ttf')]:pdfmetrics.registerFont(TTFont(face,str(fonts/file)))
     pdfmetrics.registerFontFamily('BriefSans',normal='BriefSans',bold='BriefBold')
     output.parent.mkdir(parents=True,exist_ok=True)
@@ -24,6 +25,7 @@ def build(source,output):
     ink=HexColor('#213e50');muted=HexColor('#57707f');teal=HexColor('#008979')
     def text(value,x,y,width,size=10,leading=None,bold=False,color=ink):
         """Wrap and draw a styled paragraph at (x, y) and return its rendered height."""
+        # ReportLab Paragraph draws upward from the baseline; offset by h to anchor top-left at y.
         style=ParagraphStyle('brief',fontName='BriefBold' if bold else 'BriefSans',fontSize=size,leading=leading or size*1.35,textColor=color)
         p=Paragraph(value,style);w,h=p.wrap(width,1000);p.drawOn(c,x,y-h);return h
     def header(kicker,title,subtitle,page):

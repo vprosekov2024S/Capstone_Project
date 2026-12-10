@@ -12,6 +12,7 @@ from memo_common import fresh_output,identity,write_json
 
 
 class Links(HTMLParser):
+    """Parse five-column ATCSCC advisory index table rows and anchor URLs."""
     def __init__(self):
         """Initialize HTML table row and advisory link state."""
         super().__init__();self.links=[];self.cells=None;self.cell=None;self.url=None

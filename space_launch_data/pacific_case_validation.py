@@ -65,8 +65,10 @@ def equal_date_decomposition(members, measurements):
         if peers.duplicated(['window_id','flight_key']).any():raise ValueError('Duplicate fixed peer')
         fields=['distance_km','gate_chord_km','observed_path_excess_km']
         if not np.isfinite(group[fields]).all().all():raise ValueError('Missing geometry cannot be dropped')
+        # Equal date weights: average peers within each control window first, then average across the 3 dates.
         base=peers.groupby('window_id')[fields].mean().mean()
         t=target.iloc[0];delta=t[fields]-base
+        # Verify exact conservation: total difference equals gate-chord shift plus path-excess shift.
         if abs(delta.distance_km-delta.gate_chord_km-delta.observed_path_excess_km)>1e-8:
             raise ValueError('Geometry decomposition does not conserve the original difference')
         start_sep=[GEOD.inv(t.start_longitude,t.start_latitude,p.start_longitude,p.start_latitude)[2]/1000 for p in peers.itertuples()]
@@ -151,6 +153,7 @@ def prepare(args):
             lower,upper=before.iloc[0],after.iloc[0]
             gap=(upper.timestamp_utc-lower.timestamp_utc).total_seconds()
             distance=GEOD.inv(lower.longitude,lower.latitude,upper.longitude,upper.latitude)[2]/1000
+            # Refuse gate interpolation across a 120s/750kt QC-rejected source gap.
             if gap>120 or (gap and distance/1.852*3600/gap>750):raise ValueError('Gate interpolates a rejected source link')
             brackets.append(dict(association_id=aid,flight_key=scope.flight_key,gate=side,gate_utc=clock,
                 lower_utc=lower.timestamp_utc,upper_utc=upper.timestamp_utc,bracket_seconds=gap,

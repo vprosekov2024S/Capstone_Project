@@ -17,6 +17,7 @@ MAX_EXPANDED=64_000_000
 def trace_json(path):
     """Read and decompress a gzip, zstd, or plain JSON readsb trace file within the size cap."""
     data=Path(path).read_bytes()
+    # Gzip magic header (1f 8b) or Zstd magic header (28 b5 2f fd), bounded to MAX_EXPANDED.
     if data.startswith(b'\x1f\x8b'):
         with gzip.GzipFile(fileobj=io.BytesIO(data)) as stream:data=stream.read(MAX_EXPANDED+1)
     elif data.startswith(bytes.fromhex('28b52ffd')):
@@ -32,12 +33,14 @@ def decode_trace(payload,expected_hex):
     """Decode a readsb trace payload for the requested ICAO hex into metadata and point rows."""
     if payload.get('icao','').lower()!=expected_hex.lower():raise ValueError('Trace aircraft hex differs from requested case')
     if not isinstance(payload.get('trace'),list):raise ValueError('Missing trace array')
+    # Convert base epoch seconds via Decimal to avoid float rounding at nanosecond resolution.
     base=int(Decimal(str(payload['timestamp']))*1_000_000_000)
     last_call=None;call_time=None;rows=[]
     for ordinal,r in enumerate(payload['trace']):
         if len(r)<9:raise ValueError('Truncated readsb trace row')
         when=pd.Timestamp(base+int(Decimal(str(r[0]))*1_000_000_000),unit='ns',tz='UTC')
         flags=r[6] if isinstance(r[6],int) and r[6]>=0 else None
+        # Bit 1 (flags & 2) marks a new flight leg; reset carried callsign context across legs.
         if flags is not None and flags&2:last_call=None;call_time=None
         detail=r[8] if isinstance(r[8],dict) else None
         if detail is not None:
@@ -70,6 +73,7 @@ def link_quality(frame,expected_callsign):
     contradictory=recent&f.callsign_context.notna()&f.callsign_context.ne(expected_callsign)
     valid=(f.longitude.between(-180,180)&f.latitude.between(-90,90)&f.position_source.eq('adsb_icao')&
         f.position_stale.eq(False)&f.altitude_ft.notna()&f.on_ground.eq(False)&~contradictory)
+    # Enforce the project 120s gap and 750kt implied-speed QC screen without dropping or repairing points.
     dt=np.diff(times.dt.as_unit('ns').astype('int64').to_numpy())/1e9
     meters=GEOD.inv(f.longitude.iloc[:-1].to_numpy(),f.latitude.iloc[:-1].to_numpy(),f.longitude.iloc[1:].to_numpy(),f.latitude.iloc[1:].to_numpy())[2]
     speed=np.divide(meters/1852*3600,dt,out=np.full(len(dt),np.inf),where=dt>0)
@@ -96,10 +100,12 @@ def compare_positions(sherlock,adsb,expected_callsign):
         elif index==0 or index>=len(times):rows.append(base);continue
         else:
             a,b=f.iloc[index-1],f.iloc[index]
+            # Do not interpolate across rejected ADS-B links (gaps >120s, >750kt, stale, or new-leg markers).
             if not good[index-1]:base['other_provider_comparison_status']='other_provider_bracket_rejected';rows.append(base);continue
             fraction=(when-pd.Timestamp(a.timestamp_utc)).total_seconds()/(pd.Timestamp(b.timestamp_utc)-pd.Timestamp(a.timestamp_utc)).total_seconds()
         if exact:lon,lat=float(a.longitude),float(a.latitude)
         else:
+            # Interpolate along the WGS84 geodesic between bracketing ADS-B points for diagnostic residual only.
             az,_,meters=GEOD.inv(a.longitude,a.latitude,b.longitude,b.latitude);lon,lat,_=GEOD.fwd(a.longitude,a.latitude,az,meters*fraction)
         delta=GEOD.inv(source['longitude'],source['latitude'],lon,lat)[2]/1000
         base.update(other_provider_comparison_status='other_provider_position_comparison',bracket_start_utc=a.timestamp_utc,bracket_end_utc=b.timestamp_utc,

@@ -1,3 +1,5 @@
+"""Tests for baseline route selection, full-track expansion, calendar screening, and lock/export safety."""
+
 import argparse
 from datetime import date, datetime, timezone
 import json
@@ -17,7 +19,10 @@ import filter_sherlock_routes as r
 
 
 class Fixture:
+    """Synthetic multi-day Sherlock cleaned dataset fixture for route-selection tests."""
+
     def __init__(self, root):
+        """Create cleaned Parquet headers, tracks, RD, EV, and cleaning_report.json under root."""
         self.root = root
         self.clean = root / "cleaned"
         self.clean.mkdir()
@@ -26,6 +31,7 @@ class Fixture:
         for day in (3, 4, 5, 7):
             scope = f"USA_202607{day:02d}_050000_86399"
             base = f"sherlock/202607{day:02d}/IFF/run/{scope}/iff"
+            # On comparison days (3, 4, 5), 'good' crosses the 100 km circle; on day 7 it stays >=300 km away.
             records = [("good", "SFO", "SAN", [10_000, 150_000] if day != 7 else [300_000, 400_000]),
                        ("peer", "SFO", "SAN", [310_000]),
                        ("reverse", "SAN", "SFO", [310_000]),
@@ -55,22 +61,28 @@ class Fixture:
         self.save()
 
     def add(self, key, kind, table):
+        """Write a Parquet table to the fixture cleaned directory and register it in self.files."""
         path = self.clean / key
         path.parent.mkdir(parents=True, exist_ok=True)
         pq.write_table(table, path, row_group_size=2)
         self.files[key] = dict(kind=kind, status="complete", output=str(path), output_rows=table.num_rows, bytes=path.stat().st_size)
 
     def save(self):
+        """Write self.report to cleaning_report.json in the fixture cleaned directory."""
         (self.clean / "cleaning_report.json").write_text(json.dumps(self.report))
 
     def arguments(self, out):
+        """Build default CLI argument list for running filter_sherlock_routes against this fixture."""
         return ["--month", "2026-07", "--cleaned", str(self.clean), "--out", str(out),
                 "--comparison-days", "3", "4", "5", "--radius-km", "100", "--min-crossing-flights", "3",
                 "--min-crossing-days", "3", "--tables", "tracks", "headers", "rd", "ev", "--days", "7", "--batch-rows", "2"]
 
 
 class RouteSelectionTests(unittest.TestCase):
+    """Unit and integration tests for filter_sherlock_routes.py."""
+
     def test_route_expansion_retains_outside_only_flights_full_points_and_related_rows(self):
+        """Verify baseline route selection retains outside-only route flights and matching RD/EV/header rows."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); fixture = Fixture(root); out = root / "out"
             originals = {str(p): p.read_bytes() for p in fixture.clean.rglob("*.parquet")}
@@ -110,6 +122,7 @@ class RouteSelectionTests(unittest.TestCase):
             self.assertTrue(all(item["cache_used"] for item in resumed["files"].values()))
 
     def test_plan_only_then_export_and_reuse_existing_circle_report(self):
+        """Verify --plan-only, --map export, circle report reuse, and input-change invalidation."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); fixture = Fixture(root); out = root / "out"
             jobs, _, _ = r.geo.inventory(fixture.clean, fixture.report, "2026-07", set(range(1,32)))
@@ -134,6 +147,7 @@ class RouteSelectionTests(unittest.TestCase):
                 r.region_checkpoints(changed, fixture.region, out, 2, circle_report)
 
     def test_launch_only_crossings_cannot_create_baseline_routes(self):
+        """Verify routes that cross only on launch days (0 comparison crossings) are not selected as baseline routes."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); fixture = Fixture(root); out = root / "out"
             self.assertEqual(r.main(fixture.arguments(out) + ["--plan-only"]), 3)
@@ -143,6 +157,7 @@ class RouteSelectionTests(unittest.TestCase):
             self.assertFalse(launch_only["selected_route"])
 
     def test_thresholds_and_direction_prevent_unjustified_route_expansion(self):
+        """Verify strict crossing-fraction thresholds block route expansion while keeping direct crossings."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); fixture = Fixture(root); out = root / "out"
             args = fixture.arguments(out) + ["--min-crossing-fraction", ".75", "--plan-only"]
@@ -153,6 +168,7 @@ class RouteSelectionTests(unittest.TestCase):
             self.assertGreater(report["selection"]["selected_flight_ids"], 0)
 
     def test_airport_aliases_and_estimated_fallback_are_explicit(self):
+        """Verify route_for_header distinguishes listed airports, unresolved fixes, and opt-in estimated endpoints."""
         mapping = {"KSFO":"SFO", "KSAN":"SAN", "CYVR":"YVR"}
         self.assertEqual(r.route_for_header(dict(origin=" ksfo ",destination="CYVR"), mapping), ("SFO","YVR","listed"))
         row = dict(origin="FIXNAME", destination="KSAN", estimated_origin="KSFO")
@@ -161,9 +177,11 @@ class RouteSelectionTests(unittest.TestCase):
         self.assertEqual(r.route_for_header(dict(origin="ABC",destination="KSAN"), mapping), (None,None,"unresolved"))
 
     def test_calendar_screening_uses_pacific_windows_guard_and_all_statuses(self):
+        """Verify comparison-day screening excludes launch-window Pacific dates plus guard days regardless of status."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); root.mkdir(exist_ok=True)
             path = root / "non_sherlock" / "launches.parquet"; path.parent.mkdir()
+            # 2026-07-08T02:00Z is 2026-07-07 19:00 PDT; window spans Pacific dates 7, 8, and 9.
             pq.write_table(pa.table(dict(net_utc=pa.array([datetime(2026,7,8,2,tzinfo=timezone.utc)], type=pa.timestamp("us",tz="UTC")),
                                         window_end_utc=pa.array([datetime(2026,7,9,8,tzinfo=timezone.utc)], type=pa.timestamp("us",tz="UTC")),
                                         status=["scrubbed"])), path)
@@ -181,6 +199,7 @@ class RouteSelectionTests(unittest.TestCase):
                 r.comparison_days(args, root, report, available)
 
     def test_conflicting_header_ids_are_not_used_to_expand_routes(self):
+        """Verify conflicting route headers for the same flight_id are counted and excluded from route expansion."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); db = r.open_database(root / "work.sqlite")
             try:
@@ -192,6 +211,7 @@ class RouteSelectionTests(unittest.TestCase):
                 db.close()
 
     def test_lock_failure_does_not_overwrite_existing_report(self):
+        """Verify an active filter.lock exits with code 2 without modifying an existing report."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); fixture = Fixture(root); out = root / "out"
             args = fixture.arguments(out) + ["--plan-only"]
@@ -202,6 +222,7 @@ class RouteSelectionTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), before)
 
     def test_related_export_changes_selection_and_does_not_publish_partial(self):
+        """Verify export_related invalidates cache on new selection hash and cleans up .part files on error."""
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); source = root / "rd.parquet"; target = root / "out" / "rd.parquet"
             pq.write_table(pa.table(dict(sherlock_flight_id=["a","b"],value=[1,2])), source)

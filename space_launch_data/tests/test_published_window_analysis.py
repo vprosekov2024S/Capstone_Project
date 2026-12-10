@@ -15,6 +15,7 @@ import pipeline
 
 
 class PublishedWindowTests(unittest.TestCase):
+    """Test equal-date baseline weighting, fixed-stratum missingness, and half-open footprint checks."""
     def fixtures(self):
         """Build synthetic scope distance rows and weekly launch/control window intervals."""
         t=pd.Timestamp("2026-07-21T14:00Z")
@@ -30,6 +31,7 @@ class PublishedWindowTests(unittest.TestCase):
 
     def test_equal_window_weights_not_pooled_flights_and_negative_sign_retained(self):
         """Verify compare_periods applies equal date weights, preserves negative signed differences, and leaves causal flags False."""
+        # Equal-date baseline averages c1=400, c2=600, c3=800 -> 600 km (not pooled mean over 5 flights).
         scopes,windows=self.fixtures()
         result,_,flights=compare_periods(scopes,windows,"target",["c1","c2","c3"],[("B738",7)])
         self.assertAlmostEqual(result["signed_mean_difference_km"],-100)

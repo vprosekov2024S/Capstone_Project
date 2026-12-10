@@ -11,6 +11,7 @@ import pacific_gate_placebo as pgp
 
 
 class PacificGatePlaceboTests(unittest.TestCase):
+    """Test equal-date 121W gate latitude shifts, slot preservation, and placebo runner outputs."""
     def _sample_cohort(self):
         """Build synthetic member evidence and fixed control slot fixtures for 121W gate-crossing tests."""
         slots = pd.DataFrame([

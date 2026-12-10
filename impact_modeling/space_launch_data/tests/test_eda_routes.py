@@ -1,3 +1,5 @@
+"""Tests for route-filtered Sherlock EDA summaries, SQLite spatial/hour caches, and manifest checks."""
+
 import json
 from pathlib import Path
 import sqlite3
@@ -19,12 +21,18 @@ import filter_sherlock_routes as routes
 
 
 class Capture:
-    def __init__(self): self.items=[]
+    """Stub figure collector that closes figures and records output metadata."""
+
+    def __init__(self):
+        """Initialize an empty list of captured figure entries."""
+        self.items=[]
     def save(self,fig,slug,caption):
+        """Close the figure and append its metadata entry."""
         eda.plt.close(fig); self.items.append(dict(file=slug,title=slug,caption=caption))
 
 
 def fixture(root):
+    """Build a synthetic route-filter run in root and return its inventory artifacts."""
     data=Fixture(root)
     output=root/'filtered'
     assert routes.main(data.arguments(output))==3
@@ -35,7 +43,10 @@ def fixture(root):
 
 
 class RouteEDATests(unittest.TestCase):
+    """Unit and integration tests for eda_routes.py metrics, SQLite caching, and CLI mode."""
+
     def test_flight_summaries_count_all_points_and_preserve_outside_only_members(self):
+        """Verify flight summaries retain outside-only route members and keep excluded days as NaN."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);_,output,path,_,region,_,_=fixture(root)
             target=root/'eda'; target.mkdir(); tables=target/'tables'; tables.mkdir()
@@ -47,6 +58,7 @@ class RouteEDATests(unittest.TestCase):
             good=metrics.loc[metrics.flight_id.str.endswith('|good')].iloc[0]
             self.assertEqual(good.track_points,2)
             self.assertEqual(good.observed_span_minutes,1)
+            # Closest approach of the |good flight on day 7 is 300 km from launch site.
             self.assertAlmostEqual(good.closest_approach_km,300,places=6)
             self.assertEqual(good.inside_region_points,0)
             self.assertEqual(good.selection_reason,'route_only')
@@ -62,6 +74,7 @@ class RouteEDATests(unittest.TestCase):
             self.assertEqual(str(metrics.first_observed_utc.dtype),'datetime64[ns, UTC]')
 
     def test_unique_spatial_presence_and_hours_do_not_count_duplicate_hits_or_files(self):
+        """Verify SQLite grid cells and active hours deduplicate repeated hits within and across merged files."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);_,_,_,_,region,_,track=fixture(root)
             cache=root/'cache';cache.mkdir()
@@ -75,6 +88,7 @@ class RouteEDATests(unittest.TestCase):
             item={**track,'resolved_path':str(duplicate),'profile':e.geo.profile(duplicate)}
             second=e.summarize_file(item,region,cache,set(),300,10,batch_rows=2)
             with sqlite3.connect(second['cache']) as db:
+                # Replicating rows 3x triples track_points (5 -> 15) without multiplying unique cells/hours.
                 self.assertEqual(db.execute('SELECT COUNT(*) FROM cells').fetchone()[0],cells)
                 self.assertEqual(db.execute('SELECT COUNT(*) FROM hours').fetchone()[0],hours)
                 self.assertEqual(db.execute('SELECT SUM(track_points) FROM stats').fetchone()[0],15)
@@ -90,6 +104,7 @@ class RouteEDATests(unittest.TestCase):
                 global_db.close()
 
     def test_cache_reuse_and_changed_source_do_not_reuse_stale_results(self):
+        """Verify summarize_file hits the SQLite cache for unchanged inputs and recomputes when source profile changes."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);_,_,_,_,region,_,track=fixture(root)
             cache=root/'cache';cache.mkdir()
@@ -107,6 +122,7 @@ class RouteEDATests(unittest.TestCase):
             self.assertEqual(third['analyzed_rows'],10)
 
     def test_unsorted_times_and_missing_optional_values_do_not_erase_valid_extrema(self):
+        """Verify out-of-order timestamps and null optional fields preserve valid min/max altitude and approach extrema."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);_,_,_,_,region,_,track=fixture(root)
             source=Path(track['resolved_path']); original=pq.read_table(source)
@@ -127,6 +143,7 @@ class RouteEDATests(unittest.TestCase):
             self.assertEqual(result['missing_distance_rows'],1)
 
     def test_inventory_uses_only_manifest_files_and_supports_relocation(self):
+        """Verify inventory ignores unlisted files, resolves relocated outputs, and fails when no track files are complete."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);_,output,path,report,_,files,_=fixture(root)
             pq.write_table(pa.table({'not_tracks':[1]}),output/'stale_unlisted.parquet')
@@ -143,6 +160,7 @@ class RouteEDATests(unittest.TestCase):
                 e.inventory(path,'2026-07')
 
     def test_cohort_hash_and_invalid_required_coordinates_are_checked(self):
+        """Verify cohort_table rejects mismatched selection hashes and summarize_file filters invalid coordinates."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);_,output,_,report,region,_,track=fixture(root)
             report['selection']['selection_sha256']='wrong'
@@ -154,10 +172,12 @@ class RouteEDATests(unittest.TestCase):
             pq.write_table(table,path)
             cache=root/'cache';cache.mkdir()
             result=e.summarize_file({**track,'profile':e.geo.profile(path)},region,cache,set(),300,10)
+            # Out-of-range (91 deg) and null latitudes are excluded from analyzed_rows.
             self.assertEqual(result['invalid_required_rows'],2)
             self.assertEqual(result['analyzed_rows'],3)
 
     def test_interrupted_scan_does_not_publish_complete_cache(self):
+        """Verify exceptions during track scanning leave no SQLite or metadata cache files published."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);_,_,_,_,region,_,track=fixture(root)
             cache=root/'cache';cache.mkdir()
@@ -168,6 +188,7 @@ class RouteEDATests(unittest.TestCase):
             self.assertFalse(list(cache.glob('*.json')))
 
     def test_main_route_mode_uses_filtered_tracks_and_does_not_call_national_sherlock_eda(self):
+        """Verify eda.main with --route-report invokes route EDA without running national Sherlock EDA."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);data,output,path,_,_,_,_=fixture(root)
             with patch.object(eda,'sherlock_eda',side_effect=AssertionError('national EDA must not run')):
@@ -181,6 +202,7 @@ class RouteEDATests(unittest.TestCase):
             self.assertTrue((root/'eda'/'report.html').is_file())
 
     def test_filtered_event_labels_count_records_and_keep_unknown_labels(self):
+        """Verify route event summarization aggregates EvType frequencies and labels nulls as Unknown."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);_,output,path,_,_,_,_=fixture(root)
             report=json.loads(path.read_text())
@@ -200,6 +222,7 @@ class RouteEDATests(unittest.TestCase):
             self.assertEqual(len(capture.items),8)
 
     def test_empty_export_is_distinguished_from_a_missing_source_day(self):
+        """Verify an empty exported day yields 0 track-bearing IDs while a missing day remains NaN."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);_,output,path,_,_,_,_=fixture(root)
             report=json.loads(path.read_text())

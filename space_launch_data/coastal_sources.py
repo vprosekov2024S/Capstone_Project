@@ -20,6 +20,7 @@ def acquire(args):
     jobs=[]
     for cycle,tag in [('2026-06-11','11_Jun_2026'),('2026-07-09','09_Jul_2026')]:
         jobs.append((f'nasr/{cycle}/archive_page.html',f'https://www.faa.gov/air_traffic/flight_info/aeronav/Aero_Data/NASR_Subscription/{cycle}/','text'))
+        # Download individual NASR 28-day cycle CSV archives alongside the combined June bundle.
         for group in ['FIX','NAV','AWY','DP','STAR','APT']:
             jobs.append((f'nasr/{cycle}/{group}.zip',f'https://nfdc.faa.gov/webContent/28DaySub/extra/{tag}_{group}_CSV.zip','zip'))
     jobs.append(('atcscc/form.html','https://www.fly.faa.gov/adv/advAdvisoryForm','text'))
@@ -33,6 +34,7 @@ def acquire(args):
             path=http.fetch(name,url,kind=kind)
             return dict(name=name,status='retrieved',**http.records[-1],identity=identity(path))
         except Exception as e:return dict(name=name,url=url,status='unavailable',error=f'{type(e).__name__}: {str(e)[:250]}')
+    # Cap concurrent downloads at 3 workers to avoid throttling public FAA/NOAA endpoints.
     with ThreadPoolExecutor(max_workers=3) as pool:
         for future in as_completed([pool.submit(fetch,j) for j in jobs]):
             record=future.result();records.append(record);print(record['name']+': '+record['status'],flush=True)

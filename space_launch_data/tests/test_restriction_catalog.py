@@ -19,6 +19,7 @@ def catalog(notices):
 
 
 class RestrictionTests(unittest.TestCase):
+    """Test CARF NOTAM parsing, multi-center deduplication, half-open window queries, and verification flags."""
     def test_visible_archive_text_is_recovered_without_executing_scripts(self):
         """Verify archived_carf_text extracts visible paragraph CARF text while ignoring embedded script tag strings."""
         raw=text()
@@ -61,6 +62,7 @@ class RestrictionTests(unittest.TestCase):
 
     def test_dms_coordinate_order_and_sign(self):
         """Verify coordinate parses DMS strings into (lon, lat) decimal degrees with western negative sign and rejects invalid minutes."""
+        # 344000N1203300W -> lat 34d40m N, lon -(120d33m) = -120.55; 60 minutes must raise ValueError.
         lon,lat=coordinate("344000N1203300W")
         self.assertAlmostEqual(lon,-120.55)
         self.assertAlmostEqual(lat,34+40/60)
@@ -90,6 +92,7 @@ class RestrictionTests(unittest.TestCase):
 
     def test_published_start_inclusive_end_exclusive(self):
         """Verify components_at evaluates published notice windows as half-open [start, end) intervals."""
+        # Notice covers [14:00Z, 18:23Z): active at 14:00Z and 18:22:59Z, inactive at 18:23Z.
         c=catalog([text()])
         self.assertEqual(len(components_at(c,"2026-07-25T14:00Z")),1)
         self.assertEqual(len(components_at(c,"2026-07-25T18:22:59Z")),1)
@@ -103,6 +106,7 @@ class RestrictionTests(unittest.TestCase):
 
     def test_archived_geometry_does_not_pass_source_verification(self):
         """Verify restriction_windows sets geometry_verified, times_verified, and actual_activation_verified false while retaining published_notam metadata."""
+        # 14:00Z on 2026-07-25 corresponds to 07:00-07:00 PDT in America/Los_Angeles.
         p=restriction_windows(catalog([text()]))["features"][0]["properties"]
         self.assertFalse(p["geometry_verified"])
         self.assertFalse(p["times_verified"])

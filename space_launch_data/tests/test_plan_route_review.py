@@ -10,6 +10,7 @@ import pipeline
 
 
 class PlanRouteTests(unittest.TestCase):
+    """Test flight-plan route normalization, pre-cutoff snapshots, raw parsing, and half-open timing overlap."""
     def messages(self,values):
         """Build a synthetic flight-plan message DataFrame from (timestamp, route) pairs."""
         return pd.DataFrame([dict(timestamp_utc=pd.Timestamp(t),route=r) for t,r in values])
@@ -24,6 +25,7 @@ class PlanRouteTests(unittest.TestCase):
 
     def test_exact_cutoff_is_excluded_and_utc_instants_preserved(self):
         """Verify snapshot excludes messages at the exact cutoff timestamp while converting offsets to UTC."""
+        # 18:15:59-07:00 equals 01:15:59Z (1s before cutoff); 01:16Z equals exact cutoff and is excluded.
         f=self.messages([('2026-07-13T18:15:59-07:00','OLD'),('2026-07-14T01:16Z','NEW')])
         r=snapshot(f,pd.Timestamp('2026-07-14T01:16Z'))
         self.assertEqual(r['messages_before'],1);self.assertEqual(r['last_usable_route'],'OLD')
@@ -51,6 +53,7 @@ class PlanRouteTests(unittest.TestCase):
 
     def test_raw_plan_fields_and_invalid_record_are_explicit(self):
         """Verify parse_plan extracts raw record fields and fractional seconds while raising ValueError on invalid rows or missing excerpts."""
+        # IFF type '4' records store epoch seconds at index 1 and route text at index 17.
         row=['']*36
         for k,v in {0:'4',1:'1783995300.125',2:'1234',5:'ZLA',6:'FH',7:'UAL2390',8:'1',9:'B39M',10:'KLAX',11:'PHNL',17:'KLAX..FIX..PHNL/0521',24:'P',35:'AABBCC'}.items():row[k]=v
         r=parse_plan(row);self.assertEqual(r['source'],'ZLA');self.assertEqual(r['coordination_time_type'],'P')
@@ -83,6 +86,7 @@ class PlanRouteTests(unittest.TestCase):
 
     def test_derived_overlap_is_half_open_at_both_boundaries(self):
         """Verify window_timing treats airborne and restriction intervals as half-open and keeps exposure unreviewed."""
+        # Touching only at end=b or start=a under [start, end) yields 0 overlap minutes; full window yields 83m.
         a='2026-07-14T01:16Z';b='2026-07-14T02:39Z'
         self.assertEqual(window_timing(b,'2026-07-14T08:00Z',a,b,True)['derived_airborne_overlap_minutes'],0)
         self.assertEqual(window_timing('2026-07-14T00:00Z',a,a,b,True)['derived_airborne_overlap_minutes'],0)

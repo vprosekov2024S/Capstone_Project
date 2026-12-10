@@ -23,6 +23,7 @@ GEOD = Geod(ellps="WGS84")
 
 
 def main():
+    """Parse July ZLA notices with parse_carf, verify time blocks, and write polygon CSVs and map."""
     cat = pd.read_csv(HERE / "notams_2026-07_ZLA.csv", dtype=str, keep_default_na=False)
     rows, verts, failures = [], [], []
     geom_ids = {}
@@ -33,9 +34,11 @@ def main():
             failures.append((r.notam_number, str(exc)))
             continue
         ring = p["geometry"]["coordinates"][0]
+        # Canonicalize rounded coordinate ring to assign stable G01..Gnn geometry identifiers.
         key = tuple(round(x, 6) for pt in ring for x in pt)
         gid = geom_ids.setdefault(key, "G%02d" % (len(geom_ids) + 1))
         lons, lats = zip(*ring)
+        # Convert WGS84 geodesic polygon area from square meters to square kilometers.
         area_km2 = abs(GEOD.polygon_area_perimeter(lons, lats)[0]) / 1e6
         blk = p["published_time_blocks"][-1]
         match = (blk["start_utc"][:16].replace("T", " ") == r.start_utc and
@@ -44,6 +47,7 @@ def main():
                          attempt_role=r.attempt_role, geometry_id=gid, vertices=len(ring) - 1,
                          area_km2=round(area_km2), parsed_block_matches_catalog=match,
                          duplicate_interval_tokens_removed=p["duplicate_interval_tokens_removed"]))
+        # Exclude the repeated closing vertex when exporting ordered boundary vertices.
         for i, (lon, lat) in enumerate(ring[:-1]):
             verts.append(dict(notam_number=r.notam_number, geometry_id=gid, order=i, lon=lon, lat=lat))
     out = pd.DataFrame(rows)
@@ -78,6 +82,7 @@ def main():
     ax.annotate("Vandenberg SFB", (-120.61, 34.74), textcoords="offset points", xytext=(6, 4), fontsize=8)
     ax.set_xlabel("Longitude")
     ax.set_ylabel("Latitude")
+    # Apply cos(lat) aspect correction near 33.9 deg N so map proportions are visually accurate.
     ax.set_aspect(1 / 0.83)
     ax.set_title("Distinct polygons in FAA ZLA launch notices, July 2026", fontsize=10)
     ax.legend(fontsize=8, loc="lower left")

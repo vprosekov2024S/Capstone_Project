@@ -23,6 +23,7 @@ from memo_tracks import COHORT_COLUMNS
 
 
 class PipelineTests(unittest.TestCase):
+    """Test pipeline configuration loading, stage resume/invalidation, locking, HTTP caching, and evidence gates."""
     def config(self,root):
         """Return a minimal valid pipeline configuration dictionary rooted at the given directory."""
         return dict(schema_version=1,workspace_root=str(root),month="2026-07",airports=["LAX","SFO"],
@@ -55,6 +56,7 @@ class PipelineTests(unittest.TestCase):
             config=self.config(root);run=root/"run"
             a=p.Runner(run,config);a.stage("test",action,[source])
             b=p.Runner(run,config,resume=True);b.stage("test",action,[source]);self.assertEqual(len(calls),1)
+            # Preserving mtime proves resume invalidation hashes file content rather than relying on timestamps.
             stamp=source.stat().st_mtime_ns;source.write_text("bbbb");os.utime(source,ns=(stamp,stamp))
             c=p.Runner(run,config,resume=True);c.stage("test",action,[source]);self.assertEqual(len(calls),2)
 
@@ -165,6 +167,7 @@ class PipelineTests(unittest.TestCase):
         """Verify file_id omits sha256 and records a metadata-only identity note for large files."""
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"track.parquet"
+            # Truncate to 17 MiB to exceed the 16 MiB content-hashing threshold in file_id.
             with path.open("wb") as f:f.truncate(17*1024**2)
             record=p.file_id(path)
             self.assertNotIn("sha256",record)

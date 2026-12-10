@@ -24,19 +24,23 @@ OUT = HERE / "window_inputs"
 
 
 def iso(s):
+    """Format a timestamp string as explicit UTC ISO-8601 ('YYYY-MM-DDTHH:MM:SSZ')."""
     return pd.Timestamp(s).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def main():
+    """Build unverified GeoJSON window collections for published and cancel-truncated sensitivity notices."""
     n = pd.read_csv(HERE / "notams_2026-07_ZLA.csv", dtype=str, keep_default_na=False)
     v = pd.read_csv(HERE / "faa_notam_vertices.csv").sort_values(["notam_number", "order"])
     pub, canc = [], []
     for r in n.itertuples():
         pts = v[v.notam_number == r.notam_number]
         ring = [[round(x, 6), round(y, 6)] for x, y in zip(pts.lon, pts.lat)]
+        # Ensure GeoJSON polygon rings are explicitly closed by repeating the first vertex.
         if ring[0] != ring[-1]:
             ring.append(ring[0])
         geom = {"type": "Polygon", "coordinates": [ring]}
+        # Keep geometry_verified/times_verified False so downstream filtering requires explicit review or override.
         base = dict(kind="restriction", notam_number=r.notam_number, mission=r.mission, area=r.area,
                     attempt_role=r.attempt_role, status=r.status,
                     source=f"FAA NOTAM Search archive, {r.facility} {r.notam_number}, retrieved from {r.archive_search_date_utc} search",
@@ -45,6 +49,7 @@ def main():
         pub.append({"type": "Feature", "geometry": geom, "properties": dict(
             base, window_id=f"{r.notam_number}-published", start_utc=iso(r.start_utc), end_utc=iso(r.end_utc),
             time_basis="published_notam")})
+        # Exclude notices cancelled before their printed start to avoid zero/negative-duration intervals.
         if r.cancel_utc and pd.Timestamp(r.cancel_utc) > pd.Timestamp(r.start_utc):
             canc.append({"type": "Feature", "geometry": geom, "properties": dict(
                 base, window_id=f"{r.notam_number}-cancelled", start_utc=iso(r.start_utc), end_utc=iso(r.cancel_utc),

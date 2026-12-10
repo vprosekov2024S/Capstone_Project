@@ -23,19 +23,23 @@ from memo_common import utc  # noqa: E402
 
 
 def iso(ts):
+    """Format a timestamp value as explicit UTC ISO-8601 ('YYYY-MM-DDTHH:MM:SSZ')."""
     return pd.Timestamp(ts).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def build():
+    """Assemble one unreviewed launch-envelope row per launch across ZLA and offshore same-day notices."""
     d = load()
     rows = []
     for (launch, net), g in d.groupby(["launch", "ll2_net_utc"]):
         r = dict.fromkeys(WINDOW_COLUMNS, "")
+        # Envelope spans earliest printed start to latest printed end across all notice areas for the launch.
         r.update(window_id=f"faa-{net:%Y%m%d}-{launch.replace(' ', '_')}", event_id=f"{launch} {net:%Y-%m-%d}",
                  kind="launch", start_utc=iso(g.start_utc.min()), end_utc=iso(g.end_utc.max()),
                  time_basis="published_notam",
                  timing_source="FAA NOTAM Search archive notices " + "; ".join(sorted(g.notam_number)),
                  projection_reviewed="false")
+        # Leave every review flag explicitly false until a human reviewer attests the row.
         for c in WINDOW_REVIEWS:
             r[c] = "false"
         rows.append(r)
@@ -54,6 +58,7 @@ def check(w):
 
 
 def main():
+    """Build and validate draft launch windows, then write windows_published_DRAFT.csv."""
     w = build()
     check(w)
     out = HERE / "window_inputs"

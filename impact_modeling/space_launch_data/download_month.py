@@ -25,8 +25,10 @@ class FileCoverageError(sherlock.SherlockError):
 
 
 def remote_path(month, day, product):
+    """Build the remote Sherlock daily directory path for a YYYY-MM month, day, and product."""
     first = date.fromisoformat(month + '-01')
     stamp = first.replace(day=day).strftime('%Y%m%d')
+    # Portal directory URLs end with a trailing comma in Sherlock's file-download API.
     return f'/home/data/atac/SVDataPublic/{product}/USA/{first:%Y}/{first:%Y%m}/{stamp},'
 
 
@@ -68,12 +70,14 @@ def extract_data(archive, destination, product, stamp):
 
 
 def save_state(path, state):
+    """Atomically persist month download/conversion progress JSON via a .part file."""
     partial = path.with_suffix('.json.part')
     partial.write_text(json.dumps(state, indent=2), encoding='utf-8')
     partial.replace(path)
 
 
 def completed(item, require_csv=None):
+    """Return True if a job's import report and all expected Parquet/CSV files exist with matching byte sizes."""
     if item.get('status') not in ('complete','complete_with_quarantine'):
         return False
     report = Path(item.get('import_report', ''))
@@ -96,6 +100,7 @@ def completed(item, require_csv=None):
 
 
 def worker_setup(arrow_threads):
+    """Configure a spawned worker process by ignoring SIGINT, dropping credentials, and capping Arrow threads."""
     signal.signal(signal.SIGINT, signal.SIG_IGN)  # Parent handles Ctrl+C and stops the pool.
     # Workers need only local files, never NASA session credentials.
     os.environ.pop('SHERLOCK_COOKIE', None)
@@ -106,11 +111,13 @@ def worker_setup(arrow_threads):
 
 
 def convert_job(archive, destination, product, stamp, parse_args):
+    """Extract an archive if needed and parse matching Sherlock files into GeoParquet/CSV outputs."""
     print(f'{stamp} {product}: extracting / processing in PID {os.getpid()}', flush=True)
     if zipfile.is_zipfile(archive):
         with zipfile.ZipFile(archive) as z:
             entries=z.namelist()
         if not entries:
+            # Empty ZIP responses are logged as explicit coverage gaps rather than failing the month.
             print(f'{stamp} {product}: EMPTY ZIP; recording a coverage gap and continuing',flush=True)
             return dict(status='gap_empty_archive',error='The requested directory returned an empty ZIP; portal availability is unverified.',archive_file=str(archive),archive_bytes=archive.stat().st_size,outputs=[],quarantined_rows=0)
     try:
@@ -128,6 +135,7 @@ def convert_job(archive, destination, product, stamp, parse_args):
 
 
 def cached_archive(folder, remote):
+    """Return the local archive path from download_manifest.json if remote path and byte size match."""
     manifest_path = folder / 'download_manifest.json'
     if manifest_path.is_file():
         manifest = json.loads(manifest_path.read_text())
@@ -141,6 +149,7 @@ def cached_archive(folder, remote):
 
 
 def run(args):
+    """Download requested monthly Sherlock products sequentially and parse them via a worker pool."""
     first = date.fromisoformat(args.month + '-01')
     import pyarrow  # Fail before downloading if dependencies are missing.
     workers = getattr(args, 'workers', 1)
@@ -206,6 +215,7 @@ def run(args):
                                                     initargs=(arrow_threads,)) if workers > 1 else None
     pending = {}
     def drain(block=False):
+        """Collect finished conversion tasks from the pool and persist updated job state."""
         while pending:
             ready = [key for key, result in pending.items() if result.ready()]
             if ready:
@@ -311,6 +321,7 @@ def run(args):
 
 
 def main():
+    """Parse CLI options, validate date/worker arguments, and run monthly Sherlock retrieval."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--month', required=True, help='YYYY-MM, e.g. 2026-07')
     p.add_argument('--cookie-clipboard',action='store_true',help='Read the Cookie VALUE locally with wl-paste before workers start; avoids terminal paste limits')

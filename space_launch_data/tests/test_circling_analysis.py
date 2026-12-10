@@ -19,6 +19,8 @@ def track(lon,lat=None,seconds=30):
 
 
 class CirclingTests(unittest.TestCase):
+    """Test suite for circular track detection, corridor clipping, and peer comparison."""
+
     def circle(self,turns=1):
         """Generate a synthetic circular track with the requested number of turns."""
         angles=np.linspace(0,360*turns,72*turns+1)
@@ -50,9 +52,9 @@ class CirclingTests(unittest.TestCase):
     def test_gap_invalid_hit_and_speed_jump_are_rejected_not_bridged(self):
         """Verify time gaps, NaN coordinates, and speed jumps raise ValueError instead of bridging."""
         clean=track(np.linspace(0,3,61))
-        gap=clean.copy();gap.loc[30:,"timestamp_utc"]+=pd.Timedelta(minutes=5)
+        gap=clean.copy();gap.loc[30:,"timestamp_utc"]+=pd.Timedelta(minutes=5)  # Exceeds 120s QC gap threshold.
         invalid=clean.copy();invalid.loc[30,"latitude"]=np.nan
-        jump=clean.copy();jump.loc[30,"longitude"]=20
+        jump=clean.copy();jump.loc[30,"longitude"]=20  # Exceeds 750kt implied speed QC threshold.
         for f in [gap,invalid,jump]:
             with self.subTest(reason=f.iloc[30].to_dict()):
                 with self.assertRaisesRegex(ValueError,"never bridge"):
@@ -63,7 +65,7 @@ class CirclingTests(unittest.TestCase):
         """Verify corridor clipping matches exact departure/arrival radii, link sums, UTC tz, and unreviewed status."""
         f=track(np.linspace(0,3,61));before=f.copy(deep=True)
         metrics,clipped=corridor_scope(f,(0,0),(3,0),25,50)
-        separation=GEOD.inv(0,0,3,0)[2]/1000
+        separation=GEOD.inv(0,0,3,0)[2]/1000  # Exact WGS84 geodesic chord minus 25 km + 50 km gate radii.
         self.assertAlmostEqual(metrics["corridor_distance_km"],separation-75,places=7)
         self.assertAlmostEqual(checked_track(clipped)[2].sum(),metrics["corridor_distance_km"],places=7)
         self.assertAlmostEqual(GEOD.inv(0,0,clipped.longitude.iloc[0],clipped.latitude.iloc[0])[2]/1000,25,places=7)
@@ -104,6 +106,7 @@ class CirclingTests(unittest.TestCase):
     def test_equal_date_weights_and_missing_peer_prevent_silent_reselection(self):
         """Verify equal-date peer averaging and returning None when any peer or target metric is missing or incomplete."""
         peers=pd.DataFrame(dict(window_id=["a","b","b","b","c"],flight_id=["a","b1","b2","b3","c"]))
+        # Equal date weights: date 'b' contributes 100 once despite 3 flights, yielding (80+100+120)/3 = 100.
         metrics={k:dict(distance=v) for k,v in {"t":90,"a":80,"b1":100,"b2":100,"b3":100,"c":120}.items()}
         self.assertEqual(compare_target(dict(flight_id="t"),peers,metrics,"distance"),-10)
         for missing in [None,np.nan,np.inf]:

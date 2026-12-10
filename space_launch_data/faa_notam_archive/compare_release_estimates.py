@@ -21,6 +21,7 @@ SECOND = (10, 20)  # minutes after liftoff, second hazard area (sponsor estimate
 
 
 def main():
+    """Compare July ZLA primary notice cancel times against LL2 landing offsets and sponsor estimate ranges."""
     n = pd.read_csv(HERE / "notams_2026-07_ZLA.csv", dtype=str, keep_default_na=False)
     t = pd.read_csv(HERE / "ll2_launch_timelines_2026-07.csv", dtype=str)
     t["net"] = pd.to_datetime(t.ll2_net_utc)
@@ -29,6 +30,7 @@ def main():
     t["mission_key"] = t.mission
     # Match catalog mission labels (e.g. "STARLINK G17-46 26-39") to timeline names (e.g. "Starlink 17-46")
     def key(label):
+        """Map an FAA NOTAM mission label to the canonical mission name in the LL2 timeline table."""
         l = label.upper()
         for m in t.mission:
             tail = m.upper().replace("STARLINK ", "G").replace("TRANSPORTER ", "TRANSPORTER ")
@@ -44,6 +46,7 @@ def main():
     chk = n.merge(t[["mission_key", "ll2_net_utc"]], on="mission_key", suffixes=("", "_tl"))
     assert (chk.ll2_net_utc == chk.ll2_net_utc_tl).all(), "catalog and timeline disagree on scheduled liftoff"
     d = n.merge(t.drop(columns=["ll2_net_utc", "mission"]), on="mission_key", how="left")
+    # Restrict comparison to primary notices that were actually cancelled early.
     d = d[(d.attempt_role.str.startswith("primary")) & (d.cancel_utc != "")].copy()
     d["cancel"] = pd.to_datetime(d.cancel_utc)
     d["start"] = pd.to_datetime(d.start_utc)
@@ -53,6 +56,7 @@ def main():
     d["end"] = pd.to_datetime(d.end_utc)
     d["minutes_before_published_end"] = ((d.end - d.cancel).dt.total_seconds() / 60).round(0)
     def within(row):
+        """Check whether cancel_minus_net_min falls inside the sponsor's Area A (3-10m) or B (10-20m) estimate."""
         area = row.area
         if area == "A":
             lo, hi, which = FIRST[0], FIRST[1], "first-area range 3-10"

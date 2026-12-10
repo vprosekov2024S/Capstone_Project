@@ -1,3 +1,4 @@
+"""Unit tests for GFS wind contrasts, FAA traffic advisory parsing, and warning context."""
 from pathlib import Path
 import sys
 import unittest
@@ -14,6 +15,7 @@ from pacific_comparison_context import airport_program
 
 
 class WeatherTrafficTests(unittest.TestCase):
+    """Test FAA line parsing, native GFS wind anchors, equal-date wind contrasts, and traffic context guards."""
     def wind_fixture(self,missing=False,extra=False):
         """Build synthetic member, control-date, and GFS wind sample DataFrames for contrast tests."""
         rows=[]
@@ -69,6 +71,7 @@ class WeatherTrafficTests(unittest.TestCase):
 
     def test_native_midpoint_is_on_an_accepted_link_not_an_oceanic_chord(self):
         """Verify observed_anchors interpolates the coastal midpoint along accepted QC links with its GFS before-cycle."""
+        # Track spans 100s total (02:00:00Z to 02:01:40Z); distance midpoint occurs at 02:00:50Z.
         points=self.track()
         from memo_tracks import track_metrics
         members=pd.DataFrame([dict(association_id='s',flight_key='flight',Origin='HNL',
@@ -91,12 +94,14 @@ class WeatherTrafficTests(unittest.TestCase):
         rows=wind_contrasts(members,dates,samples,native=True)
         cell=rows[(rows.phase=='before')&(rows.anchor_or_site=='offshore_gate')&(rows.pressure_hpa==250)].iloc[0]
         self.assertTrue(cell.all_fixed_members_and_cells_available)
+        # Equal-date control mean: date d1 averages (0 + 6)/2 = 3 m/s, so (3 + 6 + 12)/3 = 7 m/s; target 10 - 7 = 3 m/s.
         self.assertAlmostEqual(cell.equal_date_control_u_ms,7.)
         self.assertAlmostEqual(cell.modeled_vector_difference_knots,3.*3600/1852)
         self.assertFalse(cell.weather_reviewed)
 
     def test_missing_peer_date_withholds_contrast_without_dropping_case(self):
         """Verify a missing control date keeps all 24 grid cells in output with NaN vector differences."""
+        # 24 cells = 2 phases (before/after) * 3 anchors * 4 pressure levels.
         rows=wind_contrasts(*self.wind_fixture(missing=True),native=True)
         self.assertEqual(len(rows),24)
         self.assertFalse(rows.all_fixed_members_and_cells_available.any())

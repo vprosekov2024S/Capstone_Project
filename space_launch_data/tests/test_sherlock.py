@@ -1,3 +1,4 @@
+"""Unit tests for NASA Sherlock IFF/RD/EV parsing, coordinate validation, and authenticated URL handling."""
 import argparse
 import csv
 import gzip
@@ -30,6 +31,7 @@ def args(**updates):
     return argparse.Namespace(**obj)
 
 class TestSherlock(unittest.TestCase):
+    """Test Sherlock IFF/RD/EV table parsing, airport/category filters, and cookie-header requests."""
     def test_iff_units_categories_filtering_and_keys(self):
         """Verify parse_iff converts altitude units, filters airports and categories, drops invalid coordinates, and formats keys."""
         with tempfile.TemporaryDirectory() as d:
@@ -38,6 +40,7 @@ class TestSherlock(unittest.TestCase):
             target=root/'out';target.mkdir()
             kind,ns=s.fileset(p)
             report=s.parse_iff(p,ns,args(),target)
+            # Only 1 of 4 track rows survives: TEST2 is non-West-Coast, cat '2' excluded, (-999,-999) invalid.
             self.assertEqual(report['track_points'],1)
             self.assertEqual(report['selected_flights'],1)
             self.assertEqual(report['flight_plans'],1)
@@ -60,6 +63,7 @@ class TestSherlock(unittest.TestCase):
 
     def test_rd_matches_iff_and_retains_missing_placeholders(self):
         """Verify parse_table parses RD records with canonical Sherlock flight IDs and clears missing sentinel timestamps."""
+        # RD sentinel -9999999 must become empty UTC timestamp rather than a bogus 1969 date.
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);p=root/'RD_USA_20231114_050000_86400.csv';out=root/'out';out.mkdir()
             p.write_text('Msn,tStartSecs,tStopSecs,tOUT\n1.0,1700000000,-9999999,0\n')
@@ -114,6 +118,7 @@ class TestSherlock(unittest.TestCase):
 
     def test_current_download_route_and_private_cookie(self):
         """Verify sherlock.request sends SHERLOCK_COOKIE in the Cookie header rather than the query URL."""
+        # Session secrets must stay in headers and never appear in request.full_url.
         with patch.dict('os.environ',{'SHERLOCK_COOKIE':'test_session=fixture_only'},clear=True), patch('sherlock.build_opener') as opener:
             s.request('/download/file',{'path':'/example,'})
             request=opener.return_value.open.call_args.args[0]

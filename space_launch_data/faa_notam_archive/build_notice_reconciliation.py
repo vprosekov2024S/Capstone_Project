@@ -16,6 +16,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def main():
+    """Join July ZLA notices with polygon IDs, label duplicate groups, and write notice_reconciliation.csv."""
     n = pd.read_csv(HERE / "notams_2026-07_ZLA.csv", dtype=str, keep_default_na=False)
     g = pd.read_csv(HERE / "faa_notam_polygons.csv", dtype=str, keep_default_na=False)[["notam_number", "geometry_id", "area_km2"]]
     d = n.merge(g, on="notam_number", how="left")
@@ -23,6 +24,7 @@ def main():
         d[c + "_t"] = pd.to_datetime(d[c].replace("", pd.NaT))
     d["is_backup"] = d.attempt_role.str.contains("backup")
     d["cancel_minutes_before_published_end"] = ((d.end_utc_t - d.cancel_utc_t).dt.total_seconds() / 60).round(0)
+    # Only backup notices can be cancelled before their own printed start window begins.
     d["cancel_minutes_before_own_start"] = ((d.start_utc_t - d.cancel_utc_t).dt.total_seconds() / 60).round(0)
     d.loc[~d.is_backup, "cancel_minutes_before_own_start"] = pd.NA
 
@@ -43,11 +45,13 @@ def main():
     # Does a backup notice use the same geometry as the primary notice for the same launch and area?
     prim = d[~d.is_backup].groupby(["mission", "area"]).geometry_id.agg(lambda s: set(s))
     def same_geom(r):
+        """Return 'yes'/'no' if a backup notice shares a geometry_id with the area's primary notice, else ''."""
         if not r.is_backup:
             return ""
         return "yes" if r.geometry_id in prim.get((r.mission, r.area), set()) else "no"
     d["backup_geometry_matches_primary"] = d.apply(same_geom, axis=1)
 
+    # Mark team-catalog verification explicitly unchecked since restrictions/july_2026 is external to the repo.
     out = d.assign(chain=d.mission, checked_against_team_catalog="not checked")[[
         "chain", "notam_number", "area", "attempt_role", "status", "geometry_id", "area_km2", "issue_utc", "start_utc",
         "cancel_utc", "end_utc", "cancel_minutes_before_published_end", "cancel_minutes_before_own_start",

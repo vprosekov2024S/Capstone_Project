@@ -1,3 +1,4 @@
+"""Unit tests for fixed Pacific cohort case design, segment attachment, wind cycle completeness, and enrichment."""
 from pathlib import Path
 import sys
 import unittest
@@ -12,6 +13,8 @@ from pacific_cohort_evidence import (attach_segments, fixed_case_design, complet
 
 
 class CohortEvidenceTests(unittest.TestCase):
+    """Test suite for fixed control-date slot accounting, segment linkage, and case evidence enrichment."""
+
     def fixture(self, missing=()):
         """Build synthetic comparisons, members, calendar, windows, surface, and retention fixture DataFrames."""
         event='event';days=['2026-08-04','2026-08-18','2026-08-25']
@@ -46,7 +49,7 @@ class CohortEvidenceTests(unittest.TestCase):
     def test_missing_fixed_peer_keeps_all_three_date_slots(self):
         """Verify fixed_case_design retains all three fixed control date slots and marks missing peer evidence as NA."""
         args=self.fixture(missing=(1,));cases,dates,links=fixed_case_design(*args)
-        self.assertEqual(len(cases),1);self.assertEqual(len(dates),3)
+        self.assertEqual(len(cases),1);self.assertEqual(len(dates),3)  # All 3 fixed control date slots preserved.
         self.assertEqual(dates.missing_fixed_peer.sum(),1)
         missing=dates[dates.missing_fixed_peer].iloc[0]
         self.assertTrue(pd.isna(missing.all_peer_endpoint_surface_evidence_complete))
@@ -105,8 +108,8 @@ class CohortEvidenceTests(unittest.TestCase):
         """Verify reusing a flight across distinct events is permitted while duplicate window members raise ValueError."""
         _,members,*_=self.fixture();segments=members.copy()
         reused=members.iloc[:1].copy();reused['event_id']='other';reused['window_id']='target_other'
-        self.assertEqual(len(attach_segments(pd.concat([members,reused]),segments)),5)
-        with self.assertRaises(ValueError):attach_segments(pd.concat([members,members.iloc[:1]]),segments)
+        self.assertEqual(len(attach_segments(pd.concat([members,reused]),segments)),5)  # Cross-event reuse is valid.
+        with self.assertRaises(ValueError):attach_segments(pd.concat([members,members.iloc[:1]]),segments)  # Same window duplicate fails.
 
     def test_model_cycle_requires_every_fixed_site_pressure_component(self):
         """Verify complete_wind_cycles accepts a cycle only when all site, pressure, and U/V values are present."""
@@ -136,7 +139,7 @@ class CohortEvidenceTests(unittest.TestCase):
         self.assertFalse(result.iloc[0].all_fixed_members_coastal_segments_measurable)
         self.assertFalse(result.iloc[0].actual_activation_verified)
         self.assertFalse(result.iloc[0].weather_reviewed)
-        self.assertFalse(result.iloc[0].comparison_approved)
+        self.assertFalse(result.iloc[0].comparison_approved)  # Approval flags remain false until formally verified.
 
     def test_pipeline_dispatch(self):
         """Verify the pacific-cohort-evidence CLI subcommand dispatches to pacific_cohort_evidence.run."""

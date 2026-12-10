@@ -17,18 +17,22 @@ DEFAULT_NOTES = Path(__file__).with_name("review_sources") / "prediction_evidenc
 
 
 def indexed(frame, key, label):
+    """Index a DataFrame by a required unique, nonempty key column and return a row dictionary."""
     if frame[key].isna().any() or frame[key].str.strip().eq("").any() or frame[key].duplicated().any():
         raise ValueError(f"{label} requires unique nonempty {key} values")
     return frame.set_index(key).to_dict("index")
 
 
 def mission_key(name):
+    """Normalize a launch or CARF mission name into an alphanumeric token tuple for crosswalk matching."""
     name = name.rsplit("|", 1)[-1].casefold()
+    # Normalize "Starlink Group 15-14" and "STARLINK G15-14" to the same token sequence.
     name = re.sub(r"\bstarlink\s+(?:group\s+|g(?=\d))", "starlink ", name)
     return tuple(re.findall(r"[a-z]+|[0-9]+", name))
 
 
 def parse_notice(row, event_key):
+    """Parse one archive CARF notice row, cross-check mission/bounds, and emit interval records."""
     parsed = parse_carf(row.notice_text)
     start = pd.Timestamp(row.start_utc).tz_localize("UTC")
     end = pd.Timestamp(row.end_utc).tz_localize("UTC")
@@ -37,6 +41,7 @@ def parse_notice(row, event_key):
     mission = re.search(r"\bDCC SX (.+?) (?:AREA [A-Z] )?STNR ALT RESERVATION\b", parsed["raw_text"])
     if not mission or mission_key(mission[1]) != mission_key(row.mission):
         raise ValueError(f"Notice mission or serial disagrees with archive row: {row.notam_number}")
+    # Verify the archive start/end matches at least one parsed published block verbatim.
     if not any((pd.Timestamp(block["start_utc"]), pd.Timestamp(block["end_utc"])) == (start, end)
                for block in parsed["published_time_blocks"]):
         raise ValueError(f"Archive bounds do not match a published interval: {row.notam_number}")
@@ -56,6 +61,7 @@ def parse_notice(row, event_key):
 
 def build_tracker(notices_path, timelines_path, out, *, notes_path=DEFAULT_NOTES,
                   coverage_path=None, events_path=None):
+    """Build historical event eligibility and interval GeoJSON/CSV outputs without altering reviewed inputs."""
     notices = read_table(notices_path)
     require_columns(notices, ["mission", "ll2_net_utc", "facility", "notam_number", "issue_utc",
                              "start_utc", "end_utc", "cancel_utc", "area", "attempt_role", "status",
@@ -111,6 +117,7 @@ def build_tracker(notices_path, timelines_path, out, *, notes_path=DEFAULT_NOTES
         native_id = candidates[0] if candidates else ""
         matched_ids.update(candidates)
         impact = impacts.get(native_id)
+        # Eligibility can only be inherited from a retained model row with finite primary metrics.
         eligible = bool(impact and is_true(impact["projection_eligible"]))
         if eligible:
             if impact["status"] != "retained":
@@ -120,6 +127,7 @@ def build_tracker(notices_path, timelines_path, out, *, notes_path=DEFAULT_NOTES
                               minimum=0 if metric == "potentially_affected_flights" else None)
         note = context.get(key, {})
         catalog_record = coverage.get(native_id, {})
+        # Keep operational activation/reopening blank because NOTAM cancellation does not verify release.
         rows.append(dict(tracker_event_id=key, event_id=native_id, launch_pacific_date=day,
                          mission=launch["mission"], vehicle=launch["vehicle"], landing_type=launch["landing_type"],
                          landing_site=launch["landing_site"], ll2_net_utc=net.isoformat(),

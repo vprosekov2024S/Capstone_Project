@@ -24,6 +24,8 @@ def track():
 
 
 class GeometryTests(unittest.TestCase):
+    """Test suite for track geometry decomposition, thinning checks, and equal-date peer comparisons."""
+
     def test_decomposition_and_thinning_preserve_original_and_month_boundary(self):
         """Verify geometry_metrics decomposes distance without mutating input data, gfs_cycles spans the month boundary, and coarse thinning marks quality_ok false."""
         f=track();old=f.copy(deep=True);g=geometry_metrics(f)
@@ -44,6 +46,7 @@ class GeometryTests(unittest.TestCase):
 
     def test_equal_date_geometry_contributions_sum_without_pooled_weights(self):
         """Verify equal_date_decomposition computes signed distance, chord, and path-excess differences using equal control-date weights."""
+        # Equal date weights: date 'b' (500 km, 2 peers) averages with 'a' (100) and 'c' (300) to 300; 210 - 300 = -90.
         members,measure=self.fixture();r=equal_date_decomposition(members,measure).iloc[0]
         self.assertAlmostEqual(r.signed_distance_difference_km,-90.)
         self.assertAlmostEqual(r.signed_gate_chord_difference_km,-80.)
@@ -70,8 +73,11 @@ class GeometryTests(unittest.TestCase):
 
 
 class ControlTests(unittest.TestCase):
+    """Test suite for half-open interval overlap and pre-start advisory evidence rules."""
+
     def test_half_open_and_other_mission_overlap_are_not_activation(self):
         """Verify interval_overlap is half-open and plan_overlap_review flags pre-start other-mission overlaps for review without claiming activation."""
+        # Half-open [02:00Z, 03:00Z) and [03:00Z, 04:00Z) share only endpoint 03:00Z and do not overlap.
         self.assertFalse(interval_overlap('2026-08-12T02:00Z','2026-08-12T03:00Z','2026-08-12T03:00Z','2026-08-12T04:00Z'))
         m=pd.DataFrame([dict(case_id='a',case_flight_key='target',event_id='A',flight_key='peer',association_id='p',role='control')])
         geometry=pd.DataFrame([dict(association_id='p',start_utc='2026-08-19T03:00Z',end_utc='2026-08-19T03:20Z')])
@@ -91,6 +97,8 @@ class ControlTests(unittest.TestCase):
 
 
 class WarningTests(unittest.TestCase):
+    """Test suite for weather polygon boundary overlaps and antimeridian KML rejection."""
+
     def test_warning_touching_end_time_is_not_a_time_hit(self):
         """Verify warning_hits returns zero when a weather polygon starts exactly at the track's final timestamp."""
         f=track();a=f.timestamp_utc.iloc[-1]
@@ -106,6 +114,8 @@ class WarningTests(unittest.TestCase):
 
 
 class WindTests(unittest.TestCase):
+    """Test suite for GFS modeled wind equal-date comparison and duplicate cell rejection."""
+
     def fixture(self):
         """Build synthetic target and control-date memberships, segment geometries, and 300 hPa GFS wind samples."""
         members=[];geo=[];samples=[]
@@ -120,7 +130,7 @@ class WindTests(unittest.TestCase):
         m,g,s=self.fixture();r=wind_comparisons(m,g,s)
         self.assertEqual(len(r),48);cell=r[r.site.eq('coastal_entry')&r.pressure_hpa.eq(300)]
         self.assertTrue(cell.all_fixed_members_and_dates_available.all())
-        self.assertAlmostEqual(cell.modeled_vector_difference_knots.iloc[0],6*3600/1852)
+        self.assertAlmostEqual(cell.modeled_vector_difference_knots.iloc[0],6*3600/1852)  # 6 m/s converted to knots.
         self.assertFalse(r.used_to_correct_distance.any());self.assertFalse(r.weather_reviewed.any())
         r=wind_comparisons(m,g,s[~s.analysis_utc.str.contains('08-19')]);cell=r[r.site.eq('coastal_entry')&r.pressure_hpa.eq(300)]
         self.assertFalse(cell.all_fixed_members_and_dates_available.any());self.assertTrue(cell.modeled_vector_difference_knots.isna().all())
@@ -131,6 +141,8 @@ class WindTests(unittest.TestCase):
 
 
 class LiteralTests(unittest.TestCase):
+    """Test suite for raw gzipped IFF literal accuracy parsing and validation pipeline dispatch."""
+
     def test_quoted_csv_prefix_and_unknown_accuracy_literal_are_preserved(self):
         """Verify literal_match and scan decode quoted gzipped IFF rows, preserve raw coord1_accuracy_literal, and leave accuracy verification flags false."""
         with tempfile.TemporaryDirectory() as directory:

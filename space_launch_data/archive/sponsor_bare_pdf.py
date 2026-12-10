@@ -13,6 +13,7 @@ def build(source,output):
     if output.exists():raise ValueError('Use a fresh PDF output path')
     root=Path(__file__).resolve().parents[1]
     fonts=next((root/'.venv/lib').glob('python*/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf')).parent
+    # Register matplotlib's DejaVuSans TTFs for deterministic local PDF font embedding.
     for name,file in [('Plain','DejaVuSans.ttf'),('PlainBold','DejaVuSans-Bold.ttf')]:pdfmetrics.registerFont(TTFont(name,str(fonts/file)))
     pages=[
         ('Flight data passing our checks','01_segment_coverage.png',
@@ -33,6 +34,7 @@ def build(source,output):
          'Can we get the cancellation or actual reopening records?'),
     ]
     output.parent.mkdir(parents=True,exist_ok=True)
+    # 792x612 pt landscape US Letter canvas.
     c=canvas.Canvas(str(output),pagesize=(792,612))
     c.setTitle('Space launch study - graphs and questions')
     c.setSubject('Source: coastal and two-flight case reviews, November 17, 2026. Published-window diagnostics; no causal estimate.')

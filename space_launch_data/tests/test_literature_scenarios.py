@@ -12,6 +12,8 @@ import literature_scenarios as lit
 
 
 class LiteratureScenariosTests(unittest.TestCase):
+    """Test suite for external literature-based 1/3/5-year scenario matrices and past-launch audits."""
+
     def test_multiyear_inputs_produce_1_3_5yr_horizons_and_unapproved_causal_flag(self):
         """Verify estimate_from_literature outputs 1/3/5-year scenario matrices, figures, and unapproved Vandenberg causal flags."""
         with tempfile.TemporaryDirectory() as tmp:

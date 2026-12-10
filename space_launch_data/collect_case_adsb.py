@@ -30,6 +30,7 @@ def fetch(url,path,max_bytes,expected_size=None,expected_sha=None):
         length=response.headers.get('Content-Length')
         if length and int(length)>max_bytes:raise ValueError('Source exceeds explicit download cap')
         size=0;digest=hashlib.sha256();partial=path.with_suffix(path.suffix+'.part')
+        # Stream to a .part file while enforcing max_bytes and computing SHA-256 atomically.
         with partial.open('wb') as stream:
             while data:=response.read(min(4*1024*1024,max_bytes-size+1)):
                 size+=len(data)
@@ -118,6 +119,7 @@ def run(args):
                         if member.size>10_000_000:raise ValueError('Aircraft trace exceeds member cap')
                         hexid=matching[0];data=archive.extractfile(member).read(member.size+1)
                         target=raw/(hexid+'_'+name)
+                        # Preserve the first extracted snapshot if a duplicate member appears for the same hex.
                         if target.exists():
                             extracted.append(dict(hex=hexid,tar_member=member.name,selection_status='duplicate_member_unassessed'))
                             raise ValueError('Duplicate aircraft trace member; preserve first snapshot and withhold ambiguous selection')

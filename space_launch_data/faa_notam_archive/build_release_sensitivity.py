@@ -20,20 +20,24 @@ OFFSETS = (0, 30, 60, 120)
 
 
 def compute(d):
+    """Recompute per-launch km^2-hour exposure truncated at NET + k minutes for each k in OFFSETS."""
     d = d.copy()
     for k in OFFSETS:
+        # Cap each notice at min(printed end, NET + k min); clamp negative durations if start > limit.
         lim = d.ll2_net_utc + pd.Timedelta(minutes=k)
         end = d.end_utc.where(d.end_utc < lim, lim)
         d[f"h_{k}"] = ((end - d.start_utc).dt.total_seconds() / 3600).clip(lower=0)
         d[f"km2h_{k}"] = d.area_km2 * d[f"h_{k}"]
     cols = ["printed_km2h", "cancelled_km2h"] + [f"km2h_{k}" for k in OFFSETS]
     s = d.groupby(["launch", "ll2_net_utc"])[cols].sum().reset_index().sort_values("ll2_net_utc")
+    # Express each assumed-release exposure as a share of the printed-window baseline.
     for c in cols[1:]:
         s[c.replace("km2h", "share") if c != "cancelled_km2h" else "share_cancelled"] = s[c] / s.printed_km2h
     return s
 
 
 def main():
+    """Run release-time sensitivity over loaded exposure notices and write launch/summary CSVs."""
     s = compute(load())
     shares = ["share_cancelled"] + [f"share_{k}" for k in OFFSETS]
     out = s.copy()

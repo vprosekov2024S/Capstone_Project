@@ -1,3 +1,4 @@
+"""Unit tests for Pacific case-study selection, native component windows, timelines, and track validation."""
 from pathlib import Path
 import sys
 import unittest
@@ -10,6 +11,8 @@ from pacific_case_studies import select_cases,native_components,target_component
 
 
 class CaseStudyTests(unittest.TestCase):
+    """Test suite for case-study flight selection, native component filtering, and QC validation."""
+
     def feature(self,name,mission,start,end):
         """Build a synthetic GeoJSON polygon feature with window ID, mission identifier, and UTC bounds."""
         return dict(type='Feature',geometry=dict(type='Polygon',coordinates=[[[-121,33],[-120,33],[-120,34],[-121,33]]]),
@@ -58,6 +61,7 @@ class CaseStudyTests(unittest.TestCase):
     def test_end_boundary_is_excluded_and_late_observation_keeps_its_native_context(self):
         """Verify native_components treats component end boundaries as exclusive and matches late observations against the late segment window."""
         block=self.feature('late','17-50','2026-08-19T12:00Z','2026-08-19T13:00Z')
+        # Half-open [start, end) query ending at 12:00Z does not overlap block starting at 12:00Z.
         self.assertEqual(native_components([block],'2026-08-19T02:00Z','2026-08-19T12:00Z'),[])
         self.assertEqual(len(native_components([block],'2026-08-19T02:00Z','2026-08-19T06:43Z',
             '2026-08-19T12:10Z','2026-08-19T12:20Z')),1)
@@ -76,13 +80,13 @@ class CaseStudyTests(unittest.TestCase):
         members=pd.DataFrame([dict(role='target',flight_key='target',window_id='t',coastal_segment_measurable=True)])
         fixed=pd.DataFrame([dict(control_window_id='d'+str(i),start_utc='2026-08-12T02:00Z',end_utc='2026-08-12T06:43Z') for i in range(3)])
         rows=timeline_rows(members,fixed)
-        self.assertEqual(len(rows),4)
+        self.assertEqual(len(rows),4)  # 1 target row + 3 explicit missing fixed peer rows.
         self.assertEqual(sum(r['display_role']=='Missing fixed peer' for r in rows),3)
 
     def test_an_observed_clip_with_a_gap_is_not_drawn_as_a_continuous_track(self):
         """Verify validated_tracks raises ValueError when a track marked measurable contains an inter-point time gap exceeding QC limits."""
         points=pd.DataFrame(dict(association_id=['s']*3,timestamp_utc=pd.to_datetime([
-            '2026-08-12T02:00:00Z','2026-08-12T02:00:10Z','2026-08-12T02:04:00Z']),
+            '2026-08-12T02:00:00Z','2026-08-12T02:00:10Z','2026-08-12T02:04:00Z']),  # 230s gap exceeds 120s QC limit.
             longitude=[-120.,-120.01,-120.02],latitude=[34.]*3,category=[1]*3))
         members=pd.DataFrame([dict(association_id='s',coastal_segment_measurable=True,distance_km=2.)])
         with self.assertRaises(ValueError):validated_tracks(points,members)

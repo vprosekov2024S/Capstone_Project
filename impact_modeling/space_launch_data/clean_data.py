@@ -66,6 +66,7 @@ NOTES = ["Input raw and processed files are retained.",
 
 
 def save_json(path, value):
+    """Atomically write JSON metadata to disk via a .part staging file."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".part")
@@ -74,15 +75,18 @@ def save_json(path, value):
 
 
 def count(mask):
+    """Count True entries in an Arrow boolean array, treating nulls as False."""
     return int(pc.sum(pc.cast(pc.fill_null(mask, False), pa.int64())).as_py() or 0)
 
 
 def put(table, name, array):
+    """Replace an existing column in an Arrow table or append it if absent."""
     index = table.schema.get_field_index(name)
     return table.set_column(index, name, array) if index >= 0 else table.append_column(name, array)
 
 
 def to_number(array, stats, name):
+    """Cast an Arrow array to finite float64, nullifying non-finite values and tracking counts."""
     try:
         value = pc.cast(array, pa.float64())
     except (pa.ArrowInvalid, pa.ArrowNotImplementedError):
@@ -94,6 +98,7 @@ def to_number(array, stats, name):
 
 
 def to_time(array, stats, name, date_only=False):
+    """Normalize an Arrow array to UTC timestamp(us) or date32 while counting invalid strings."""
     if pa.types.is_timestamp(array.type):
         result = pc.cast(array, UTC)
     elif pa.types.is_date(array.type):
@@ -106,12 +111,14 @@ def to_time(array, stats, name, date_only=False):
 
 
 def null_if(array, mask, stats, name):
+    """Replace masked entries with null in an Arrow array and increment the named QC counter."""
     mask = pc.fill_null(mask, False)
     stats[name] += count(mask)
     return pc.if_else(mask, pa.scalar(None, array.type), array)
 
 
 def wkb_points(longitude, latitude):
+    """Pack Arrow longitude/latitude arrays into a vectorized GeoParquet WKB Point binary array."""
     # Vectorized WKB points, little endian, longitude then latitude; no Python loop per point.
     n = len(longitude)
     data = np.empty(n, dtype=[("endian", "u1"), ("type", "<u4"), ("x", "<f8"), ("y", "<f8")])
@@ -125,6 +132,7 @@ def wkb_points(longitude, latitude):
 
 
 def airport_codes(array, mapping):
+    """Map uppercase raw airport identifiers to canonical IATA codes, leaving unknown fixes null."""
     # Only recognized airport codes are mapped; flight-plan fix names remain in original fields.
     keys = pa.array(list(mapping), type=pa.string())
     values = pa.array(list(mapping.values()), type=pa.string())
@@ -132,6 +140,7 @@ def airport_codes(array, mapping):
 
 
 def clean_batch(table, kind, mapping, header_ids=None):
+    """Normalize types, sentinel nulls, ranges, airport codes, and quality flags for one Arrow table batch."""
     stats = Counter()
     flags = {}
     bad = pa.array(np.zeros(len(table), dtype=bool))
@@ -258,10 +267,12 @@ def clean_batch(table, kind, mapping, header_ids=None):
 
 
 def literal(value):
+    """Escape a Python value as a single-quoted DuckDB SQL string literal."""
     return "'" + str(value).replace("'", "''") + "'"
 
 
 def ident(value):
+    """Quote a column or metadata key identifier for DuckDB SQL."""
     return '"' + str(value).replace('"', '""') + '"'
 
 
@@ -301,6 +312,7 @@ def partitioned_distinct(con, staged, part, work, batch_rows, bucket_rows=250_00
 
 def finish_parquet(staged, target, mode, memory_gb, threads, batch_rows, metadata, kind,
                    partition_threshold=2_000_000, bucket_rows=250_000):
+    """Write final Parquet output via bounded-memory DuckDB copy or partitioned DISTINCT deduplication."""
     with tempfile.TemporaryDirectory(prefix=f"spill_{target.stem}_", dir=target.parent) as spill:
         con = duckdb.connect(config={"memory_limit":f"{memory_gb}GB", "threads":threads,
                                      "temp_directory":spill, "preserve_insertion_order":False,
@@ -333,6 +345,7 @@ def finish_parquet(staged, target, mode, memory_gb, threads, batch_rows, metadat
 
 
 def profile(source, options):
+    """Build an input fingerprint combining path, size, mtime, row count, schema hash, and options."""
     info = source.stat()
     f = pq.ParquetFile(source)
     return {"source":str(source.resolve()), "bytes":info.st_size, "mtime_ns":info.st_mtime_ns,
@@ -341,6 +354,7 @@ def profile(source, options):
 
 
 def cached_output(job, options):
+    """Return prior quality report metadata if cleaned output matches the current input fingerprint."""
     source,target = Path(job["source"]),Path(job["target"])
     quality = target.with_suffix(".quality.json")
     if not quality.is_file() or not target.is_file() or options["refresh"]:
@@ -359,6 +373,7 @@ def cached_output(job, options):
 
 
 def normalization_checkpoint(path, staged, quarantined, expected, refresh):
+    """Reuse a validated pre-deduplication staged checkpoint when input and row counts match."""
     if refresh or not path.is_file() or not staged.is_file():
         return None
     try:
@@ -376,6 +391,7 @@ def normalization_checkpoint(path, staged, quarantined, expected, refresh):
 
 
 def clean_file(job, options):
+    """Normalize, quarantine invalid-key rows, deduplicate, and audit one Parquet table."""
     started = time.monotonic()
     source, target = Path(job["source"]), Path(job["target"])
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -488,6 +504,7 @@ def clean_file(job, options):
 
 
 def inventory(args):
+    """Discover non-Sherlock and Sherlock Parquet inputs, airport mappings, and coverage gaps."""
     root = args.project.resolve()
     report = {"source_reports":{}, "coverage_gaps":[], "notes":NOTES, "sources":args.sources}
     jobs = []
@@ -570,6 +587,7 @@ def inventory(args):
 
 
 def write_summary(frame, path):
+    """Write a rebuilt summary DataFrame to Parquet atomically with date32 pacific_date."""
     table = pa.Table.from_pandas(frame,preserve_index=False)
     if "pacific_date" in table.column_names:
         table = put(table,"pacific_date",to_time(table["pacific_date"].combine_chunks(),Counter(),"pacific_date",True))
@@ -647,6 +665,7 @@ def clear_stale_spills(jobs):
 
 
 def record_result(job,result,report,results,report_path):
+    """Store one cleaning job result in the report, print progress, and flush cleaning_report.json."""
     report["files"][job["id"]] = result
     if result["status"].startswith("complete"):
         results.append(result)
@@ -657,6 +676,7 @@ def record_result(job,result,report,results,report_path):
 
 
 def run_phase(jobs,options,workers,report,results,report_path):
+    """Execute uncached cleaning jobs in a spawned process pool, stopping gracefully on pool failure."""
     uncached = []
     for job in jobs:
         ready = cached_output(job,options)
@@ -668,8 +688,10 @@ def run_phase(jobs,options,workers,report,results,report_path):
     pending = {}
     iterator = iter(uncached)
     broken = False
+    # Use spawn so Arrow and DuckDB C++ thread pools are never inherited across fork().
     with ProcessPoolExecutor(max_workers=workers,mp_context=multiprocessing.get_context("spawn")) as pool:
         def fill():
+            """Keep up to `workers` cleaning futures in flight from the job iterator."""
             nonlocal broken
             while len(pending)<workers:
                 try: job=next(iterator)
@@ -708,6 +730,7 @@ def run_phase(jobs,options,workers,report,results,report_path):
 
 
 def main(argv=None):
+    """Acquire the output lock, clean small and large tables in phases, and rebuild summaries."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--month",required=True)
     parser.add_argument("--project",type=Path,default=Path.cwd())

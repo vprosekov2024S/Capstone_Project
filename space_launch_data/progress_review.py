@@ -24,6 +24,7 @@ def presentation_comparisons(frame):
     if (measured&~finite).any() or (compatible&~measured).any():
         raise ValueError("Inconsistent measurement/endpoint evidence")
     out["presentation_status"]=np.select([~measured,~compatible],["segment_unavailable","endpoint_review_required"],default="exploratory_screen_pass")
+    # Withhold displayed differences whenever controls are incomplete or endpoints fail the 10 km screen.
     out["display_segment_difference_km"]=out.corridor_difference_km.where(measured&compatible)
     out["launch_effect_verified"]=False
     return out
@@ -33,6 +34,7 @@ def episode_position(start,end,segment_start,segment_end):
     """Classify a circling interval as outside, inside, or overlapping the measured segment."""
     start,end,a,b=[pd.to_datetime(x,utc=True) for x in [start,end,segment_start,segment_end]]
     if any(pd.isna(x) for x in [start,end,a,b]):return "segment_unavailable"
+    # Half-open/boundary comparison: touching endpoints count as outside the segment interior.
     if end<=a or start>=b:return "outside_segment"
     if start>=a and end<=b:return "inside_segment"
     return "partly_overlaps_segment"

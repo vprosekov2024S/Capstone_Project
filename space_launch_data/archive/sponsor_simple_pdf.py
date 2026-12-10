@@ -15,6 +15,7 @@ def build(source,output):
     if output.exists():raise ValueError('Use a fresh PDF output path')
     data=json.loads((source/'brief_data.json').read_text());root=Path(__file__).resolve().parents[1]
     fonts=next((root/'.venv/lib').glob('python*/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSans.ttf')).parent
+    # Register matplotlib's bundled DejaVuSans TTFs on a 792x612 pt landscape Letter canvas.
     for name,file in [('Simple','DejaVuSans.ttf'),('SimpleBold','DejaVuSans-Bold.ttf')]:pdfmetrics.registerFont(TTFont(name,str(fonts/file)))
     pdfmetrics.registerFontFamily('Simple',normal='Simple',bold='SimpleBold')
     output.parent.mkdir(parents=True,exist_ok=True);c=canvas.Canvas(str(output),pagesize=(792,612))
@@ -22,6 +23,7 @@ def build(source,output):
     ink=HexColor('#213e50');teal=HexColor('#008979');muted=HexColor('#58717f')
     def text(value,x,y,width,size=12,bold=False,color=ink):
         """Wrap and draw a styled paragraph at (x, y)."""
+        # Offset drawing origin by rendered paragraph height so y marks the top edge.
         p=Paragraph(value,ParagraphStyle('simple',fontName='SimpleBold' if bold else 'Simple',fontSize=size,leading=size*1.35,textColor=color))
         _,height=p.wrap(width,1000);p.drawOn(c,x,y-height)
     def header(title,page):

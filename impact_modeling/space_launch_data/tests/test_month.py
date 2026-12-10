@@ -1,3 +1,5 @@
+"""Tests for monthly Sherlock download orchestration, gap reporting, archive safety, and resume checkpoints."""
+
 import argparse
 import csv
 import gzip
@@ -14,12 +16,16 @@ import sherlock
 from table_output import TableWriter
 
 class MonthTests(unittest.TestCase):
+    """Unit and integration tests for download_month.py and TableWriter atomic outputs."""
+
     def test_empty_archive_continues_other_jobs_and_retry_fetches_once(self):
+        """Verify empty ZIP archives record coverage gaps without halting, and --retry-gaps fetches once."""
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
             args=argparse.Namespace(month='2026-07',days=[11,12],products=['RD'],out=root,batch_rows=1,workers=2,arrow_threads=1,retry_gaps=False)
             empty=True
             def fake_download(options):
+                """Write a synthetic output.zip that is empty for day 11 until empty=False."""
                 options.out.mkdir(parents=True,exist_ok=True)
                 stamp=options.remote_paths[0].rstrip(',').split('/')[-1]
                 archive=options.out/'output.zip'
@@ -50,6 +56,7 @@ class MonthTests(unittest.TestCase):
                 self.assertEqual(state['jobs']['11/RD']['status'],'complete')
 
     def test_nonempty_unrecognized_archive_is_reported_without_guessing(self):
+        """Verify archives with unrecognized filenames report gap_unrecognized_files instead of guessing."""
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);archive=root/'output.zip'
             with zipfile.ZipFile(archive,'w') as z:z.writestr('unexpected_name.txt','not a supported dataset')
@@ -59,11 +66,13 @@ class MonthTests(unittest.TestCase):
             self.assertTrue(archive.is_file())
 
     def test_clipboard_reads_long_cookie_without_terminal_prompt_or_logging(self):
+        """Verify --cookie-clipboard passes long cookies in env without prompting or leaking to month_report.json."""
         import subprocess
         with tempfile.TemporaryDirectory() as d:
             args=argparse.Namespace(month='2026-07',days=[2],products=['EV'],out=Path(d),batch_rows=1,workers=8,arrow_threads=1,cookie_clipboard=True)
             cookie='session='+('x'*6000)
             def fake_download(options):
+                """Assert the clipboard cookie reached SHERLOCK_COOKIE and abort before any network call."""
                 import os
                 self.assertEqual(os.environ['SHERLOCK_COOKIE'],cookie)
                 raise sherlock.SherlockError('test stops before network')
@@ -75,6 +84,7 @@ class MonthTests(unittest.TestCase):
             self.assertNotIn(cookie,(Path(d)/'2026-07/month_report.json').read_text())
 
     def test_rejected_cookie_stops_before_workers_start(self):
+        """Verify session rejection during the initial download stops before spawning worker processes."""
         with tempfile.TemporaryDirectory() as d:
             args=argparse.Namespace(month='2026-07',days=[2],products=['EV'],out=Path(d),batch_rows=1,workers=8,arrow_threads=1)
             with patch.dict('os.environ',{},clear=True),patch.object(m.getpass,'getpass',return_value='local-test-cookie'),patch.object(sherlock,'download',side_effect=sherlock.SherlockError('HTTP 302: session rejected')) as download,patch.object(m.multiprocessing,'get_context') as context:
@@ -88,10 +98,12 @@ class MonthTests(unittest.TestCase):
             self.assertEqual(state['status'],'interrupted')
 
     def test_daily_paths_calendar(self):
+        """Verify remote_path formatting and rejection of invalid calendar days."""
         self.assertEqual(m.remote_path('2026-07',8,'RD'),'/home/data/atac/SVDataPublic/RD/USA/2026/202607/20260708,')
         with self.assertRaises(ValueError):m.remote_path('2026-07',32,'IFF')
 
     def test_archive_traversal_rejected(self):
+        """Verify ZIP entries with parent-directory traversal paths are rejected before extraction."""
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);archive=root/'data.zip'
             with zipfile.ZipFile(archive,'w') as z:z.writestr('../RD_USA_20260708_050000_86399.csv',b'x')
@@ -99,11 +111,13 @@ class MonthTests(unittest.TestCase):
             self.assertFalse((root/'RD_USA_20260708_050000_86399.csv').exists())
 
     def test_month_download_extract_both_outputs_and_resume(self):
+        """Verify gzipped CSV extraction to Parquet+CSV and re-conversion from cached archive if CSV is deleted."""
         import pyarrow.parquet as pq
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
             args=argparse.Namespace(month='2026-07',days=[8],products=['RD'],out=root,batch_rows=1,csv_days=[8])
             def fake_download(options):
+                """Write a gzipped RD CSV inside output.zip and its download manifest."""
                 options.out.mkdir(parents=True,exist_ok=True)
                 archive=options.out/'output.zip'
                 content=gzip.compress(b'Msn,tStartSecs,tStopSecs,AcId\n001,1783515600,1783515660,TEST\n')
@@ -128,10 +142,12 @@ class MonthTests(unittest.TestCase):
                 self.assertEqual(report['jobs']['08/RD']['status'],'complete')
 
     def test_csv_first_day_only_and_legacy_resume(self):
+        """Verify default CSV export on day 1 only, quarantine reporting, and legacy resume checks."""
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
             args=argparse.Namespace(month='2026-07',days=[1,2],products=['RD'],out=root,batch_rows=1,workers=2,arrow_threads=1)
             def fake_download(options):
+                """Write synthetic RD archives for days 1 and 2, adding one malformed row on day 2."""
                 options.out.mkdir(parents=True,exist_ok=True)
                 stamp=options.remote_paths[0].rstrip(',').split('/')[-1]
                 archive=options.out/'output.zip'
@@ -171,10 +187,12 @@ class MonthTests(unittest.TestCase):
                 self.assertEqual(mock.call_count,2)
 
     def test_worker_failure_persists_failed_job(self):
+        """Verify worker parse exceptions mark the job failed and month status interrupted."""
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
             args=argparse.Namespace(month='2026-07',days=[1],products=['RD'],out=root,batch_rows=1,workers=2,arrow_threads=1)
             def fake_download(options):
+                """Write a malformed RD CSV lacking the required Msn column."""
                 options.out.mkdir(parents=True,exist_ok=True)
                 archive=options.out/'output.zip'
                 with zipfile.ZipFile(archive,'w') as z:
@@ -188,6 +206,7 @@ class MonthTests(unittest.TestCase):
             self.assertIn('Msn',state['jobs']['01/RD']['error'])
 
     def test_both_point_outputs_geometry_only_in_parquet(self):
+        """Verify TableWriter writes WKB geometry only to GeoParquet (not CSV) and discards partial files on error."""
         import pyarrow.parquet as pq
         with tempfile.TemporaryDirectory() as d:
             args=argparse.Namespace(format='geoparquet',batch_rows=1,also_csv=True)

@@ -1,3 +1,4 @@
+"""Unit tests for candidate-prefiltered Sherlock IFF imports and selection signatures."""
 import argparse
 import csv
 import json
@@ -14,6 +15,7 @@ import sherlock
 
 
 class CandidateImportTests(unittest.TestCase):
+    """Test prefiltered IFF import equivalence and narrowed selection-signature verification."""
     def test_prefilter_equals_full_import_then_selection_and_keeps_all_headers(self):
         """Verify candidate-prefiltered parse_iff matches full import on selected points, retains all headers, and leaves physical_identity_reviewed false."""
         with tempfile.TemporaryDirectory() as t:
@@ -39,6 +41,7 @@ class CandidateImportTests(unittest.TestCase):
             args.candidate_population=population;args.candidate_carrier_codes=codes
             report=sherlock.parse_iff(source,namespace,args,narrow)
             before=pd.read_parquet(full/'track_points.parquet');after=pd.read_parquet(narrow/'track_points.parquet')
+            # Key '1' matches UAL2390 by callsign; key '2' matches KLAX->PHOG; key '3' (KSFO->KSEA) is excluded from points.
             selected=before[before.fltKey.isin(['1','2'])].reset_index(drop=True)
             pd.testing.assert_frame_equal(selected,after)
             pd.testing.assert_frame_equal(pd.read_parquet(full/'flight_headers.parquet'),pd.read_parquet(narrow/'flight_headers.parquet'))
@@ -55,6 +58,7 @@ class CandidateImportTests(unittest.TestCase):
             item=dict(status='complete',import_report=str(report),outputs=[dict(path=str(output),bytes=7)],import_selection_signature='A')
             self.assertTrue(download_month.completed(item,selection_signature='A'))
             self.assertFalse(download_month.completed(item,selection_signature='B'))
+            # National check (selection_signature=None) cannot be satisfied by a narrowed import.
             self.assertFalse(download_month.completed(item))
             item.pop('import_selection_signature')
             self.assertTrue(download_month.completed(item,selection_signature='A'))

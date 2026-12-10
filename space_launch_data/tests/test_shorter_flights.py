@@ -10,6 +10,7 @@ from plot_shorter_flights import individual_differences
 
 
 class ShorterFlightTests(unittest.TestCase):
+    """Test individual flight distance differences, equal-date control weights, and strict validation errors."""
     def fixture(self):
         """Build a synthetic case fixture with two target flights and three unequal-count control dates averaging 100 km."""
         rows=[]
@@ -23,6 +24,7 @@ class ShorterFlightTests(unittest.TestCase):
 
     def test_individual_shorter_flight_survives_positive_route_average(self):
         """Verify individual_differences preserves negative descriptive flight differences despite a positive mean without claiming causal shortening."""
+        # Target distances 80 and 140 vs 100 km equal-date baseline yield [-20, +40] (mean +10 km).
         result,peers=individual_differences(*self.fixture())
         self.assertGreater(result.signed_difference_km.mean(),0)
         self.assertEqual(result[result.signed_difference_km.lt(0)].flight_key.tolist(),["t0"])
@@ -32,6 +34,7 @@ class ShorterFlightTests(unittest.TestCase):
 
     def test_control_date_weights_do_not_depend_on_flight_counts(self):
         """Verify adding an extra flight to one control date leaves the equal-date control baseline unchanged at 100 km."""
+        # Equal date weight averages c1=90, c2=100, c3=110 -> 100 km regardless of extra flights in c1.
         m,c=self.fixture();extra=m[m.window_id.eq("c1")].copy()
         extra["flight_key"]="c1extra";extra["flight_id"]="c1extra"
         result,_=individual_differences(pd.concat([m,extra]),c)
@@ -45,6 +48,7 @@ class ShorterFlightTests(unittest.TestCase):
 
     def test_missing_control_is_not_silently_dropped(self):
         """Verify individual_differences raises ValueError when any listed fixed control window is absent."""
+        # Dropping control window c3 must fail explicitly rather than reweighting remaining dates.
         m,c=self.fixture()
         with self.assertRaisesRegex(ValueError,"Missing fixed"):
             individual_differences(m[m.window_id.ne("c3")],c)

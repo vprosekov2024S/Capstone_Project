@@ -13,6 +13,8 @@ from memo_tracks import track_metrics
 
 
 class CandidateTests(unittest.TestCase):
+    """Test suite for BTS-track association, airborne clipping, and candidate control windows."""
+
     def fixtures(self):
         """Construct synthetic header, diagnosis, block, BTS, and carrier-code DataFrames for association tests."""
         header=pd.DataFrame([dict(flight_id="a",callsign="SWA0012",origin_iata=None,estimated_origin_iata="AAA",
@@ -67,7 +69,7 @@ class CandidateTests(unittest.TestCase):
         t=pd.Timestamp("2026-07-01T10:00Z")
         frame=pd.DataFrame(dict(timestamp_utc=[t+pd.Timedelta(seconds=s) for s in [-600,0,60,120]],
             longitude=[0.,0.,.005,.01],latitude=0.,category=1))
-        self.assertFalse(track_metrics(frame)["track_quality_ok"])
+        self.assertFalse(track_metrics(frame)["track_quality_ok"])  # Pre-takeoff 600s ground gap fails full-track QC.
         clipped=frame[frame.timestamp_utc.ge(t)]
         match=dict(wheels_off_utc_derived=t,wheels_on_utc_derived=t+pd.Timedelta(seconds=120),
             candidate_origin="AAA",candidate_destination="BBB",bts_time_consistent=True,bts_key_unique=True,
@@ -83,7 +85,7 @@ class CandidateTests(unittest.TestCase):
         frame=pd.DataFrame(dict(timestamp_utc=pd.date_range(t,periods=3,freq="60s"),longitude=[0.,.005,.01],latitude=0.,category=1))
         match=dict(wheels_off_utc_derived=t-pd.Timedelta(seconds=121),wheels_on_utc_derived=frame.timestamp_utc.max(),
             candidate_origin="AAA",candidate_destination="BBB",bts_time_consistent=True,bts_key_unique=True,
-            origin_metadata_disagreement=False,destination_metadata_disagreement=False)
+            origin_metadata_disagreement=False,destination_metadata_disagreement=False)  # 121s start offset exceeds 120s airborne boundary screen.
         self.assertFalse(scope_evidence(frame,track_metrics(frame),match,{"AAA":dict(lon=0,lat=0),"BBB":dict(lon=.01,lat=0)})["airborne_scope_screen_pass"])
 
     def feature(self,start,end,event="event",identifier="block",launch_day=True):

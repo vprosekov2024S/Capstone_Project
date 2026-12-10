@@ -82,6 +82,7 @@ def _draw_zones(ax):
         polys = [coords] if geom.get("type") == "Polygon" else (coords if geom.get("type") == "MultiPolygon" else [])
         for poly in polys:
             ring = np.asarray(poly[0], dtype=float)
+            # Skip downrange Pacific hazard polygons south of 28N so the coastal map stays focused on Area A/B.
             if ring[:, 1].max() < 28:
                 continue
             ax.fill(ring[:, 0], ring[:, 1], facecolor=RED, edgecolor="#9B1B30", alpha=0.36, linewidth=2.0, zorder=3)
@@ -324,6 +325,7 @@ def slide07_what_tests_found(out: Path):
     ax1 = fig.add_axes([0.05, 0.12, 0.34, 0.69])
     _clean_ax(ax1)
     ax1.set_yticks([])
+    # Display the 5th-95th percentile mission-clustered permutation null range alongside the observed shift.
     null_lo, null_hi = perm["permutation_null_p05_p95_abs_121w_km"]
     obs = perm["observed_mean_abs_121w_shift_km"]
     ax1.bar(["Normal\nDays", "Launch\nDays"], [(null_lo + null_hi)/2, obs], color=[GRAY, BLUE], width=0.52)
@@ -372,6 +374,7 @@ def slide08_future_estimates(out: Path):
     x = np.arange(len(h_vals))
     w = 0.25
 
+    # External-literature scenario bars (not observed Vandenberg causal effects).
     fig = _new_slide("Estimated Flights Rerouted: 1, 3 & 5 Years")
 
     ax1 = fig.add_axes([0.05, 0.12, 0.50, 0.69])

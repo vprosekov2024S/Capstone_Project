@@ -1,3 +1,4 @@
+"""Unit tests for launch calendar Pacific-date boundaries, monthly counts, and peer coverage design."""
 import sys
 from pathlib import Path
 import unittest
@@ -16,8 +17,11 @@ def records(rows):
 
 
 class ExpansionReadinessTests(unittest.TestCase):
+    """Test suite for launch calendar deduplication, Pacific date conversion, and peer sampling."""
+
     def test_august_utc_launch_stays_in_july_pacific(self):
         """Verify an August UTC launch timestamp resolves to July in Pacific date counts."""
+        # 2026-08-01T03:08:43Z is 2026-07-31 20:08:43 PDT in America/Los_Angeles.
         f = launch_calendar(records([['a', 'A', 3, '2026-08-01T03:08:43Z']]))
         self.assertEqual(f.iloc[0].pacific_date, '2026-07-31')
         c = month_counts(f, ['2026-07', '2026-08'], True)
@@ -26,9 +30,9 @@ class ExpansionReadinessTests(unittest.TestCase):
     def test_two_launches_one_day_and_repeated_source_row(self):
         """Verify duplicate launch rows deduplicate while distinct launches on one day count separately."""
         f = launch_calendar(records([['a', 'A', 3, '2026-06-15T15:00Z'],
-                                     ['a', 'A', 3, '2026-06-15T15:00Z'],
-                                     ['b', 'B', 4, '2026-06-15T18:00Z'],
-                                     ['c', 'C', 1, '2026-06-16T15:00Z']]))
+                                     ['a', 'A', 3, '2026-06-15T15:00Z'],  # Duplicate launch_id 'a' row.
+                                     ['b', 'B', 4, '2026-06-15T18:00Z'],  # Same Pacific day, distinct launch_id.
+                                     ['c', 'C', 1, '2026-06-16T15:00Z']]))  # Status 1 is non-completed.
         c = month_counts(f, ['2026-06'], True).iloc[0]
         self.assertEqual(c.completed_catalog_launches, 2)
         self.assertEqual(c.distinct_pacific_launch_days, 1)
@@ -62,6 +66,7 @@ class ExpansionReadinessTests(unittest.TestCase):
         f = launch_calendar(records([['a', 'A', 3, '2026-06-15T15:34:35Z']]))
         events, peers = coverage_design(f, '2026-06')
         self.assertEqual(events.iloc[0].calendar_quiet_peer_dates, 4)
+        # All 4 June Mondays around 2026-06-15 are kept, while only the 3 nearest request track extraction.
         self.assertEqual(set(peers.loc[peers.requested_track_sample, 'candidate_date']),
                          {'2026-06-08', '2026-06-22', '2026-06-29'})
         self.assertEqual(len(peers), 4)

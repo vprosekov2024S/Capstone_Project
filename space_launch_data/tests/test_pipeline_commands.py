@@ -1,3 +1,4 @@
+"""Unit tests for lazy pipeline subcommand registration and dispatch."""
 import argparse
 import contextlib
 import io
@@ -11,6 +12,7 @@ import pipeline_commands as commands
 
 
 class CommandRegistryTests(unittest.TestCase):
+    """Test lazy module importing, subcommand argument binding, and builtin delegation in pipeline_commands."""
     def parser(self,argv):
         """Build an ArgumentParser registered with pipeline_commands subcommands for argv."""
         parser=argparse.ArgumentParser()
@@ -19,6 +21,7 @@ class CommandRegistryTests(unittest.TestCase):
 
     def test_global_help_does_not_import_analysis_dependencies(self):
         """Verify parsing --help lists registered subcommands without importing command modules."""
+        # Top-level --help must stay fast and free of heavy analysis imports.
         with patch.object(commands,'import_module') as load:
             parser=self.parser(['--help'])
             with contextlib.redirect_stdout(io.StringIO()) as text, self.assertRaises(SystemExit) as result:
@@ -39,6 +42,7 @@ class CommandRegistryTests(unittest.TestCase):
 
     def test_dispatch_preserves_nondefault_entrypoint(self):
         """Verify dispatch invokes the configured entrypoint function such as prepare instead of run."""
+        # prepare-pacific-case-validation configures entrypoint='prepare' rather than default 'run'.
         module=Mock()
         with patch.object(commands,'import_module',return_value=module):
             args=argparse.Namespace(command='prepare-pacific-case-validation')
@@ -55,6 +59,7 @@ class CommandRegistryTests(unittest.TestCase):
 
     def test_registry_names_are_unique_and_do_not_shadow_builtins(self):
         """Verify registered command names are unique and exclude builtin runner command names."""
+        # BY_NAME must match COMMANDS length with no collisions against pipeline.py builtins.
         self.assertEqual(len(commands.BY_NAME),len(commands.COMMANDS))
         self.assertFalse({'run','plan'}&set(commands.BY_NAME))
 

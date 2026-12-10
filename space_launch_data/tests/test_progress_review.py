@@ -11,6 +11,7 @@ import pipeline
 
 
 class ProgressReviewTests(unittest.TestCase):
+    """Test endpoint-tolerance gating, string-boolean guards, and episode position classification."""
     def fixture(self):
         """Return a synthetic target comparison DataFrame with passing, endpoint-failed, and incomplete rows."""
         return pd.DataFrame(dict(target_id=['a','b','c'],variant=DEFAULT_VARIANT,
@@ -19,6 +20,7 @@ class ProgressReviewTests(unittest.TestCase):
 
     def test_failed_endpoint_withholds_number_and_preserves_population_and_raw_signs(self):
         """Verify presentation_comparisons withholds display differences for failed endpoints while preserving raw signs and flags."""
+        # Only target 'a' passes both fixed-membership and 10 km endpoint checks; 'b' and 'c' keep NaN display values.
         f=self.fixture();before=f.copy(deep=True);out=presentation_comparisons(f)
         self.assertEqual(out.target_id.tolist(),['a','b','c'])
         self.assertEqual(out.presentation_status.tolist(),['exploratory_screen_pass','endpoint_review_required','segment_unavailable'])
@@ -30,6 +32,7 @@ class ProgressReviewTests(unittest.TestCase):
 
     def test_false_string_is_not_a_pass_and_missing_is_not_zero(self):
         """Verify string false and None tolerance values withhold display differences instead of passing."""
+        # Non-empty strings like 'False' are truthy in Python; parser must reject them explicitly.
         f=self.fixture();f['within_existing_10km_endpoint_tolerance']=['False','false',None]
         self.assertTrue(presentation_comparisons(f).display_segment_difference_km.isna().all())
 
@@ -42,6 +45,7 @@ class ProgressReviewTests(unittest.TestCase):
 
     def test_episode_boundaries_and_missing_scope(self):
         """Verify episode_position classifies outside, inside, partly overlapping, and unavailable segments."""
+        # Ending at 00:00Z when the segment begins at 00:00Z is outside under half-open [start, end).
         self.assertEqual(episode_position('2026-07-31T23:55Z','2026-08-01T00:00Z','2026-08-01T00:00Z','2026-08-01T01:00Z'),'outside_segment')
         self.assertEqual(episode_position('2026-08-01T00:30Z','2026-08-01T00:40Z','2026-08-01T00:00Z','2026-08-01T01:00Z'),'inside_segment')
         self.assertEqual(episode_position('2026-07-31T23:55Z','2026-08-01T00:05Z','2026-08-01T00:00Z','2026-08-01T01:00Z'),'partly_overlaps_segment')

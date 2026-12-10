@@ -16,8 +16,10 @@ from coastal_feasibility import GEOD
 
 
 class ArrivalTests(unittest.TestCase):
+    """Test arrival-segment gate clipping, gap QC, and truncated-tail handling."""
     def track(self):
         """Build a synthetic eastbound arrival track DataFrame crossing -121 degrees longitude."""
+        # 121 points at 30s spacing span -124W to -118W across UTC midnight on 2026-08-31.
         return pd.DataFrame(dict(longitude=np.linspace(-124,-118,121),latitude=33.,category=1,
             timestamp_utc=pd.date_range('2026-08-31T23:50Z',periods=121,freq='30s')))
 
@@ -50,6 +52,7 @@ class ArrivalTests(unittest.TestCase):
 
 
 class PlanTests(unittest.TestCase):
+    """Test operations-plan parsing, pre-start revision selection, and fixed control dates."""
     def event(self):
         """Return a synthetic Vandenberg Starlink launch metadata dictionary."""
         return dict(launch_id='e',name='Falcon 9 Block 5 | Starlink Group 17-54',pacific_date='2026-06-15')
@@ -77,6 +80,7 @@ class PlanTests(unittest.TestCase):
             rows.extend(plan_intervals(self.text(),self.event(),issue,url,'p'))
         f=pd.DataFrame(rows)
         for c in ['issued_utc','start_utc','end_utc']:f[c]=pd.to_datetime(f[c],utc=True)
+        # Issue c at 15:00Z is after window start (14:00Z) so pre-start revision b (13:00Z) wins.
         chosen=select_plan_windows(f,pd.DataFrame([self.event()])).iloc[0]
         self.assertEqual(chosen.url,'b');self.assertEqual(chosen.attempt_label,'primary')
         event=self.event();event['pacific_date']='2026-06-17'
@@ -97,6 +101,7 @@ class PlanTests(unittest.TestCase):
 
 
 class PeerTests(unittest.TestCase):
+    """Test fixed-peer missingness guards and pipeline dispatch for expanded-pacific-review."""
     def fixture(self):
         """Create a synthetic usable target segment and three matched control-window peer segments."""
         t=dict(flight_key='t',aircraft_type='B738',pacific_hour=8,status='observed_coastal_segment',distance_km=200.,
@@ -112,6 +117,7 @@ class PeerTests(unittest.TestCase):
 
     def test_missing_peer_identity_blocks_and_equal_dates_stay_equal(self):
         """Verify safe_fixed_comparison computes zero difference on balanced fixtures and blocks when a peer is unusable."""
+        # Equal-date control average is (100 + 200 + 300) / 3 = 200 km, matching target distance.
         t,p=self.fixture();self.assertEqual(safe_fixed_comparison(t,p,['a','b','c'])['signed_difference_km'],0.)
         p.loc[1,'measurement_candidate_usable']=False
         self.assertEqual(safe_fixed_comparison(t,p,['a','b','c'])['status'],'missing_target_or_fixed_peer_segment')
@@ -125,11 +131,13 @@ class PeerTests(unittest.TestCase):
 
 
 class MatchingTests(unittest.TestCase):
+    """Test ambiguity rejection when multiple BTS journeys match one Sherlock source."""
     def test_one_source_supporting_two_bts_journeys_never_becomes_usable(self):
         """Verify a single Sherlock track matching two BTS journeys produces no usable measurement candidates or reviewed identities."""
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);filtered=root/'filtered';clean=root/'clean';filtered.mkdir();clean.mkdir()
             origin=pd.Timestamp('2026-06-15T12:00Z');arrival=pd.Timestamp('2026-06-15T14:00Z')
+            # Both BTS rows share carrier UA and flight number 1, creating an ambiguous 1-to-2 source match.
             bts=pd.DataFrame([dict(flight_key=k,Reporting_Airline='UA',Flight_Number_Reporting_Airline=1,Origin='LAX',Dest='HNL',
                 completed_nondiverted=True,scheduled_departure_utc=origin,wheels_off_utc_derived=origin,
                 wheels_on_utc_derived=arrival,WheelsOff=500,WheelsOn=400,Tail_Number='N1') for k in ['journey1','journey2']])

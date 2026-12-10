@@ -52,6 +52,7 @@ def extract_raw(path,keys,target):
     """Bounded records selected by exact record-type/key, with original line numbers."""
     keys=sorted({str(k) for k in keys})
     if not keys or not all(re.fullmatch(r'\d+',k) for k in keys):raise ValueError('Numeric raw fltKey values required')
+    # Match only IFF record types 2 (header) and 3 (track point) for the requested numeric fltKeys.
     pattern='^[23],[^,]*,('+('|'.join(keys))+'),'
     with target.open('wb') as stream:
         process=subprocess.Popen(['gzip','-dc',str(path)],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
@@ -61,6 +62,7 @@ def extract_raw(path,keys,target):
             _,error=process.communicate()
         except BaseException:
             process.kill();process.wait();raise
+    # ripgrep exits 1 when no lines match; any other non-zero exit indicates a scan failure.
     if process.returncode or result.returncode not in [0,1]:raise ValueError('Raw extraction failed: '+error.decode(errors='replace')[:250])
     print('Raw scan completed: '+path.name,flush=True)
     return dict(path=str(path),snapshot=str(target),selected_keys=keys)
@@ -72,6 +74,7 @@ def rich_context(path,requests):
     if not {'flight_id','timestamp_utc',*FIELDS}<=set(schema.names):raise ValueError('Missing enriched source fields')
     db=duckdb.connect()
     try:
+        # Force DuckDB session timezone to UTC before evaluating BETWEEN on Parquet timestamps.
         db.execute("SET TimeZone='UTC'");db.register('requests',requests[['source_flight_id','association_id','a','b']])
         return db.execute('''SELECT t.*,r.association_id FROM read_parquet(?) t JOIN requests r
             ON t.flight_id=r.source_flight_id WHERE t.timestamp_utc BETWEEN r.a AND r.b
@@ -91,6 +94,7 @@ def pair_metrics(before,after):
     """Compute elapsed seconds, geodesic implied speed in knots, and source/status transitions across a rejected point pair."""
     dt=(pd.Timestamp(after['timestamp_utc'])-pd.Timestamp(before['timestamp_utc'])).total_seconds()
     if dt<=0:raise ValueError('Rejected-link points must have increasing timestamps')
+    # Convert WGS84 meters to nautical miles (1852 m) and implied ground speed in knots.
     meters=GEOD.inv(before['longitude'],before['latitude'],after['longitude'],after['latitude'])[2]
     return dict(dt_seconds=dt,implied_speed_knots=float(meters/1852*3600/dt),
         source_changed=before['source']!=after['source'],prior_status_one=before.get('track_status')=='1',

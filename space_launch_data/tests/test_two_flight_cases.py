@@ -18,6 +18,7 @@ import pipeline
 
 
 class TraceTests(unittest.TestCase):
+    """Test ADS-B trace decoding, link QC flags, cross-provider interpolation, and trace selection."""
     def trace(self,rows=None):
         """Decode a synthetic ADS-B trace dict into a DataFrame using decode_trace."""
         if rows is None:rows=[self.row(0,0),self.row(60,.01),self.row(120,.02)]
@@ -67,6 +68,7 @@ class TraceTests(unittest.TestCase):
 
     def test_gap_limit_and_rejected_speed_are_unchanged(self):
         """Verify link_quality accepts links up to exactly 120 seconds and rejects gaps over 120 seconds or excessive implied speeds."""
+        # Exact 120s passes; 120.001s gap and 1-degree/1s jump (>750 kt) fail QC.
         self.assertTrue(link_quality(self.trace([self.row(0,0),self.row(120,.01)]),'UAL2390')[1][0])
         self.assertFalse(link_quality(self.trace([self.row(0,0),self.row(120.001,.01)]),'UAL2390')[1][0])
         self.assertFalse(link_quality(self.trace([self.row(0,0),self.row(1,1)]),'UAL2390')[1][0])
@@ -86,6 +88,7 @@ class TraceTests(unittest.TestCase):
 
     def test_adjacent_interpolation_without_extrapolation_or_repair(self):
         """Verify compare_positions interpolates strictly inside adjacent brackets without extrapolation while keeping repair_applied and physical_identity_reviewed false."""
+        # Offsets -1 and 121 fall outside [0, 120] and must not extrapolate; offset 30 interpolates to 0.005 lon.
         result,_=compare_positions(self.original(-1,30,121),self.trace(),'UAL2390')
         self.assertEqual(result.other_provider_comparison_status.tolist(),['no_other_provider_bracket','other_provider_position_comparison','no_other_provider_bracket'])
         self.assertAlmostEqual(result.iloc[1].other_longitude,.005,places=7)
@@ -112,6 +115,7 @@ class TraceTests(unittest.TestCase):
 
 
 class SourceAndChronologyTests(unittest.TestCase):
+    """Test route evolution, mission envelope timelines, split-archive reading, and CLI dispatch."""
     def routes(self,routes=('A..B',None,'A..C')):
         """Build a synthetic route-message DataFrame for UAL2390 at one-minute intervals."""
         return pd.DataFrame([dict(timestamp_utc=pd.Timestamp('2026-07-14T01:00Z')+pd.Timedelta(minutes=i),raw_line=i,callsign='UAL2390',category=1,route=r) for i,r in enumerate(routes)])
@@ -161,6 +165,7 @@ class SourceAndChronologyTests(unittest.TestCase):
             paths=[Path(directory)/str(i) for i in range(2)]
             paths[0].write_bytes(b'abc');paths[1].write_bytes(b'defg');stream=Joined(paths)
             try:
+                # Read 5 bytes spanning the 3-byte part 0 ('abc') and first 2 bytes of part 1 ('de').
                 self.assertEqual(stream.read(5),b'abcde');self.assertEqual(stream.tell(),5)
                 stream.seek(-4,2);self.assertEqual(stream.read(),b'defg');self.assertEqual(stream.read(2),b'')
                 with self.assertRaises(ValueError):stream.seek(0,3)

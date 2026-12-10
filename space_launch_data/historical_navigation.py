@@ -50,6 +50,7 @@ def coordinate_token(token):
 
 
 class Navigation:
+    """Dated FAA NASR navigation index for resolving route fixes, navaids, airports, and airways."""
     def __init__(self,root,cycle):
         """Load dated NASR fix, navaid, airport, airway, and procedure tables for `cycle`."""
         self.cycle=cycle;self.points=defaultdict(list);self.procedures=set();self.source_audit=[]

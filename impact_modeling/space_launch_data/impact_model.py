@@ -23,10 +23,12 @@ MATCH_COLUMNS = ['window_id', 'flight_id', 'control_flight_id', 'measurement_sco
 
 
 def true(value):
+    """Return True if a CSV string attestation represents boolean true."""
     return str(value).strip().lower() == 'true'
 
 
 def fingerprint(path):
+    """Return resolved path, byte size, and SHA-256 hash for an input artifact."""
     with path.open('rb') as f:
         digest = hashlib.file_digest(f, 'sha256').hexdigest()
     return dict(path=str(path.resolve()), bytes=path.stat().st_size, sha256=digest)
@@ -51,6 +53,7 @@ def metrics(frame, max_gap_s=120, max_speed_knots=750):
     lon, lat = g.longitude.to_numpy(), g.latitude.to_numpy()
     dt = np.diff(t)
     if len(g) > 1:
+        # Compute WGS84 geodesic distances between consecutive points and enforce QC limits (120s, 750kt).
         _,_,meters = GEOD.inv(lon[:-1],lat[:-1],lon[1:],lat[1:])
         km = meters/1000
         speed = np.divide(km/1.852*3600, dt, out=np.full(len(dt),np.inf),where=dt>0)
@@ -69,6 +72,7 @@ def metrics(frame, max_gap_s=120, max_speed_knots=750):
 
 
 def xyz(lon, lat):
+    """Project geographic lon/lat degrees onto 3D unit-sphere Cartesian coordinates for cKDTree."""
     lo, la = np.radians(lon), np.radians(lat)
     return np.column_stack([np.cos(la)*np.cos(lo),np.cos(la)*np.sin(lo),np.sin(la)])
 
@@ -88,7 +92,9 @@ def reference_index(track, spacing_km=1):
 
 
 def displacement(track, index):
+    """Return WGS84 geodesic surface distance (km) from each track point to its nearest reference vertex."""
     tree, xy = index
+    # Query the 3D chord-distance cKDTree, then recompute exact WGS84 geodesic distance in km.
     _, pos = tree.query(xyz(track[:,1],track[:,2]))
     _,_,meters = GEOD.inv(track[:,1],track[:,2],xy[pos,0],xy[pos,1])
     return meters/1000
@@ -113,10 +119,12 @@ def onset(track, distance, threshold_km, max_gap_s=120, sustained_s=120, min_poi
 
 
 def stamp(seconds):
+    """Format Unix epoch seconds as an ISO-8601 UTC timestamp, or None if missing."""
     return pd.to_datetime(seconds,unit='s',utc=True).isoformat() if seconds is not None else None
 
 
 def timing(on, window):
+    """Classify the displacement onset interval relative to the half-open restriction [start, end)."""
     if not on:
         return 'no_sustained_displacement'
     start, end = window.start.timestamp(),window.end.timestamp()
@@ -168,6 +176,7 @@ def independent_expected(expected, fid, window, on=None):
 
 
 def validate_matches(path, lookup):
+    """Load and validate matched target/control pairs, review flags, and measurement scopes."""
     f = pd.read_csv(path,dtype=str,keep_default_na=False)
     if not set(MATCH_COLUMNS)<=set(f):
         raise ValueError('Missing match columns: '+str(sorted(set(MATCH_COLUMNS)-set(f))))
@@ -222,11 +231,13 @@ def cache_tracks(paths, ids, folder, args):
     result = {}
     current, values = None,[]
     def save(fid, rows):
+        """Compute QC metrics for one sorted flight and cache its trajectory array to NPZ."""
         frame = pd.DataFrame(rows,columns=columns)
         m, track, seg = metrics(frame,args.max_gap_seconds,args.max_speed_knots)
         name = hashlib.sha256(fid.encode()).hexdigest()+'.npz'
         np.savez_compressed(folder/name,track=track)
         result[fid] = dict(metrics=m,path=folder/name)
+    # Stream sorted DuckDB rows in chunks so only one flight's points sit in Python lists at a time.
     while batch := cursor.fetchmany(100000):
         for row in batch:
             if current is not None and row[0]!=current:
@@ -241,11 +252,13 @@ def cache_tracks(paths, ids, folder, args):
 
 
 def load_track(cache,fid):
+    """Load a cached flight trajectory array [epoch_s, lon, lat] from its temporary NPZ."""
     with np.load(cache[fid]['path']) as z:
         return z['track'].copy()
 
 
 def run(args):
+    """Evaluate matched flight/control pairs and write track QC, audit, and measurement outputs."""
     out = args.out.resolve()
     inputs = [*args.tracks,args.windows,args.links,args.matches]
     if args.expected_passages:
@@ -385,6 +398,7 @@ def run(args):
 
 
 def main(argv=None):
+    """Parse CLI arguments, write empty match templates if requested, or execute pair measurement."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--write-templates',type=Path)
     p.add_argument('--tracks',nargs='+',type=Path)

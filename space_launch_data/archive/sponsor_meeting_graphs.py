@@ -31,11 +31,13 @@ def region_figure(args,out):
     airports=[r for r in provenance['inputs'] if Path(r['path']).name=='airports.parquet']
     if len(airports)!=1:raise ValueError('Need one recorded airport source')
     source=Path(airports[0]['path'])
+    # Verify the recorded airport snapshot SHA-256 and fixed gate geometry before plotting.
     if identity(source)['sha256']!=airports[0]['sha256']:raise ValueError('Airport source changed')
     airports=airport_lookup(pd.read_parquet(source));origin=(airports['LAX']['lon'],airports['LAX']['lat'])
     design=provenance['gate_design'];radius=design['departure_radius_km']
     if radius!=75 or design['primary_exit_longitude']!=-121.:raise ValueError('Update the brief for a changed study design')
     if set(design['exit_sensitivities'])!={-120.,-121.,-122.}:raise ValueError('Study endpoint design changed')
+    # Trace the 75 km WGS84 departure circle around LAX at 1-degree azimuth steps.
     azimuths=np.linspace(0,360,361)
     circle=np.array([GEOD.fwd(*origin,float(azimuth),radius*1000)[:2] for azimuth in azimuths])
     definitions=[('Short coastal',-120.,BLUE),('Main coastal',-121.,TEAL),('Longer coastal',-122.,ORANGE)]
@@ -100,6 +102,7 @@ def run(args):
     event_id='e09f254f-18bc-4985-963e-6075fa3d7a1c'
     event_blocks=[b for b in all_blocks if b['properties']['event_id']==event_id]
     bars=published_bars(envelopes,event_blocks);a,b=bars[0][1:3]
+    # Select published component blocks overlapping the [a, b) mission envelope interval.
     primary=[f for f in event_blocks if pd.Timestamp(f['properties']['start_utc'])<b and pd.Timestamp(f['properties']['end_utc'])>a]
     fig,ax=plt.subplots(figsize=(4.9,3.25),layout='constrained')
     land_layer(ax,json.loads(args.land.read_text()),(-121.0,-118.0,32.35,34.95))
@@ -112,6 +115,7 @@ def run(args):
         f,invalid,_,conflicts,_,_,_,good=segment_data(frame)
         if invalid or conflicts:raise ValueError('Case map source has invalid/conflicting coordinates')
         xy=f[['longitude','latitude']].to_numpy();segments=np.stack([xy[:-1],xy[1:]],axis=1)
+        # Plot only QC-accepted links and mark the first rejected jump instead of bridging it.
         ax.add_collection(LineCollection(segments[good],colors=color,linewidths=1.7,zorder=4))
         rejected=np.flatnonzero(~good)
         if len(rejected) and not simple:

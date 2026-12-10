@@ -106,7 +106,9 @@ def snapshot(folder):
     return [file_id(p) for p in sorted(Path(folder).rglob("*")) if p.is_file() and p.name!="log.txt"]
 
 
-class StageError(RuntimeError):pass
+class StageError(RuntimeError):
+    """Raised when a pipeline stage subprocess exits non-zero or violates stage invariants."""
+    pass
 
 
 @contextmanager
@@ -135,6 +137,7 @@ def stop_process(process,sig):
 
 
 class Runner:
+    """Manage fingerprinted pipeline stage execution, resume state, and artifact locking."""
     def __init__(self,root,config,resume=False,retry_incomplete=False):
         """Initialize or resume a pipeline run directory, verifying config fingerprint and recording runtime metadata."""
         self.root=Path(root).resolve();self.config=config;self.retry_incomplete=retry_incomplete

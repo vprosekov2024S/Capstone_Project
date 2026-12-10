@@ -1,3 +1,4 @@
+"""Unit tests for flight normalization, weather/launch collection, HTTP caching, and panel aggregation."""
 import json
 import tempfile
 import unittest
@@ -22,8 +23,11 @@ def fixture_flight(**updates):
 
 
 class TestProcessing(unittest.TestCase):
+    """Test suite for BTS flight normalization, weather/launch ingestion, and HTTP cache validation."""
+
     def test_cross_midnight_and_more_than_day_delay(self):
         """Verify normalize_flights handles cross-midnight local times, multi-day delays, and column renaming."""
+        # DepDelay=1500 min (25h) pushes 01:30 EST on 2025-01-01 to 07:30Z on 2025-01-02 (2024-12-31 Pacific).
         f = c.normalize_flights(pd.DataFrame([fixture_flight()]), {'JFK':'America/New_York'})
         self.assertEqual(f.iloc[0].scheduled_departure_pacific_date, '2024-12-31')
         self.assertEqual(str(f.iloc[0].actual_departure_utc_derived), '2025-01-02 07:30:00+00:00')
@@ -39,8 +43,8 @@ class TestProcessing(unittest.TestCase):
 
     def test_dst_ambiguous_nonexistent_and_unknown_airport(self):
         """Verify ambiguous DST, nonexistent DST, and unknown airport times are marked departure_time_unresolved."""
-        rows = [fixture_flight(FlightDate='2025-11-02', CRSDepTime='0130'),
-                fixture_flight(FlightDate='2025-03-09', CRSDepTime='0230'),
+        rows = [fixture_flight(FlightDate='2025-11-02', CRSDepTime='0130'),  # Fall-back ambiguous DST hour.
+                fixture_flight(FlightDate='2025-03-09', CRSDepTime='0230'),  # Spring-forward nonexistent DST hour.
                 fixture_flight(Origin='ZZZ')]
         f = c.normalize_flights(pd.DataFrame(rows), {'JFK':'America/New_York'})
         self.assertTrue(f.departure_time_unresolved.all())

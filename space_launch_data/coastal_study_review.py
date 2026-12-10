@@ -20,6 +20,7 @@ def overlapping_components(features,start,end):
     """Return published restriction features overlapping the [start, end) UTC interval."""
     start,end=pd.Timestamp(start),pd.Timestamp(end)
     if end<=start:raise ValueError('Positive study interval required')
+    # Half-open [start, end) overlap check: block starts before end and ends after start.
     return [f for f in features if pd.Timestamp(f['properties']['start_utc'])<end and pd.Timestamp(f['properties']['end_utc'])>start]
 
 
@@ -59,6 +60,7 @@ def validate_weather_snapshot(root,samples,out):
         if not a[field].equals(b[field]):raise ValueError('Weather unit/level metadata mismatch')
     if not pd.to_datetime(a.analysis_utc,utc=True).equals(pd.to_datetime(b.analysis_utc,utc=True)):
         raise ValueError('Weather analysis validity timestamp mismatch')
+    # Reject any pre-marked approval flag; f000 model output cannot establish weather clearance.
     if samples.weather_reviewed.map(__import__('memo_common').is_true).any():raise ValueError('Model collection cannot establish weather review')
     pd.DataFrame(checks).to_csv(out/'gfs_decode_validation.csv',index=False)
     return len(checks)

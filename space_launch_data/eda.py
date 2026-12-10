@@ -148,6 +148,7 @@ def sherlock_exclusion_marks(ax, dates):
 
 
 class Figures:
+    """Manage PNG/SVG figure output and caption metadata for a monthly EDA run."""
     def __init__(self, out, month):
         """Initialize the figure output directory and figure metadata list."""
         self.out, self.month, self.items = out, month, []

@@ -10,6 +10,8 @@ import pipeline
 
 
 class CoastalWeatherTests(unittest.TestCase):
+    """Test suite for endpoint surface weather sampling and fixed control-date pairing."""
+
     def fixtures(self):
         """Build synthetic population, scope, and LAX/HNL surface weather DataFrames."""
         population=pd.DataFrame([dict(flight_key=k,association_id=k,window_id=w,role=r,aircraft_type='B738',pacific_hour=18)
@@ -24,14 +26,14 @@ class CoastalWeatherTests(unittest.TestCase):
         p,s,w=self.fixtures();r=endpoint_samples(p,s,w)
         h=r[r.flight_key.eq('t')&r.station.eq('HNL')].iloc[0]
         self.assertEqual(h.sample_start_utc,pd.Timestamp('2026-07-14T07:00Z'))
-        self.assertEqual(h.sample_end_utc,pd.Timestamp('2026-07-14T08:00Z'))
+        self.assertEqual(h.sample_end_utc,pd.Timestamp('2026-07-14T08:00Z'))  # Brackets 07:30Z arrival UTC.
         self.assertTrue(h.bracketed_without_large_gap)
         self.assertFalse(h.weather_reviewed);self.assertFalse(h.enroute_weather_available)
 
     def test_variable_direction_does_not_become_zero_wind_or_drop_peer(self):
         """Verify missing wind direction or VRB METAR keeps wind incomplete while preserving all fixed control pairs."""
         p,s,w=self.fixtures();w.loc[w.station.eq('HNL'),'drct']='M';w.loc[w.station.eq('HNL'),'metar']='PHNL VRB04KT'
-        r=endpoint_samples(p,s,w);self.assertFalse(r[r.station.eq('HNL')].wind_complete.any())
+        r=endpoint_samples(p,s,w);self.assertFalse(r[r.station.eq('HNL')].wind_complete.any())  # Missing/VRB direction stays incomplete, not 0 deg.
         pairs=fixed_surface_pairs(p,r,['control1','control2','control3'])
         self.assertEqual(set(pairs.control_flight_key),{'c1','c2','c3'})
         self.assertEqual(len(pairs),6)
@@ -56,6 +58,7 @@ class CoastalWeatherTests(unittest.TestCase):
         """Verify omitting a fixed control date flags missing_fixed_control_windows and rejects mismatched expected control lists."""
         p,s,w=self.fixtures();p=p[p.window_id.ne('control2')]
         r=endpoint_samples(p,s,w)
+        # Missing fixed control2 date remains flagged rather than silently dropped from expected slots.
         pairs=fixed_surface_pairs(p,r,['control1','control2','control3'])
         self.assertFalse(pairs.all_fixed_control_dates_present.any())
         self.assertTrue(pairs.missing_fixed_control_windows.eq('control2').all())

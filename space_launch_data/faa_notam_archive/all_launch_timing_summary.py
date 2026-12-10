@@ -28,6 +28,7 @@ NAMES = {  # UTC date of the Launch Library NET -> launch
 
 
 def load():
+    """Load July and partial June/August ZLA notices, filter to primary windows, and compute NET offsets."""
     j = pd.read_csv(HERE / "notams_2026-07_ZLA.csv", dtype=str, keep_default_na=False)
     a = pd.read_csv(HERE / "notams_2026-06_08_ZLA_partial.csv", dtype=str, keep_default_na=False)
     d = pd.concat([j[["notam_number", "ll2_net_utc", "area", "status", "start_utc", "cancel_utc", "end_utc"]],
@@ -35,10 +36,12 @@ def load():
                   ignore_index=True)
     for c in ("ll2_net_utc", "start_utc", "cancel_utc", "end_utc"):
         d[c] = pd.to_datetime(d[c].replace("", pd.NA))
+    # Deduplicate rows that appear across both overlapping archive extracts for the same notice start.
     d = d.drop_duplicates(subset=["notam_number", "ll2_net_utc", "start_utc"])
     d = d[(d.start_utc <= d.ll2_net_utc) & (d.ll2_net_utc <= d.end_utc)].copy()  # primary notices
     d["launch"] = d.ll2_net_utc.dt.strftime("%Y-%m-%d").map(NAMES)
     assert d.launch.notna().all(), d[d.launch.isna()]
+    # Express cancellation and printed end times in minutes relative to scheduled liftoff (NET).
     m = lambda x: (x - d.ll2_net_utc).dt.total_seconds() / 60
     d["cancel_min_after_net"] = m(d.cancel_utc)
     d["printed_end_min_after_net"] = m(d.end_utc)
@@ -47,6 +50,7 @@ def load():
 
 
 def main():
+    """Aggregate primary notice timing by launch, write summary CSV, and save log-scale timing plot."""
     d = load()
     rows = []
     for (name, net), g in d.groupby(["launch", "ll2_net_utc"]):
@@ -79,6 +83,7 @@ def main():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     fig, ax = plt.subplots(figsize=(8, 8.5))
+    # Plot log-scale elapsed minutes from NET so early cancellations and multi-hour printed ends fit together.
     y = np.arange(len(s))[::-1]
     for yi, r in zip(y, s.itertuples()):
         ax.plot([1, r.printed_end_min], [yi, yi], color="0.85", lw=3, zorder=1)

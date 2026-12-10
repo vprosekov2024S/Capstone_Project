@@ -29,16 +29,21 @@ PLAN_COLS = ['flight_id','fileset','fltKey','timestamp_utc','callsign','aircraft
 
 
 class SherlockError(RuntimeError):
+    """Raised when Sherlock API requests, credentials, filenames, or inputs fail validation."""
     pass
 
 
 class NoRedirect(HTTPRedirectHandler):
+    """HTTP redirect handler that refuses redirects to prevent credential leakage."""
+
     def redirect_request(self, *args, **kwargs):
+        """Block automatic HTTP redirects so session headers are never forwarded."""
         # Do not forward tokens to a login page or to a different host.
         return None
 
 
 def request(path, params=None):
+    """Send an authenticated GET request to NASA Sherlock without following redirects."""
     token = os.environ.get('SHERLOCK_TOKEN', '').strip()
     cookie = os.environ.get('SHERLOCK_COOKIE', '').strip()
     if not token and not cookie:
@@ -68,6 +73,7 @@ def request(path, params=None):
 
 
 def search(args):
+    """Query the documented Sherlock file-search API and optionally extract remote path fields."""
     if args.end < args.start:
         raise SherlockError('End date must not precede start date')
     out = args.out
@@ -83,6 +89,7 @@ def search(args):
         return
     found = set()
     def visit(obj):
+        """Recursively traverse JSON dicts/lists to collect valid absolute remote file paths."""
         if isinstance(obj, dict):
             value = obj.get(args.path_field)
             if isinstance(value, str) and value.startswith('/') and '\n' not in value and '\r' not in value:
@@ -100,6 +107,7 @@ def search(args):
 
 
 def download(args):
+    """Download listed Sherlock remote paths sequentially with content-sniffing and manifest output."""
     if getattr(args, 'prompt_cookie', False):
         os.environ['SHERLOCK_COOKIE'] = getpass.getpass('Paste your Sherlock request Cookie header VALUE (hidden; local only): ').strip()
     paths = getattr(args, 'remote_paths', None)
@@ -112,6 +120,7 @@ def download(args):
     args.out.mkdir(parents=True, exist_ok=True)
     manifest = []
     for remote in paths[:args.max_files]:
+        # Key temporary and fallback filenames by SHA-256 of the remote path to avoid collisions.
         tag = hashlib.sha256(remote.encode()).hexdigest()[:16]
         target = args.out / (tag + '.download')
         part = target.with_suffix('.part')
@@ -151,6 +160,7 @@ def download(args):
 
 
 def direct_remote_path(url):
+    """Extract and validate the single remote path query parameter from a Sherlock portal URL."""
     parsed = urlsplit(url)
     if (parsed.scheme != 'https' or parsed.netloc != 'sherlock.opendata.arc.nasa.gov'
             or parsed.path != '/filedownload-0.0.1-SNAPSHOT/api/download/file'
@@ -163,16 +173,19 @@ def direct_remote_path(url):
 
 
 def download_url(args):
+    """Download one file using a full portal file-download URL."""
     args.remote_paths = [direct_remote_path(args.url)]
     args.max_files = 1
     download(args)
 
 
 def open_text(path):
+    """Open a plain CSV or gzip-compressed CSV (.gz) with UTF-8 BOM handling."""
     return gzip.open(path,'rt',encoding='utf-8-sig',newline='') if path.name.lower().endswith('.gz') else path.open(encoding='utf-8-sig',newline='')
 
 
 def fileset(path):
+    """Parse product kind and canonical facility_date_start_duration fileset namespace from filename."""
     match = PATTERN.match(path.name)
     if not match:
         raise SherlockError(f'Unsupported filename: {path.name}; preserve the original IFF/RD/EV facility_date_start_duration filename')
@@ -181,6 +194,7 @@ def fileset(path):
 
 
 def num(value, missing=()):
+    """Parse a finite float, returning None for non-numeric values or documented sentinel codes."""
     try:
         n = float(value)
         return n if math.isfinite(n) and n not in missing else None
@@ -189,6 +203,7 @@ def num(value, missing=()):
 
 
 def utc(value):
+    """Convert non-negative Unix epoch seconds to an ISO-8601 UTC string, or empty string if invalid."""
     n = num(value)
     if n is None or n < 0:
         return ''
@@ -199,15 +214,18 @@ def utc(value):
 
 
 def integer_key(value):
+    """Normalize an integer-like identifier to text without float precision loss."""
     # Keep IDs as text; no floating point round-trip for large identifiers.
     return re.sub(r'\.0+$','',str(value).strip())
 
 
 def row_field(row, i):
+    """Safely return stripped field text at index i, or empty string if the row is shorter."""
     return row[i].strip() if i < len(row) else ''
 
 
 def row_key(row, namespace):
+    """Construct the fileset-scoped flight_id ('namespace|fltKey') from an IFF CSV row."""
     key = integer_key(row_field(row,2))
     if not key:
         raise SherlockError('IFF record missing fltKey')
@@ -215,6 +233,7 @@ def row_key(row, namespace):
 
 
 def read_iff_headers(path, namespace, airports, all_flights):
+    """First pass over an IFF file: index type-2 flight headers matching requested airports."""
     headers = {}
     print(f'{path.name}: scanning flight headers',flush=True)
     with open_text(path) as f:
@@ -238,6 +257,7 @@ def read_iff_headers(path, namespace, airports, all_flights):
 
 
 def parse_iff(path, namespace, args, target):
+    """Stream an IFF file into flight_headers, track_points (record type 3), and flight_plans (type 4)."""
     headers = read_iff_headers(path,namespace,args.airport_codes,args.all_flights)
     print(f'{path.name}: writing tracks and plans for {len(headers):,} selected flights',flush=True)
     report = {'source_file':path.name,'fileset':namespace,'selected_flights':len(headers),
@@ -267,6 +287,7 @@ def parse_iff(path, namespace, args, target):
             if rtype == '3':
                 if len(row)<19:
                     raise SherlockError(f'Short IFF track record in {path.name}')
+                # Filter documented IFF missing-altitude sentinels (-999..-9999999) before unit conversion.
                 lat,lon,alt = num(row[9]),num(row[10]),num(row[11],(-999,-9999,-99999,-9999999))
                 if lat is None or lon is None or not (-90<=lat<=90 and -180<=lon<=180) or not when:
                     report['invalid_track_rows']+=1
@@ -284,6 +305,7 @@ def parse_iff(path, namespace, args, target):
 
 
 def parse_table(path, kind, namespace, target, args=None):
+    """Parse Sherlock RD or EV CSV tables, writing valid rows and quarantining malformed records."""
     if args is None:
         args=argparse.Namespace(format="csv",batch_rows=100000)
     count=0
@@ -347,6 +369,7 @@ def parse_table(path, kind, namespace, target, args=None):
 
 
 def parse(args):
+    """Validate and convert selected IFF/RD/EV files into structured outputs and import_report.json."""
     paths=[]
     for root in args.inputs:
         paths.extend(sorted(p for p in root.rglob('*') if p.is_file() and PATTERN.match(p.name)) if root.is_dir() else [root])
@@ -397,6 +420,7 @@ def parse(args):
 
 
 def main():
+    """Configure CLI subcommands (search, download, download-url, parse) and dispatch execution."""
     p=argparse.ArgumentParser(description=__doc__)
     subs=p.add_subparsers(dest='command',required=True)
     s=subs.add_parser('search',help='Experimental documented API: current guest endpoint/access unverified')

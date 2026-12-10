@@ -75,10 +75,12 @@ def digest(path):
 
 
 class SourceError(RuntimeError):
+    """Raised when a required external source fetch or payload validation fails."""
     pass
 
 
 class BTSUnavailable(SourceError):
+    """Raised when the Bureau of Transportation Statistics archive cannot be reached."""
     pass
 
 

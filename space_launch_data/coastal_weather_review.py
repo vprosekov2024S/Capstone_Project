@@ -28,6 +28,7 @@ def endpoint_samples(population, scopes, weather):
     for r in joined.to_dict('records'):
         for station,clock in [('LAX','wheels_off_utc_derived'),('HNL','wheels_on_utc_derived')]:
             t=pd.to_datetime(r[clock],utc=True,errors='coerce')
+            # Bracket +/-30 minutes around BTS-derived endpoint times without dropping missing-time rows.
             a=t-pd.Timedelta(minutes=ENDPOINT_HALF_WINDOW_MINUTES)
             b=t+pd.Timedelta(minutes=ENDPOINT_HALF_WINDOW_MINUTES)
             sample=weather_sample(weather,station,a,b)
@@ -41,6 +42,7 @@ def fixed_surface_pairs(population, samples, control_ids):
     """Keep every pre-existing aircraft/hour peer, including incomplete weather."""
     controls=population[population.role.eq('control')]
     dates=set(control_ids)
+    # Require all three predeclared control windows and preserve incomplete peer comparisons.
     if len(dates)!=3 or len(control_ids)!=3:raise ValueError('Three distinct predeclared control windows required')
     if not set(controls.window_id)<=dates:raise ValueError('Unexpected control window in population')
     if samples.duplicated(['flight_key','station']).any():raise ValueError('Duplicate endpoint samples')

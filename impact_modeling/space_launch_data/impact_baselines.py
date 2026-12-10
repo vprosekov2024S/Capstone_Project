@@ -9,12 +9,14 @@ import pandas as pd
 
 
 def profile(path):
+    """Return file name, byte size, and SHA-256 content digest for provenance."""
     with path.open('rb') as f:
         digest = hashlib.file_digest(f, 'sha256').hexdigest()
     return {"name": path.name, "bytes": path.stat().st_size, "sha256": digest}
 
 
 def run(root, out):
+    """Compute BTS route baselines, calendar match support, and HTML/JSON summary outputs."""
     out.mkdir(parents=True, exist_ok=True)
     f = pd.read_parquet(root / 'flights.parquet')
     launches = pd.read_parquet(root / 'launches.parquet')
@@ -26,6 +28,7 @@ def run(root, out):
         f[c] = pd.to_numeric(f[c], errors='coerce')
     f['date'] = pd.to_datetime(f.scheduled_departure_pacific_date)
     f['weekday'] = f.date.dt.dayofweek
+    # Group scheduled Pacific departures into 2-hour blocks (0..11) for reference-support matching.
     f['hour_block'] = (pd.to_numeric(f.scheduled_departure_pacific_hour) // 2).astype('Int64')
     f['block_over_schedule_min'] = f.ActualElapsedTime - f.CRSElapsedTime
     completed = f[(f.Cancelled == 0) & (f.Diverted == 0)].copy()
@@ -46,6 +49,7 @@ def run(root, out):
     # Support only: equal weekday/carrier/directed pair/two-hour block, not
     # a declaration that calendar-screened dates are valid untreated controls.
     net_dates = set(pd.to_datetime(launches.net_pacific_date).dropna())
+    # Apply a +/- 1 calendar-day guard around launch NET dates and exclude July 31 due to missing Aug boundary.
     excluded = {d + pd.Timedelta(days=k) for d in net_dates for k in (-1, 0, 1)}
     f['calendar_reference_candidate'] = ~f.date.isin(excluded) & (f.date != pd.Timestamp('2026-07-31'))
     completed = completed.merge(f[['flight_key', 'calendar_reference_candidate']], on='flight_key', validate='one_to_one')
@@ -132,6 +136,7 @@ def run(root, out):
 
 
 def main():
+    """Parse CLI arguments and print the baseline summary JSON."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--data', type=Path, required=True)
     p.add_argument('--out', type=Path, default=Path('impact_baselines'))
